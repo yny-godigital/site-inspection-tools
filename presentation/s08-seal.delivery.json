@@ -4,8 +4,8 @@
   "status": "current",
   "command": "deliver",
   "type": "sequence",
-  "input": "/home/ccw/.hermes/home-project-scale/workspace/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/sources/s08-seal.sequence.json",
-  "output": "/home/ccw/.hermes/home-project-scale/workspace/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/s08-seal.html",
+  "input": "/home/ccw/.hermes/workspace/home-project-scale/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/sources/s08-seal.sequence.json",
+  "output": "/home/ccw/.hermes/workspace/home-project-scale/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/s08-seal.html",
   "specification": {
     "sha256": "7eb77831783712bb27e6b644bcc363033e68fb3a221f4946f3d27e180724ca6a",
     "bytes": 4192

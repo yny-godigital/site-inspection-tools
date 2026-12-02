@@ -8,7 +8,7 @@ One Hub on the site LAN, served to tablets over HTTP. A capture tool on the cont
 
 ```
   tablet browser (Chrome/Safari, no install)
-        |  HTTP, session cookie, 22 routes
+        |  HTTP, session cookie, 26 routes
         v
   +-----------------------------+        HTTP call           +------------------+
   |  Hub  (Node 22, Windows)    |  ---- POST /capture ---->   |  capture tool    |
@@ -29,8 +29,8 @@ Scope is one site, one SAT. The diagram carries no internet path and no client n
 
 | Component | Responsibility | Owns data | New or existing |
 |---|---|---|---|
-| Hub web service | Serves the browser app and the 22 API routes; enforces the one capability check | none directly | new |
-| Record store | Steps, evidence metadata, forms, editions, amendments, audit, jobs | `steps`, `evidence`, `evidence_derivative`, `form`, `form_schema`, `edition`, `amendment`, `audit`, `user`, `identity`, `session`, `service_principal`, `screenshot_request`, `daily_report`, `compile_job` | new |
+| Hub web service | Serves the browser app and the 26 API routes; enforces the one capability check | none directly | new |
+| Record store | Steps, evidence metadata, forms, editions, amendments, audit, jobs | `sat`, `steps`, `evidence`, `evidence_derivative`, `form`, `form_schema`, `edition`, `edition_step`, `amendment`, `audit`, `user`, `identity`, `session`, `service_principal`, `screenshot_request`, `daily_report`, `compile_job` | new |
 | Evidence store | Bytes named by their SHA-256, plus derived document copies | `evidence/<sha256>`, `derived/<sha256>` | new |
 | Repository module | The only place SQL exists; runs the claim, seal and amendment transitions in a transaction | none | new |
 | Template engine | Renders one workbook from a pinned schema version and the step list | none | new |
@@ -44,10 +44,10 @@ Scope is one site, one SAT. The diagram carries no internet path and no client n
 
 | System | Direction | Operation and payload shape | Auth | Failure mode | Limits |
 |---|---|---|---|---|---|
-| Tablet browser | in | 22 routes; JSON bodies; evidence as multipart; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`, sliding 12 h | 401 on expired session; one error shape on every failure | 3000 px long edge, 8 MB after client encode |
+| Tablet browser | in | 26 routes; JSON bodies; evidence as multipart with `slot_id` and `revision`; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`, sliding 12 h | 401 on expired session; one error shape from the closed catalogue | 3000 px long edge, 8 MB after client encode |
 | Device camera | in | `<input type="file" capture>`; no video stream, no permission API | device OS | user cancels; no file returned | one photo per invocation |
 | Capture tool trigger | out | `POST /capture` with `request_id`, `tag`, `expires_at`, FIFO queue in Hub, single sender | bearer token Hub to tool, fixed LAN address and port | tool down: request stays pending then expired; queue full: 503 | one call per request; 5 s connect timeout; 90 s expiry |
-| Capture tool | in | `POST /evidence/screenshot` with `request_id`, `tool`, `tool_version`, PNG bytes | service principal token in `Authorization` | 401 bad token, 404 unknown request, 409 expired, 409 already served | 10 MB PNG |
+| Capture tool | in | `POST /evidence/screenshot` with `request_id`, `tool`, `tool_version`, PNG as base64 in JSON; the request row supplies `slot_id` and the step's current revision | service principal token in `Authorization` | 401 bad token, 404 unknown request, 409 request expired, 423 request sealed; a repeat post returns the existing hash | 10 MB PNG decoded; 14 MB base64 body |
 | ACC portal | out | a person uploads one zip; no API call from the system | client-side credentials, outside this system | a person sees the rejection and corrects by hand | not known, and not on the critical path |
 | Control room PC | called | the Hub calls the tool over HTTP, the tool posts the image back over HTTP | — | Hub log carries the send error, client sees pending then expired | — |
 
@@ -57,17 +57,19 @@ The trigger goes out over HTTP through a simple FIFO queue in the Hub because th
 
 | Entity | Owner | Key fields | Retention | Personal data |
 |---|---|---|---|---|
+| `sat` | Hub | id, label, created_at. One row in v1; `/me` returns its id | life of the dataset | no |
 | `user` | Hub | id, username, display name, role, password hash, active | life of the dataset (R61) | yes — a person's name |
 | `identity` | Hub | provider, subject, user_id | life of the dataset | yes |
 | `session` | Hub | id, user_id, device_id, created_at, expires_at | 12 h, then dead on restart | yes, weakly |
 | `service_principal` | Hub | id, label, token hash, active | life of the dataset | no |
 | `form_schema` | Hub | id, form_id, version, payload (columns, sections, slots, layout) | immutable once pinned | no |
 | `form` | Hub | id, sat_id, level, title, pinned schema_id | life of the dataset | no |
-| `steps` | Hub | id, form_id, step_no, tag, status, revision, values_json, lease, device_id, client_seq | life of the dataset | no |
+| `steps` | Hub | id, form_id, step_no, tag, section_id, status, revision, values_json, lease, device_id, client_seq | life of the dataset | no |
 | `evidence` | Hub | id, step_id, slot_id, kind, sha256, bytes, mime, dimensions, captured_at, revision | append-only; never deleted | possibly — a site photo may show a person |
 | `evidence_derivative` | Hub | evidence_id, purpose, sha256, bytes, dimensions | regenerable | same as its original |
 | `screenshot_request` | Hub | id, step_id, tag, expires_at, served_evidence_id | life of the dataset | no |
 | `edition` | Hub | id, form_id, number, schema_id, content_sha, sealed_at, sealed_by, superseded | never deleted, never edited | yes — who sealed |
+| `edition_step` | Hub | edition_id, step_id, revision, values_json, evidence_json | written once at seal; never edited | no |
 | `amendment` | Hub | id, form_id, edition_id, reason, step_ids, opened_at, closed_at | life of the dataset | yes — who opened |
 | `audit` | Hub | at (server time), actor, device_id, entity, action, detail_json | life of the dataset | yes — who did it |
 | `daily_report` | Hub | id, day, sat_id, body | life of the dataset | no |
@@ -142,6 +144,14 @@ Pinned means expensive to reverse. Every row cites a source or it would be an as
 | The step list is project data loaded into `steps` at setup, not schema | interface spec, Glossary; R63 |
 | One role, one capability map, no RBAC, one SAT per Hub, so form routes carry no SAT id | scope interview Q9; assumption A6 |
 | Runtime has no AI, no OCR and no model call; "AI application" is not the title of the deliverable | scope interview Q11 and Q12 |
+| The contract pack in `architecture/contracts/` is normative for shapes, errors, audit, capabilities and dependencies; the interface spec is normative for routes and payloads | plan 1.1, 26 November 2026 |
+| `content_sha` uses the canonical JSON envelope and SHA-256 in `contracts/content-sha.md`; three vectors are acceptance tests | plan 1.1; R20 |
+| A seal writes an `edition_step` snapshot, so a sealed edition re-renders exactly and does not depend on a later revision | plan 1.1; R17, R21 |
+| Ids are one format: a type prefix plus a UUIDv7, e.g. `st_0193…`, `ed_0193…`; steps and evidence are client-generated, editions, amendments, requests and jobs are server-generated | plan 1.1; interface spec, Conventions |
+| A screenshot request binds a `slot_id`; the tool posts PNG as base64 JSON; the evidence row uses the step's current revision | plan 1.1; R29, R30 |
+| The browser hashes with `hash-wasm`, not `crypto.subtle`, because v1 is HTTP and WebCrypto needs a secure context | plan 1.1; D14; `contracts/dependencies.md` |
+| The runtime and build set is pinned in `contracts/dependencies.md`, including native Windows builds of SQLite, argon2 and sharp | plan 1.1; WP-1.1.1, WP-1.1.7 |
+| A spec agent may decide only `D1`–`D8`; every other contract question is a plan change | plan 1.1, `00 § Specification handoff` |
 
 ## Delegated
 

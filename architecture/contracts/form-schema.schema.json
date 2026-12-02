@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sat-poc.local/contracts/form-schema.schema.json",
+  "title": "SAT form schema (master record)",
+  "description": "The contract for one pinned form schema. A production instance is project data (WP-1.5.4); the fixtures under architecture/fixtures are reference instances that prove the engine. Immutable once any form pins it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "form_id", "version", "level", "sections", "columns", "slots", "layout"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+@[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]+$"
+    },
+    "form_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]+$"
+    },
+    "level": {
+      "enum": ["Cx2", "Cx3"]
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "layout"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "title": {"type": "string", "minLength": 1},
+          "layout": {"enum": ["table", "list"]}
+        }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "type", "order", "required"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "label": {"type": "string", "minLength": 1},
+          "type": {"enum": ["text", "number", "enum", "date", "boolean"]},
+          "options": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "required": {"type": "boolean"},
+          "order": {"type": "integer", "minimum": 1},
+          "width": {"type": "integer", "minimum": 4},
+          "section_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"type": {"const": "enum"}}, "required": ["type"]},
+            "then": {"required": ["options"]}
+          }
+        ]
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "order", "required"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "kind": {"enum": ["site_photo", "scada_screenshot", "manual_file"]},
+          "order": {"type": "integer", "minimum": 1},
+          "required": {"type": "boolean"},
+          "section_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sheet", "row_start", "row_per_step", "header_rows", "row_height_px", "image_box_px"],
+      "properties": {
+        "sheet": {"type": "string", "minLength": 1},
+        "row_start": {"type": "integer", "minimum": 1},
+        "row_per_step": {"type": "integer", "minimum": 1},
+        "header_rows": {"type": "integer", "minimum": 1},
+        "row_height_px": {"type": "integer", "minimum": 12},
+        "image_box_px": {"type": "integer", "minimum": 24},
+        "column_widths": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 4}
+        }
+      }
+    }
+  }
+}

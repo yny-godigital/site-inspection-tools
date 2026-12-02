@@ -19,10 +19,10 @@ Solution design at the level a receiving team cannot guess: the flows, the state
 | 1 | engineer | taps a step in the grid | nothing yet; the step screen opens with its fields | — |
 | 2 | engineer | claims the step | grants a 12 h lease, writes an audit row, returns revision and expiry | another holder: 409 with holder and `claimed_until`, shown with the holder's name and the time |
 | 3 | engineer | opens capture | opens the device camera app through the file input | the user cancels; nothing is spooled and nothing is lost |
-| 4 | client | re-encodes to the 3000 px cap, converts HEIC if needed, spools the file | spool holds the file in IndexedDB and the thumbnail appears | a format that cannot be converted: refused in the client, not uploaded and failed later |
+| 4 | client | re-encodes to the 3000 px cap, converts HEIC to JPEG if needed, applies EXIF orientation, spools the file | spool holds the file in IndexedDB and the thumbnail appears upright | a format the browser cannot decode: refused in the client with a readable message, not uploaded and failed later. The server re-checks orientation and accepts JPEG/PNG only |
 | 5 | engineer | picks the captures to keep and assigns each to a slot | one image per slot; a discarded shot never leaves the device | a second image for a filled slot asks for confirmation before it replaces the spooled file |
 | 6 | engineer | types the readings | local validation against the pinned schema, warnings visible, save enabled | — |
-| 7 | client | uploads each kept capture | verifies the declared hash, enforces the cap before reading the body, stores bytes under their hash, returns the hash | 413 above 8 MB; 409 `already_exists` is treated as success; 422 `slot_occupied` names the slot |
+| 7 | client | uploads each kept capture with `step_id`, `slot_id` and the current step `revision` | verifies the declared hash, enforces the cap before reading the body, stores bytes under their hash, binds the row to that step, slot and revision, returns the hash | 413 above 8 MB; 409 `already_exists` is treated as success; 409 `stale_revision` makes the client reload the step before retrying; 422 `slot_occupied` names the slot |
 | 8 | engineer | saves | validates values against the pinned schema, checks every evidence hash exists, increments the revision, writes an audit row | 409 `stale_revision` carries the current revision and the client offers a reload, not a merge; 409 `not_claimed` when another account holds the step; 422 `unknown_evidence` names the missing hashes |
 | 9 | engineer | submits | marks submitted, computes flags from empty required columns and empty slots, writes an audit row | not the lease holder: 409 `not_claimed`; old revision: 409 `stale_revision` with the current revision; already submitted: the same result returned again |
 
@@ -30,7 +30,7 @@ Solution design at the level a receiving team cannot guess: the flows, the state
 
 | Step | Actor | Action | System response | On failure |
 |---|---|---|---|---|
-| 1 | engineer | taps "screenshot" on a step with a screenshot slot | creates the request row, enqueues Hub-to-tool call, returns 202 with `request_id` and `expires_at` | tool down: request stays pending then expired, Hub log carries the error, client shows "no screenshot after 90 seconds" and offers a new request |
+| 1 | engineer | taps "screenshot" on a step with a screenshot slot | creates the request row carrying `slot_id`, enqueues the Hub-to-tool call, returns 202 with `request_id` and `expires_at` | tool down: request stays pending then expired, Hub log carries the error, client shows "no screenshot after 90 seconds" and offers a new request; a sealed step returns 423 `request_sealed` |
 | 2 | client | polls every 2 s until the deadline | derives `pending`, `ready` or `expired` from the row and the server clock | no job runs, so no state can be stale |
 | 3 | capture tool | receives `POST /capture`, captures the screen, posts the PNG with its service token | stores the bytes exactly as a site photo: hashed, one `evidence` row, bound to the request | wrong token 401; unknown id 404; past the deadline 409 `expired` and the bytes are dropped |
 | 4 | client | sees `ready` and shows the image for the engineer to accept | the evidence hash is now available to a step write | `expired` shows "no screenshot after 90 seconds" and offers only a new request |
@@ -43,7 +43,7 @@ The tool is silent by design. The Hub cannot observe the tool failing, so it nev
 |---|---|---|---|---|
 | 1 | engineer | opens the form and reviews flags | flags name unfinished steps, empty slots and empty required columns | — |
 | 2 | engineer | seals the form | refuses if any step of that form is not submitted: 409 `steps_open` naming them | the engineer finishes those steps; there is no override |
-| 3 | Hub | writes the edition | number, pinned schema id, canonical `content_sha`, who sealed and when; steps become 423 | a second tap returns the same edition rather than a second one |
+| 3 | Hub | writes the edition and its `edition_step` snapshot | number, pinned schema id, canonical `content_sha`, one row per step with the sealed values and evidence; steps become 423 | a second tap returns `200` with the same edition rather than a second one |
 | 4 | engineer | tries to edit a sealed step | 423 with the form and edition named | the only route forward is an amendment |
 
 Flags do not block a seal. A missing second photo travels into the manifest, because the alternative is an engineer who cannot close a form and cannot say why.
@@ -55,7 +55,7 @@ Flags do not block a seal. A missing second photo travels into the manifest, bec
 | 1 | engineer | opens an amendment naming steps and a reason | reopens only those steps, inside that form only, writes an audit row | reason missing: refused; steps from another form: refused |
 | 2 | engineer | corrects the named steps | writes increment the revision and append evidence; nothing is replaced | — |
 | 3 | engineer | re-seals | writes edition n+1, marks edition n superseded, leaves every other form untouched | — |
-| 4 | engineer | tries to drop the amendment instead | allowed only if no step was written during it | after a write, refused with a code and the reason: "we cancelled the amendment" must not hide an edit |
+| 4 | engineer | tries to drop the amendment instead through `POST /amendments/{amendmentId}/drop` | allowed only if no step was written during it; `200` returns the steps to `423` | after a write, `409 amendment_write_landed` names the written steps: "we cancelled the amendment" must not hide an edit |
 | 5 | engineer | tries to compile while an amendment is open | 409 `form_amended` naming the form, amendment and who opened it | the amendment is short by design, so the refusal costs minutes |
 
 ### F6 — Compile and collect the bundle
@@ -63,7 +63,7 @@ Flags do not block a seal. A missing second photo travels into the manifest, bec
 | Step | Actor | Action | System response | On failure |
 |---|---|---|---|---|
 | 1 | engineer | starts a compile with an `Idempotency-Key` | refuses while any form is draft or amended; otherwise creates a job and returns its id | 409 `form_unsealed` or 409 `form_amended` naming the blocking form |
-| 2 | Hub | builds the bundle | one workbook per form from its pinned schema, evidence by hash under the layout tree, `manifest.json` with editions, revisions, flags and `content_sha` | a failed job reports a readable error and leaves no partial archive |
+| 2 | Hub | builds the bundle | one workbook per form from its `edition_step` snapshot, evidence by hash under the layout tree, `manifest.json` with editions, revisions, flags and `content_sha` | a failed job reports a readable error and leaves no partial archive; a job interrupted by a restart becomes `failed` with a restart reason |
 | 3 | engineer | downloads the bundle | streams one zip | — |
 | 4 | engineer | uploads to ACC by hand | outside this system | the signer or the portal reports a problem, and a person acts on it |
 
@@ -313,11 +313,12 @@ sequenceDiagram
   alt a step is still not submitted
     API-->>C: 409 steps_open {step ids}
   else an unsuperseded edition already exists
-    API-->>C: 409 already_sealed {edition}
+    API-->>C: 200 the existing edition
     Note over C: a double tap is safe, the same edition comes back
   else sealable
     API->>API: canonicalise and hash to content_sha
     API->>DB: insert edition with number, schema_id, content_sha, sealed_by
+    API->>DB: insert edition_step snapshot, one row per step
     API->>DB: audit row
     API-->>C: 201 {edition_id, edition_number, content_sha, flags}
   end
@@ -343,6 +344,7 @@ sequenceDiagram
   else accepted
     API->>DB: insert amendment, reopen only the named steps
     API-->>C: 201 {amendment_id, steps_unsealed}
+    Note over API,DB: a reopened step keeps status submitted<br/>and becomes writable; no re-submit is required
   end
   E->>C: correct the named step
   C->>API: PUT /steps/{stepId}
@@ -357,11 +359,11 @@ sequenceDiagram
   API-->>C: 201 edition n+1
   Note over DB: both editions are kept forever<br/>no other form moves
   alt the amendment is dropped before any write
-    C->>API: drop the amendment
+    C->>API: POST /amendments/{amendmentId}/drop
     API-->>C: 200, the named steps return to 423
   else dropped after a write
-    C->>API: drop the amendment
-    API-->>C: 409 refused, with the reason
+    C->>API: POST /amendments/{amendmentId}/drop
+    API-->>C: 409 amendment_write_landed, naming the written steps
     Note over C: cancelling an amendment must not hide an edit
   end
 ```
@@ -613,20 +615,36 @@ sequenceDiagram
 
 Every route in the interface spec appears in at least one diagram. This table is the check a reviewer can run.
 
-| Route | Diagrams | Route | Diagrams |
-|---|---|---|---|
-| `POST /auth/login` | S1, S2 | `PUT /steps/{stepId}` | S6, S8, S9 |
-| `POST /auth/logout` | S1 | `POST /forms/{formId}/seal` | S8, S9, S14 |
-| `GET /me` | S1, S2 | `POST /amendments` | S9 |
-| `GET /sat/{satId}/grid` | S2, S3 | `POST /requests/screenshot` | S10, S14 |
-| `GET /forms/{formId}` | S3 | `GET /requests/{requestId}` | S10 |
-| `POST /steps/{stepId}/claim` | S2, S4 | `POST /evidence/screenshot` | S10, S14 |
-| `POST /steps/{stepId}/renew` | S4 | `POST /compile` | S9, S11, S14 |
-| `POST /steps/{stepId}/release` | S4 | `GET /compile/{jobId}` | S11 |
-| `POST /steps/{stepId}/submit` | S7, S14 | `GET /bundle/{satId}` | S11, S14 |
-| `POST /evidence` | S5 | `GET /summary/daily` | S12 |
-| `HEAD /evidence/{sha256}` | S5 | commands and human acts | S12, S13, S14, S15, S16, S17 |
-| `GET /evidence/{sha256}` | S5 | | |
+| Route | Diagrams |
+|---|---|
+| `POST /auth/login` | S1, S2 |
+| `POST /auth/logout` | S1 |
+| `GET /me` | S1, S2 |
+| `GET /sat/{satId}/grid` | S2, S3 |
+| `GET /sat/{satId}/forms` | S2, S3 |
+| `GET /forms/{formId}` | S3 |
+| `GET /forms/{formId}/editions` | S8, S9 |
+| `GET /forms/{formId}/amendments` | S9 |
+| `POST /steps/{stepId}/claim` | S2, S4 |
+| `POST /steps/{stepId}/renew` | S4 |
+| `POST /steps/{stepId}/release` | S4 |
+| `POST /steps/{stepId}/submit` | S7, S14 |
+| `PUT /steps/{stepId}` | S6, S8, S9 |
+| `POST /evidence` | S5 |
+| `HEAD /evidence/{sha256}` | S5 |
+| `GET /evidence/{sha256}` | S5 |
+| `POST /forms/{formId}/seal` | S8, S9, S14 |
+| `POST /amendments` | S9 |
+| `POST /amendments/{amendmentId}/drop` | S9 |
+| `POST /requests/screenshot` | S10, S14 |
+| `GET /requests/{requestId}` | S10 |
+| `POST /evidence/screenshot` | S10, S14 |
+| `POST /compile` | S9, S11, S14 |
+| `GET /compile/{jobId}` | S11 |
+| `GET /bundle/{satId}` | S11, S14 |
+| `GET /summary/daily` | S12 |
+
+Commands and human acts: S12, S13, S14, S15, S16, S17.
 
 `GET /evidence/{sha256}` is the read half an engineer uses to look at a stored image before accepting a step; it is shown in S5, after the upload.
 
@@ -639,7 +657,11 @@ Step state is derived from the lease and the submit act. It is never written by 
 | open | no lease, or the lease expired | claimed | all engineers |
 | claimed | a claim was granted and the lease is live | in progress, open on release or expiry | all engineers, with the holder named |
 | in progress | at least one accepted write on the step | submitted, open on release or expiry | all engineers, with the holder named |
-| submitted | the engineer submitted the step | open only through an amendment after the form is sealed | all engineers; locked after seal |
+| submitted | the engineer submitted the step | writable only through an open amendment after the form is sealed; status stays `submitted` | all engineers; locked after seal |
+
+**State precedence, in this order.** If `submitted_at` is set, the step is `submitted`. Otherwise, if the lease is live and `revision > 1`, it is `in progress`. Otherwise, if the lease is live, it is `claimed`. Otherwise it is `open`, even if `revision > 1`. A live lease always beats a past write; an expired lease always reads `open`, with no background job.
+
+**Reopening.** An amendment sets `reopened_by_amendment_id` on the named step and makes it writable. It does **not** clear `submitted_at`, so the step still reads `submitted` and still satisfies the seal precondition. Re-submitting after a correction is optional; if the engineer does submit again, the same step row is updated and `submitted_at` moves to the later server time. Re-sealing reads the latest revision. Dropping an amendment before any write clears `reopened_by_amendment_id` and returns the step to `423`; dropping after a write is refused.
 
 Form state is derived too. There is no step-level "complete": that is a statement about the form.
 
@@ -653,19 +675,22 @@ Form state is derived too. There is no step-level "complete": that is a statemen
 
 Screenshot request state is derived from one row and the server clock: `pending`, `ready` when the evidence hash is set, `expired` past the deadline. There is no `failed`. Compile job state is the one stored machine state: `queued`, `running`, `done`, `failed`.
 
+**Compile recovery.** At startup, a `queued` job is re-enqueued; a `running` job becomes `failed` with `error: "interrupted_by_restart"` and no archive. `GET /bundle/{satId}` returns the archive of the most recent `done` job for that SAT, not the most recent job of any state. `GET /compile/{jobId}` always reports that job, including a failed one.
+
 ## Permissions
 
 | Action | anonymous | engineer (signed in) | service principal | signer (outside the app) |
 |---|---|---|---|---|
 | read the app and sign in | yes | yes | no | no |
-| read grid and form | no | yes | no | no |
+| read grid, form list, form, editions and amendments | no | yes | no | no |
 | claim, renew, release, submit | no | only while holding the lease, or to take a free step | no | no |
 | write a step | no | only while holding the lease and only while the form is draft or amended | no | no |
 | upload evidence to a slot | no | yes, bound to a step they hold | no | no |
 | request a screenshot | no | yes | no | no |
 | post a screenshot | no | no | yes, with a valid token, for an unexpired request | no |
 | seal a form | no | yes | no | no |
-| open or drop an amendment | no | yes, with a reason | no | no |
+| open an amendment | no | yes, with a reason | no | no |
+| drop an amendment | no | yes, only before any write during it | no | no |
 | compile and download | no | yes | no | no |
 | generate the daily summary | no | yes | no | no |
 | accept the SAT | no | no | no | yes, in ACC or on paper |
@@ -687,6 +712,12 @@ One role in v1. The `role` column exists so v2 adds data, not schema. There is n
 | images per slot | one per revision; a second needs a new revision and replaces the spool | R27 |
 | evidence retention | append-only; no file overwritten or deleted | R61, architecture D11 |
 | step values | JSON keyed by schema column id of the pinned version | interface spec, Step record |
+| `content_sha` | canonical JSON envelope, SHA-256, 64 lowercase hex, no prefix | R20, `contracts/content-sha.md` |
+| edition snapshot | one `edition_step` row per step at seal; the edition re-renders from it | R17, R21 |
+| ids | type prefix plus UUIDv7; steps and evidence client-generated, the rest server-generated | interface spec, Conventions |
+| client hash | `hash-wasm` SHA-256, because `crypto.subtle` needs a secure context and v1 is HTTP | R25, D14 |
+| screenshot payload | JSON with PNG base64; 10 MB decoded, 14 MB body cap | R29, R30 |
+| manifest | validates against `contracts/manifest.schema.json` | R39 |
 | seals per form | one per edition; editions are whole-form and never partial | R21 |
 | compile preconditions | every form sealed, no open amendment, one run | R23 |
 | numeric literals in routes | none above 60; all in the config module | R46 |
@@ -701,7 +732,10 @@ One role in v1. The `role` column exists so v2 adds data, not schema. There is n
 - **Slow, grid past 200 ms.** The client shows the last grid with a stale marker and a manual refresh. There is no background polling of the grid.
 - **Slow, compile.** The job reports progress by state, not by percentage. The engineer may close the tab; the job continues and the download is by job id.
 - **Broken, Hub restart during a test.** Everyone is signed out and every lease survives in the record but is not renewed. The checklist says: sign in again, re-claim what you were holding, and check the grid before retyping.
-- **Refused, sealed step.** 423 names the form and edition, and the UI offers the amendment route rather than an edit box.
+- **Broken, Hub restart during a compile.** A `running` job becomes `failed` with `interrupted_by_restart` and leaves no partial archive; a `queued` job is re-enqueued. `GET /bundle/{satId}` still returns the most recent successful bundle, so a restart never removes the last good artefact.
+- **Missing, a document copy.** Compile regenerates a missing derivative from the original before placing it. If the original is unreadable, the job fails with `derivative_failed` naming the hash; the `derive` command can rebuild copies in bulk without a compile.
+- **Refused, bundle not ready.** `GET /bundle/{satId}` returns `409 bundle_not_ready` when no `done` job exists; the client says the SAT has not been compiled yet rather than showing a broken download.
+- **Refused, sealed step.** 423 names the form and edition, and the UI offers the amendment route rather than an edit box. A screenshot request on a sealed step returns `423 request_sealed` with the same route forward.
 
 ## Screens
 

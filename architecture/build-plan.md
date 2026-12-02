@@ -2,7 +2,7 @@
 
 > Reference annex to the plan pack. The plan (`../00-index.md`) is the single source of truth: the work-package acceptance tests in `05` condense these task tests, and on any difference the plan applies.
 
-Status: draft, 25 November 2026. Written from the [interface spec](architecture-v1-interface-spec.md) and the [architecture package](README.md). No effort estimates and no dates: this fixes **what is built, in what order, and how each item is known to be done**.
+Status: v1.1, 26 November 2026. Written from the [interface spec](architecture-v1-interface-spec.md), the [contract pack](contracts/) and the [architecture package](README.md). No effort estimates and no dates: this fixes **what is built, in what order, and how each item is known to be done**.
 
 Written for two developers splitting the build, and written so a coding agent can take one task without inventing requirements.
 
@@ -10,7 +10,8 @@ Written for two developers splitting the build, and written so a coding agent ca
 
 - **A task is done when its "done when" test passes**, not when the code looks finished. Where a check needs a human eye, it says so.
 - **If a task looks ambiguous, stop and raise it.** Do not pick an interpretation and keep going. Any new route, table or field needs a spec change first, because the spec is what the second developer is coding against.
-- **Every agent-authored change needs a named human reviewer** before merge. Name the reviewer on the task, not after.
+- **The contract pack is normative.** `contracts/` and `fixtures/` fix the shapes this plan tests. Where a task and a contract file disagree, the contract file wins and the task is corrected.
+- **Every agent-authored change needs a named human reviewer** before merge. The receiving tech lead names the reviewer on the task, not after. A task without a named reviewer is not done.
 - **No task may add scope.** The deferred list is in [decisions-and-open-items.md](decisions-and-open-items.md); if a task seems to need something from that list, the plan is wrong, not the list.
 
 ## Preconditions
@@ -22,7 +23,7 @@ These are inputs from other people. A task that needs one is marked **blocked**.
 | Wi-Fi client isolation confirmed in writing | Site network owner | Nothing can be tested on site. Design does not change; the pilot cannot run. |
 | Capture tool change: date and a test target that is not the live control PC | Jien Ming | Screenshot integration can be built and tested against a stub; the real leg stays unproven. |
 | ACC bundle tree and file naming confirmed | Whoever uploads to ACC | Build against `bundle.layout.json` and the spec's provisional tree; the change is a config edit. |
-| Instrument list and its columns | Engineer | A1 and A5 accept a hand-made import fixture; WP-1.5.8 builds the fixed-column importer (R63). |
+| Instrument list and its columns | Engineer | The 30-row fixture and the two bad fixtures in `fixtures/` prove the importer; the real list is a swap-in (R63, `O13`). |
 | Hub machine and fixed LAN address | YNY | Blocks the rehearsal, not the build. |
 
 ## Global definition of done
@@ -30,9 +31,10 @@ These are inputs from other people. A task that needs one is marked **blocked**.
 A task is not complete unless, in addition to its own test:
 
 1. It has a test that fails before the change and passes after.
-2. No SQL outside `repo/`, no magic number outside `config/`, no error response outside the one error shape.
-3. The audit trail row it should write is asserted by a test.
+2. No SQL outside `repo/`, no magic number outside `config/`, no error response outside the one error shape, no error code outside `contracts/error-catalogue.md`.
+3. The audit trail row it should write is asserted by a test, using only the vocabulary in `contracts/audit-actions.md`.
 4. It works with the internet disconnected and the site LAN still up, except where the task is explicitly about the tool's network call.
+5. Any shape it produces validates against the contract file that owns it: master record, manifest, bundle layout or `content_sha` vector.
 
 ## Workstreams and split
 
@@ -48,24 +50,24 @@ Build order matters only where a dependency is named. Within a series, tasks may
 ## A. Foundation
 
 **A1. Repository and build**
-Create the repo layout: `server/`, `client/`, `shared/`, `repo/`, `config/`, `migrations/`, `test/`. Node 22 LTS, TypeScript, Fastify, one build script, one test runner, one lint config.
-*Done when:* a clean copy of the folder builds and passes tests with no network access. The build output runs with `node dist/server.js`.
+Create the repo layout: `server/`, `client/`, `shared/`, `repo/`, `config/`, `migrations/`, `test/`. Node 22 LTS, TypeScript, Fastify, one build script, one test runner, one lint config. Install the pinned set in `contracts/dependencies.md`; the native modules (`better-sqlite3`, `argon2`, `sharp`) must load from the vendored Windows x64 build.
+*Done when:* a clean copy of the folder builds and passes tests with no network access, the native modules load, and the build output runs with `node dist/server.js`.
 
 **A2. Configuration constants**
 All tunables in one module: lease 12 h, session 12 h, screenshot expiry 90 s, poll interval 2 s, image caps 3000 px / 8 MB / 20 MB / 10 MB, Hub-to-tool timeout 5 s, queue depth 100, tool host and port, paths for evidence, derived, data, backups.
 *Done when:* a test asserts that no numeric literal above 60 appears in a route or repository file, and that changing the cap in config changes the enforced limit.
 
 **A3. Schema and migrations**
-Every table in the spec: `user`, `identity`, `session`, `service_principal`, `form_schema`, `form`, `steps`, `evidence`, `evidence_derivative`, `screenshot_request`, `daily_report`, `audit`, `edition`, `amendment`, `compile_job`. SQLite with WAL and a busy timeout set at open.
-*Done when:* an empty database migrates to full schema; running migrations twice is a no-op; a second database created from scratch has an identical schema dump.
+Every table in the spec: `sat`, `user`, `identity`, `session`, `service_principal`, `form_schema`, `form`, `steps`, `evidence`, `evidence_derivative`, `screenshot_request`, `daily_report`, `audit`, `edition`, `edition_step`, `amendment`, `compile_job`. `steps` carries `section_id`; `screenshot_request` carries `slot_id`; `ux_steps_tag` enforces the duplicate-tag rule. SQLite with WAL and a busy timeout set at open.
+*Done when:* an empty database migrates to full schema; running migrations twice is a no-op; a second database created from scratch has an identical schema dump; a duplicate tag is refused by the index.
 
 **A4. Repository module**
 One module per aggregate: `steps.repo`, `evidence.repo`, `forms.repo`, `auth.repo`, `jobs.repo`. All SQL lives here. Claim, seal and amendment transitions run inside a transaction.
 *Done when:* the grep test from A2 also fails on SQL keywords outside `repo/`, and a test proves two concurrent claims on one step produce one grant and one `409`.
 
 **A5. Setup command**
-Seeds two or three engineer accounts, generates the capture tool's service token, loads a form schema and its step list from a fixture, and creates the `form` rows with a pinned schema id.
-*Done when:* running it on an empty database produces a SAT that the grid can read; it prints the tool token once and never again; it refuses to run a second time without `--force`; a wrong-format fixture is rejected with the offending row named.
+Seeds two or three engineer accounts, generates the capture tool's service token, loads `fixtures/master-record.cx2.json`, `master-record.cx3.json` and `instrument-list-30.csv`, and creates the `form` rows with a pinned schema id.
+*Done when:* running it on an empty database produces a SAT that the grid can read; it prints the tool token once and never again; it refuses to run a second time without `--force`; a wrong-format fixture is rejected with the offending row named; the two bad fixture lists are each refused with `import_rejected`.
 
 **A6. Auth, sessions and capabilities**
 `LocalPasswordProvider` behind the provider interface, `argon2` hashing, cookie session with a server-side row, `requireCapability(user, cap)` used by every route, a static role→capability map with one role.
@@ -81,9 +83,9 @@ A self-contained folder: Node runtime, installed `node_modules`, built client, m
 `GET /sat/{satId}/grid`: every step with state, holder, lease expiry, revision, and per-slot evidence presence. State derived at read time.
 *Done when:* a step claimed by another account shows holder and expiry; an expired lease reads `open` without any background job; a 100-step grid responds in under 200 ms on the site laptop.
 
-**B2. Form read model**
-`GET /forms/{formId}` returns form identity, pinned schema version, columns, slots, sections and its steps.
-*Done when:* a second form, defined by a second schema row and its own steps, is served with no code change.
+**B2. Form read model and discovery**
+`GET /me` returns `sat_id`; `GET /sat/{satId}/forms` lists the forms with level, state and edition number; `GET /forms/{formId}` returns form identity, pinned schema version, columns, slots, sections and its steps; `GET /forms/{formId}/editions` and `/amendments` return the history.
+*Done when:* a second form, defined by a second schema row and its own steps, is served with no code change; the client can reach the grid and every form without guessing an id; both fixture forms appear in the list.
 
 **B3. Claim, renew, release, expiry**
 Three routes, a 12 h lease, `409` with holder details, `423` on a sealed step, lease expiry derived on read.
@@ -98,34 +100,34 @@ Three routes, a 12 h lease, `409` with holder details, `423` on a sealed step, l
 *Done when:* submitting twice returns the same body; a submitted step refuses further writes with a clear code; form-level `ready` becomes true only when every step of that form is submitted.
 
 **B6. Seal**
-`POST /forms/{formId}/seal`: write the edition with a canonical `content_sha`, record the pinned schema id, refuse `409 steps_open`, return the existing edition on a double tap.
-*Done when:* `content_sha` is identical across two seals of identical data and different after any change; a sealed step returns `423`; a second seal returns the same edition id.
+`POST /forms/{formId}/seal`: write the edition with a canonical `content_sha`, write one `edition_step` row per step, record the pinned schema id, refuse `409 steps_open`, and return `200` with the existing edition on a double tap.
+*Done when:* the three vectors in `contracts/content-sha.md` match; `content_sha` is identical across two seals of identical data and different after any change; a sealed step returns `423`; a second seal returns `200` with the same edition id and writes no second row.
 
 **B7. Amendments**
-`POST /amendments` reopens named steps of one sealed form; a re-seal writes edition n+1 and marks n superseded; an amendment may be dropped only if no step was written during it.
-*Done when:* only named steps reopen; re-seal mints exactly one new edition; dropping after a write is refused with a code and a reason; compile is refused while an amendment is open.
+`POST /amendments` reopens named steps of one sealed form; a reopened step keeps `submitted` and becomes writable; `POST /amendments/{amendmentId}/drop` cancels it only if no step was written; a re-seal writes edition n+1 and marks n superseded.
+*Done when:* only named steps reopen; a reopened step accepts a write without a re-submit; re-seal mints exactly one new edition; dropping before a write returns `200` and restores `423`; dropping after a write returns `409 amendment_write_landed` naming the steps; compile is refused while an amendment is open.
 
 **B8. Error catalogue**
-One error shape, one list of codes with their HTTP status, one helper that produces them.
-*Done when:* every code named in the spec has a test asserting status and code; an unexpected exception returns the same shape with no stack trace; a test enumerates the catalogue and fails if a code is used that is not listed.
+One error shape, one list of codes with their HTTP status in `contracts/error-catalogue.md`, one helper that produces them.
+*Done when:* every code in the catalogue has a test asserting status and `details`; an unexpected exception returns the same shape with no stack trace; a test enumerates the catalogue and fails if a code is used that is not listed or a listed code has no test.
 
 ## C. Capture and evidence
 
 **C1. Evidence upload**
-`POST /evidence`, multipart, client hash verified, caps enforced before the body is read, `slot_id` recorded, one row per step per slot per revision.
-*Done when:* 8 MB passes and 8 MB + 1 byte is `413`; identical bytes return `409 already_exists` and one file; a second image for the same slot in the same revision is `422 slot_occupied`; the file on disk is named by its hash.
+`POST /evidence`, multipart with a `meta` JSON part and a `bytes` file part, client hash verified, caps enforced before the body is read, `slot_id` and the step's current `revision` recorded, one row per step per slot per revision.
+*Done when:* 8 MB passes and 8 MB + 1 byte is `413`; an upload at a stale revision is `409 stale_revision`; identical bytes return `409 already_exists` and one file; a second image for the same slot at the same revision is `422 slot_occupied`; the file on disk is named by its hash.
 
 **C2. Derivatives and orientation**
-Generate the 1000 px document copy; apply EXIF orientation before capping; convert HEIC where the browser hands it over, refuse with `415` where it cannot.
-*Done when:* a portrait phone photo lands upright in both the original and the derivative; the derivative is regenerable from the original; a HEIC that cannot be converted is refused with a readable message.
+The client converts HEIC to JPEG and applies EXIF orientation before upload; the server re-checks orientation, accepts JPEG/PNG only, and generates the 1000 px document copy. A `derive` command regenerates copies in bulk.
+*Done when:* a portrait phone photo lands upright in both the original and the derivative; deleting the derivative and running `derive` regenerates it; an unconvertible file is refused with `415` and a readable message; the server needs no HEIC decoder.
 
 **C0. Stub capture tool**
 A small HTTP script for tests and rehearsals: exposes `POST /capture`, reads a request id, posts a PNG from a local folder with the service token. Not shipped to the site.
 *Done when:* C3 and C4 pass against the stub on a machine with no WinCC, and the stub is refused when it presents a wrong token.
 
 **C3. Screenshot request, Hub queue, and status**
-`POST /requests/screenshot` creates a row and enqueues a Hub-to-tool `POST /capture`; worker sends one at a time FIFO; `GET /requests/{id}` derives `pending`, `ready` or `expired`; a late `POST` is `409 expired`.
-*Done when:* tool stopped still returns 202 then reads expired after 90 s; three concurrent requests go out in order and all report ready; a served request reports the evidence hash.
+`POST /requests/screenshot` carries `slot_id`, creates a row and enqueues a Hub-to-tool `POST /capture`; worker sends one at a time FIFO; `GET /requests/{id}` derives `pending`, `ready` or `expired` and returns `slot_id`; the tool posts PNG as base64 JSON; a late `POST` is `409 request_expired`.
+*Done when:* the request row carries `slot_id`; tool stopped still returns 202 then reads expired after 90 s; three concurrent requests go out in order and all report ready; a served request reports the evidence hash and the step's current revision; a sealed step is `423 request_sealed`.
 
 **C4. Service principal**
 Token issue at setup, hash stored, header check on the tool route only.
@@ -150,12 +152,12 @@ Place one image per slot at its column, set row heights, choose the 1000 px deri
 *Done when:* no image overlaps a cell boundary or a neighbouring row; a missing slot leaves a blank cell rather than a shifted row; the file opens in Excel and in LibreOffice without repair prompts.
 
 **D3. Bundle builder**
-Assemble the zip from `bundle.layout.json`: one xlsx per form, evidence by hash, `manifest.json`, archive hash recorded on the job.
-*Done when:* the manifest validates against its JSON schema; every evidence hash in the manifest exists in the archive; `manual_file` evidence is shipped and not embedded; changing the layout file changes the tree without code changes.
+Assemble the zip from `contracts/bundle.layout.json`: one xlsx per form from its `edition_step` snapshot, evidence by hash, `manifest.json`, archive hash recorded on the job.
+*Done when:* the manifest validates against `contracts/manifest.schema.json`; every evidence hash in the manifest exists in the archive; `manual_file` evidence is shipped and not embedded; changing the layout file changes the tree without code changes.
 
-**D4. Compile job**
+**D4. Compile job and recovery**
 `POST /compile` with `Idempotency-Key`, preconditions, progress, `GET /compile/{jobId}`, `GET /bundle/{satId}`.
-*Done when:* `409 form_unsealed` and `409 form_amended` name the blocking form; the same idempotency key returns the same job; a failed job reports a readable error and leaves no partial bundle.
+*Done when:* `409 form_unsealed` and `409 form_amended` name the blocking form; the same idempotency key returns the same job; a failed job reports a readable error and leaves no partial bundle; a `running` job at startup becomes `failed` with `interrupted_by_restart`; `GET /bundle/{satId}` returns the latest `done` job's zip, and `409 bundle_not_ready` when none exists.
 
 **D5. Daily summary**
 `GET /summary/daily` returns text and stores a `daily_report` row; the client offers copy.
@@ -168,8 +170,8 @@ Backup command using SQLite's online backup plus an evidence copy, with a manife
 *Done when:* a restore into a scratch folder yields a grid identical in counts and hashes; a tampered evidence file is reported by the manifest check; both commands run from the installed folder with no network.
 
 **E2. Audit coverage**
-Every state-changing route writes one audit row: claim, renew, release, write, submit, seal, amendment, compile, backup.
-*Done when:* a test drives one step end to end and asserts the ordered audit rows, with server time and actor.
+Every state-changing route writes one audit row using only the entity/action pairs in `contracts/audit-actions.md`: claim, renew, release, write, submit, seal, amendment, compile, backup.
+*Done when:* a test drives one step end to end and asserts the ordered audit rows, with server time and actor; a test fails on an entity or action outside the vocabulary.
 
 **E3a. Go/no-go checkpoint**
 Three outcomes, decided with the client facing owner present: (a) the real capture tool is ready and tested on a non-production target; (b) stub only — the screenshot leg is **unproven** and must be said in the demo and to management; (c) manual file attach is used for the rehearsal and the screenshot leg is deferred.
@@ -209,6 +211,12 @@ Printed checklist: install, accounts, fixed address, Hub address, tool address a
 
 **If it is promoted,** it becomes a task with an owner and a date in this plan, and F6 lands before F3 is trusted. Promotion is a scope decision, not an engineering one.
 
+## Specification handoff
+
+The spec is generated from the plan, not from this build plan. The gate and the spec shape are in `../00-index.md § Specification handoff`. This file supplies the task-level "done when" tests that the spec copies verbatim into each `WP-` section.
+
+The spec agent may decide only `D1`–`D8` in `../06-delegated-and-open.md`. Any new route, table, field, error code or audit action is a plan change, not a spec decision.
+
 ## Named risks, and what the plan does about them
 
 | Risk | What the plan does |
@@ -233,6 +241,7 @@ Printed checklist: install, accounts, fixed address, Hub address, tool address a
 | D18 — repository seam | A4 |
 | D19 — silent tool, three states | C3, C4 |
 | D20 — no in-app acceptance | D3, E4 |
+| Contract pack — master record, manifest, bundle layout, `content_sha`, errors, audit, capabilities, dependencies | A1, A3, A5, B6, B8, C1, C3, D3, E2 |
 
 ## What would change this plan
 

@@ -2,7 +2,7 @@
 
 > Reference annex to the plan pack. The plan (`../00-index.md`) is the single source of truth: on scope, schedule and estimates the plan applies; on routes and payloads the interface spec in this folder applies.
 
-One folder, ten artefacts: six diagrams and four documents — the brief, the interface spec, the build plan and the deferred register.
+One folder, ten artefacts: six diagrams and four documents — the brief, the interface spec, the build plan and the deferred register — plus the contract pack and fixtures added in v1.1.
 
 Built 24 November 2026 from the architecture alignment interview. Revised the same day when the delivery model changed to web-first, and again on 26 November 2026 when the screenshot trigger moved from a file share to HTTP through a Hub queue.
 
@@ -10,7 +10,7 @@ Scope is v1, the December PoC: one site, one SAT, Cx2 and Cx3, two or three engi
 
 Audience: the two developers splitting the build, and management reading the same pictures for the schedule verdict.
 
-Status: draft for review. Not agreed with the developers.
+Status: v1.1, 26 November 2026. Draft for review; not agreed with the developers. The v1.1 contract pack closes the shapes the 1.0 documents described but did not define.
 
 ## The honest claim
 
@@ -65,6 +65,22 @@ Each diagram is a standalone HTML file with dark and light themes and a still or
 | D18 | **SQLite behind a repository module.** No SQL in route handlers. | Keeps the v2 Postgres move to a driver swap plus one migration. |
 | D19 | **The capture tool is silent.** It posts the PNG and nothing else; request state is `pending`, `ready`, `expired`, derived by the Hub. | The Hub cannot observe a tool failure, so it must not pretend to. |
 | D20 | **The app ends at a sealed bundle.** No e-signature and no in-app acceptance record. | The signer signs in ACC or on paper; v1 does not invent an audit record it cannot verify. |
+
+## Contract pack (v1.1)
+
+The decisions above say what must be true. The files below say exactly what shape it takes, so a spec agent does not invent one:
+
+- [`contracts/form-schema.schema.json`](contracts/form-schema.schema.json) — the master-record shape.
+- [`contracts/manifest.schema.json`](contracts/manifest.schema.json) — the bundle manifest.
+- [`contracts/bundle.layout.json`](contracts/bundle.layout.json) — the tree and file naming.
+- [`contracts/content-sha.md`](contracts/content-sha.md) — the canonical hash and three vectors.
+- [`contracts/error-catalogue.md`](contracts/error-catalogue.md) — 47 codes with status and `details`.
+- [`contracts/audit-actions.md`](contracts/audit-actions.md) — 34 entity/action pairs.
+- [`contracts/capabilities.md`](contracts/capabilities.md) — principals, capabilities and the route map.
+- [`contracts/dependencies.md`](contracts/dependencies.md) — the pinned runtime and native modules.
+- [`fixtures/`](fixtures/) — two reference master records, a 30-row list and two bad fixtures.
+
+A contract file changes only by plan amendment; a fixture or layout value changes by version, with no plan edit.
 
 ## What web-first removed
 
@@ -128,7 +144,7 @@ There is AI budget to delegate coding to agents. It changes which line binds, an
 
 ## Still open
 
-1. **Step-list loading.** Decided: a fixed-column spreadsheet import (R63, WP-1.5.8). Still open: which document wins when the list and the drawings disagree (`O13`).
+1. **Step-list loading.** Decided: a fixed-column spreadsheet import (R63, WP-1.5.8), with a 30-row fixture and two bad fixtures. The conflict rule is decided: the list wins for tag, range and level; the drawings win for location and description; a conflict blocks the import until the engineer names the winner. Still open: the real list and its column mapping (`O13`).
 2. **ACC bundle tree and metadata.** Provisional and behind `bundle.layout.json`; the uploader confirms it. The manifest is not provisional.
 3. **Wi-Fi client isolation, in writing.** Wi-Fi is load bearing, so this is a harder blocker than before. No code fallback exists.
 4. **Capture tool change.** Accept a request id, POST the PNG with a service token, keep writing locally. Owner and repo agreed; missing are a delivery date and a test target that is not the live control room PC.

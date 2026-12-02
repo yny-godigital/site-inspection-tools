@@ -4,8 +4,8 @@
   "status": "current",
   "command": "deliver",
   "type": "sequence",
-  "input": "/home/ccw/.hermes/home-project-scale/workspace/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/sources/s17-ingestion.sequence.json",
-  "output": "/home/ccw/.hermes/home-project-scale/workspace/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/s17-ingestion.html",
+  "input": "/home/ccw/.hermes/workspace/home-project-scale/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/sources/s17-ingestion.sequence.json",
+  "output": "/home/ccw/.hermes/workspace/home-project-scale/project-scale/cost-estimation/v0_2/Pilot/plan-2026-11-25-sat-poc-v1/presentation/s17-ingestion.html",
   "specification": {
     "sha256": "de1bf6065436ee89bf07845eacfce52a2b169892b29fcc0a90227f43c458f564",
     "bytes": 4023

@@ -17,7 +17,7 @@ One real SAT, at one site, captured on the day it is tested, compiled on the sam
 
 ## In scope
 
-- A Hub on a site machine: web service, record store, evidence store, and an HTTP API of 22 routes.
+- A Hub on a site machine: web service, record store, evidence store, and an HTTP API of 26 routes.
 - A browser client served by the Hub: sign in, the step grid, the step screen, camera hand-off, the capture spool, submit.
 - A form schema (the master record) that generates the workbook: columns, order, labels, types, sections, image slots and layout geometry.
 - A template engine that renders one form from its pinned schema version, deterministically, with one image per slot.
@@ -84,9 +84,9 @@ One real SAT, at one site, captured on the day it is tested, compiled on the sam
 | Site access | The client's site, induction, and a nominated signing engineer. Not in our control | hard |
 | Network | Site Wi-Fi must exist, reach the control room, and permit tablet-to-Hub traffic. Written confirmation is O3 | hard |
 | Compliance | No formal security or data-protection review identified (A8). The site dataset stays on the site machine and nothing is deleted in v1 | soft |
-| Vendor / licence | `exceljs` (MIT), `argon2`, `fastify`, Node 22 LTS. No commercial licence and no cloud service on the critical path | hard |
+| Vendor / licence | `exceljs` (MIT), `argon2`, `fastify`, Node 22 LTS, plus the pinned set in `architecture/contracts/dependencies.md`. No commercial licence and no cloud service on the critical path | hard |
 | Hardware | Site machine plus tablets, about MYR 26,500, owner not yet named (O10) | hard |
-| Input | The instrument or IO list is the source of tags, levels and step numbers, and normally arrives as a spreadsheet (A12). Which document wins when the list and the drawings disagree is O13 | hard |
+| Input | The instrument or IO list is the source of tags, levels and step numbers, and normally arrives as a spreadsheet (A12). The conflict rule is decided: the list wins for tag, range and level; the drawings win for location and description; a conflict blocks the import until the engineer names the winner. The real list remains a swap-in (`O13`) | hard |
 
 ## Assumptions
 
@@ -111,3 +111,4 @@ One real SAT, at one site, captured on the day it is tested, compiled on the sam
 | Accepts each phase | Not named — O1 | signs off phases |
 | Accepts the pilot outcome | The client's nominated signing engineer, not yet nominated — O1 | accepts the site day, in ACC or on paper |
 | Approves a scope change after the seal | Not named — O2 | sole authority once the pack is sealed |
+| Technical contract decisions recorded in 1.1 | Decided in this pack, no individual named | binding for v1; a later change is a plan amendment, not a spec decision |

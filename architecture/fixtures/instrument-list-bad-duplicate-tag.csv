@@ -1,0 +1,4 @@
+tag,level,section_id,description,range,unit
+PT-1001,Cx2,inst,"Pressure transmitter, suction",0-10,bar
+PT-1002,Cx2,inst,"Pressure transmitter, discharge",0-10,bar
+PT-1001,Cx2,inst,"Pressure transmitter, duplicate row",0-10,bar

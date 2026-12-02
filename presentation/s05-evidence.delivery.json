@@ -4,8 +4,8 @@
   "status": "current",
   "command": "deliver",
   "type": "sequence",
-  "input": "/home/ccw/.hermes/home-project-scale/workspace/project-scale/pilot-site-inspection-tools/plan-2026-11-25-sat-poc-v1/presentation/sources/s05-evidence.sequence.json",
-  "output": "/home/ccw/.hermes/home-project-scale/workspace/project-scale/pilot-site-inspection-tools/plan-2026-11-25-sat-poc-v1/presentation/s05-evidence.html",
+  "input": "/home/ccw/.hermes/workspace/home-project-scale/project-scale/pilot-site-inspection-tools/plan-2026-11-25-sat-poc-v1/presentation/sources/s05-evidence.sequence.json",
+  "output": "/home/ccw/.hermes/workspace/home-project-scale/project-scale/pilot-site-inspection-tools/plan-2026-11-25-sat-poc-v1/presentation/s05-evidence.html",
   "specification": {
     "sha256": "0f568c847c477dc1edcb0ad2b5c4c0c57d2dae6d138f9bf95e9fedb5e67dbfa9",
     "bytes": 5516
