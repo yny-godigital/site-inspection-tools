@@ -1,6 +1,6 @@
 {
   "pack": "sat-poc-v1",
-  "title": "SAT PoC v1 — R1 pilot, site-local SIT Hub",
+  "title": "SAT PoC v1 \u2014 R1 pilot, site-local SIT Hub",
   "version": "2.2",
   "status": "ready",
   "date": "2026-12-03",
@@ -15,7 +15,7 @@
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "6e77ced2187db63c33ce808b3e7f95238bd5a9bd09d7c3db9fcd663df9a53c06"
+      "sha256": "68c0158ebc1a5b87b388376d06f016b26c7669db159870b65fd8777ea9aeeb41"
     },
     {
       "file": "01-scope-statement.md",
@@ -23,7 +23,7 @@
     },
     {
       "file": "02-requirements.md",
-      "sha256": "daa46c5ded7c49767b270f1fef2ac453116d4d40adcdd4d10ab111dd797f0bc1"
+      "sha256": "f319d1c622572ede60b3d4d66f52649ebbc4de5abf63f946e2cd9d50e433ee90"
     },
     {
       "file": "03-architecture.md",
@@ -31,15 +31,15 @@
     },
     {
       "file": "04-design.md",
-      "sha256": "dc8844917bbbeecd57f8cb89fb4cc205b252273800b9b7b1b1e0082e0b5e80d5"
+      "sha256": "fbb9e93e858e992f900bdda686e23c6c32f7384dfafb338ea352e58eb9aa2893"
     },
     {
       "file": "05-phases-wbs.md",
-      "sha256": "89d8e6c0ad3736b5370b06ebabd66ee9fa313cbd65583503cf6e91c56dfa2dbb"
+      "sha256": "815e30cf37a8f428e23c308963cfc2584aef6bf035c1d0e36f2a36003879c1dc"
     },
     {
       "file": "06-delegated-and-open.md",
-      "sha256": "4dca39a0d8e025917ef4a164cb91b06a7e2c716e2fd40e4a83f1ba17cf70064a"
+      "sha256": "825633ddd2a514faed3c8ced66c7293011b41597973e800448ccd1738a1214b0"
     }
   ],
   "non_functional": [
@@ -83,7 +83,7 @@
     },
     {
       "id": "P4",
-      "outcome": "SCADA inbox and client guards: inbox endpoint, attach, unsaved-changes guard, connection loss"
+      "outcome": "SCADA inbox, capture trigger and client guards: inbox endpoint, attach, trigger client and controls, unsaved-changes guard, connection loss"
     },
     {
       "id": "P5",

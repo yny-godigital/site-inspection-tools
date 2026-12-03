@@ -59,29 +59,34 @@
   ],
   "segments": [
     {
-      "label": "Record",
+      "label": "Screenshot",
       "from": 156,
-      "to": 296
+      "to": 268
+    },
+    {
+      "label": "Record",
+      "from": 268,
+      "to": 408
     },
     {
       "label": "Trigger",
-      "from": 296,
-      "to": 464
+      "from": 408,
+      "to": 576
     },
     {
       "label": "Tool posts",
-      "from": 464,
-      "to": 548
-    },
-    {
-      "label": "Inbox list",
-      "from": 548,
+      "from": 576,
       "to": 660
     },
     {
-      "label": "Attach",
+      "label": "Inbox list",
       "from": 660,
-      "to": 800
+      "to": 772
+    },
+    {
+      "label": "Attach",
+      "from": 772,
+      "to": 912
     }
   ],
   "messages": [
@@ -90,22 +95,62 @@
       "from": "engineer",
       "to": "client",
       "y": 170,
-      "label": "Start Recording in the SCADA area",
+      "label": "Capture Screenshot in the SCADA area",
       "variant": "default"
     },
     {
       "id": "m2",
+      "from": "client",
+      "to": "api",
+      "y": 198,
+      "label": "POST /evidence (multipart)",
+      "variant": "default",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "kind": "scada",
+          "scope": "item",
+          "item_id": "itm_..."
+        }
+      }
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "tree",
+      "y": 226,
+      "label": "write screenshot, keep sha256",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "api",
+      "to": "client",
+      "y": 254,
+      "label": "201 evidence_id",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
       "from": "engineer",
       "to": "client",
-      "y": 198,
+      "y": 282,
+      "label": "Start Recording in the SCADA area",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "engineer",
+      "to": "client",
+      "y": 310,
       "label": "Stop Recording; preview; OK",
       "variant": "default"
     },
     {
-      "id": "m3",
+      "id": "m7",
       "from": "client",
       "to": "api",
-      "y": 226,
+      "y": 338,
       "label": "POST /evidence (multipart)",
       "variant": "emphasis",
       "payload": {
@@ -118,34 +163,34 @@
       }
     },
     {
-      "id": "m4",
+      "id": "m8",
       "from": "api",
       "to": "tree",
-      "y": 254,
+      "y": 366,
       "label": "write recording, keep sha256",
       "variant": "default"
     },
     {
-      "id": "m5",
+      "id": "m9",
       "from": "api",
       "to": "client",
-      "y": 282,
+      "y": 394,
       "label": "201 evidence_id",
       "variant": "return"
     },
     {
-      "id": "m6",
+      "id": "m10",
       "from": "engineer",
       "to": "client",
-      "y": 310,
+      "y": 422,
       "label": "Trigger Screenshot via the capture tool",
       "variant": "default"
     },
     {
-      "id": "m7",
+      "id": "m11",
       "from": "client",
       "to": "api",
-      "y": 338,
+      "y": 450,
       "label": "POST /capture-requests",
       "variant": "emphasis",
       "payload": {
@@ -158,18 +203,18 @@
       }
     },
     {
-      "id": "m8",
+      "id": "m12",
       "from": "api",
       "to": "store",
-      "y": 366,
+      "y": 478,
       "label": "request row, state sent",
       "variant": "default"
     },
     {
-      "id": "m9",
+      "id": "m13",
       "from": "api",
       "to": "tool",
-      "y": 394,
+      "y": 506,
       "label": "POST /capture/requests",
       "variant": "emphasis",
       "payload": {
@@ -182,26 +227,26 @@
       }
     },
     {
-      "id": "m10",
+      "id": "m14",
       "from": "tool",
       "to": "api",
-      "y": 422,
+      "y": 534,
       "label": "202 accepted",
       "variant": "return"
     },
     {
-      "id": "m11",
+      "id": "m15",
       "from": "engineer",
       "to": "client",
-      "y": 450,
+      "y": 562,
       "label": "recording: Start, then Stop, same request_id",
       "variant": "default"
     },
     {
-      "id": "m12",
+      "id": "m16",
       "from": "tool",
       "to": "inbox",
-      "y": 478,
+      "y": 590,
       "label": "POST /inbox/capture (multipart)",
       "variant": "emphasis",
       "payload": {
@@ -215,67 +260,67 @@
       }
     },
     {
-      "id": "m13",
+      "id": "m17",
       "from": "inbox",
       "to": "store",
-      "y": 506,
+      "y": 618,
       "label": "inbox row + staging file; request_id set",
       "variant": "default"
     },
     {
-      "id": "m14",
+      "id": "m18",
       "from": "inbox",
       "to": "tool",
-      "y": 534,
+      "y": 646,
       "label": "201 inbox_id",
       "variant": "return",
       "note": "Same key twice returns the same id; different bytes returns 409"
-    },
-    {
-      "id": "m15",
-      "from": "engineer",
-      "to": "client",
-      "y": 562,
-      "label": "open the inbox panel",
-      "variant": "default"
-    },
-    {
-      "id": "m16",
-      "from": "client",
-      "to": "api",
-      "y": 590,
-      "label": "GET /inbox",
-      "variant": "default"
-    },
-    {
-      "id": "m17",
-      "from": "api",
-      "to": "store",
-      "y": 618,
-      "label": "unconsumed items",
-      "variant": "default"
-    },
-    {
-      "id": "m18",
-      "from": "api",
-      "to": "client",
-      "y": 646,
-      "label": "list with capture type, time, window title, request id",
-      "variant": "return"
     },
     {
       "id": "m19",
       "from": "engineer",
       "to": "client",
       "y": 674,
-      "label": "attach to an item",
-      "variant": "emphasis"
+      "label": "open the inbox panel",
+      "variant": "default"
     },
     {
       "id": "m20",
       "from": "client",
       "to": "api",
       "y": 702,
+      "label": "GET /inbox",
+      "variant": "default"
+    },
+    {
+      "id": "m21",
+      "from": "api",
+      "to": "store",
+      "y": 730,
+      "label": "unconsumed items",
+      "variant": "default"
+    },
+    {
+      "id": "m22",
+      "from": "api",
+      "to": "client",
+      "y": 758,
+      "label": "list with capture type, time, window title, request id",
+      "variant": "return"
+    },
+    {
+      "id": "m23",
+      "from": "engineer",
+      "to": "client",
+      "y": 786,
+      "label": "attach to an item",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m24",
+      "from": "client",
+      "to": "api",
+      "y": 814,
       "label": "POST /inbox/{id}/attach",
       "variant": "emphasis",
       "payload": {
@@ -288,26 +333,26 @@
       }
     },
     {
-      "id": "m21",
+      "id": "m25",
       "from": "api",
       "to": "tree",
-      "y": 730,
+      "y": 842,
       "label": "move the file into the evidence tree",
       "variant": "default"
     },
     {
-      "id": "m22",
+      "id": "m26",
       "from": "api",
       "to": "store",
-      "y": 758,
+      "y": 870,
       "label": "evidence row; inbox item consumed",
       "variant": "default"
     },
     {
-      "id": "m23",
+      "id": "m27",
       "from": "api",
       "to": "client",
-      "y": 786,
+      "y": 898,
       "label": "201 evidence_id",
       "variant": "return"
     }
@@ -316,51 +361,52 @@
     {
       "participant": "engineer",
       "from": 162,
-      "to": 682,
+      "to": 794,
       "type": "external"
     },
     {
       "participant": "client",
       "from": 162,
-      "to": 794,
+      "to": 906,
       "type": "frontend"
     },
     {
       "participant": "api",
-      "from": 218,
-      "to": 794,
+      "from": 190,
+      "to": 906,
       "type": "backend"
     },
     {
       "participant": "tree",
-      "from": 246,
-      "to": 738,
+      "from": 218,
+      "to": 850,
       "type": "database"
     },
     {
       "participant": "tool",
-      "from": 386,
-      "to": 542,
+      "from": 498,
+      "to": 654,
       "type": "external"
     },
     {
       "participant": "inbox",
-      "from": 470,
-      "to": 542,
+      "from": 582,
+      "to": 654,
       "type": "backend"
     },
     {
       "participant": "store",
-      "from": 358,
-      "to": 766,
+      "from": 470,
+      "to": 878,
       "type": "database"
     }
   ],
   "cards": [
     {
       "dot": "rose",
-      "title": "In-tool recording",
+      "title": "In-tool capture",
       "items": [
+        "Capture Screenshot takes a still of the selected screen or window",
         "Start/Stop records the selected screen or window",
         "Preview and OK/Cancel before upload",
         "Browser capture needs a secure context; upload and the inbox remain"

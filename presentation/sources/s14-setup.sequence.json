@@ -35,12 +35,12 @@
     {
       "label": "Setup",
       "from": 156,
-      "to": 324
+      "to": 352
     },
     {
       "label": "Idempotency",
-      "from": 324,
-      "to": 380
+      "from": 352,
+      "to": 408
     }
   ],
   "messages": [
@@ -81,30 +81,38 @@
       "from": "api",
       "to": "store",
       "y": 282,
-      "label": "load the pilot sample template and one sample report with items",
+      "label": "store the tool base URL and the tool-issued trigger token (never logged)",
       "variant": "default"
     },
     {
       "id": "m6",
       "from": "api",
-      "to": "operator",
+      "to": "store",
       "y": 310,
-      "label": "setup report: accounts + token",
-      "variant": "return"
+      "label": "load the pilot sample template and one sample report with items",
+      "variant": "default"
     },
     {
       "id": "m7",
+      "from": "api",
+      "to": "operator",
+      "y": 338,
+      "label": "setup report: accounts + tokens",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
       "from": "operator",
       "to": "api",
-      "y": 338,
+      "y": 366,
       "label": "run setup again",
       "variant": "default"
     },
     {
-      "id": "m8",
+      "id": "m9",
       "from": "api",
       "to": "operator",
-      "y": 366,
+      "y": 394,
       "label": "idempotent: one project, same accounts, same fixture",
       "variant": "return"
     }
@@ -113,19 +121,19 @@
     {
       "participant": "operator",
       "from": 162,
-      "to": 374,
+      "to": 402,
       "type": "external"
     },
     {
       "participant": "api",
       "from": 162,
-      "to": 374,
+      "to": 402,
       "type": "backend"
     },
     {
       "participant": "store",
       "from": 190,
-      "to": 290,
+      "to": 318,
       "type": "database"
     }
   ],
@@ -136,6 +144,7 @@
       "items": [
         "One project row (the schema is ready for more)",
         "Local engineer accounts; the inbox token for the tool",
+        "The capture-tool base URL and the tool-issued trigger token, stored and never logged",
         "The pilot sample template and one sample report with items"
       ]
     },

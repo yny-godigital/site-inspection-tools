@@ -64,7 +64,7 @@ The next consumer is a spec-generating agent; the receiving developers consume t
 5. The contract pack checks pass: the JSON Schema parses, the template fixture validates, the evidence-layout examples match the naming rule, and every error code used in the docs appears in `error-catalogue.md`.
 6. No open `O#` blocks P1. Every other open item has an owner in `06`.
 
-**What the spec agent may decide:** only the delegated decisions `D1`–`Dn` in `06`. Anything else is a plan change: raise it, do not invent it.
+**What the spec agent may decide:** only the delegated decisions `DD-1`–`DD-8` in `06`. Anything else is a plan change: raise it, do not invent it.
 
 **Spec shape:** `spec/` in the implementation repo, one file per phase, one section per `WP-`, each section carrying the `WP-` acceptance test verbatim, the routes and tables it touches, and the contract files it must satisfy.
 

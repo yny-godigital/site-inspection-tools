@@ -15,27 +15,146 @@
     "complete"
   ],
   "states": [
-    { "id": "notstarted", "type": "start", "label": "Not started", "sublabel": "no values", "tag": "computed", "step": "01" },
-    { "id": "inprogress", "type": "active", "label": "In progress", "sublabel": "saved, not Ready", "tag": "computed", "step": "02" },
-    { "id": "ready", "type": "active", "label": "Ready", "sublabel": "gate met", "tag": "computed", "step": "03" },
-    { "id": "complete", "type": "success", "label": "Complete", "sublabel": "form act", "tag": "act", "step": "04" },
-    { "id": "deleted", "type": "neutral", "label": "Soft deleted", "sublabel": "bytes kept", "tag": "act" },
-    { "id": "form_open", "type": "start", "label": "Form open", "sublabel": "editing", "tag": "default" },
-    { "id": "form_ready", "type": "active", "label": "Ready to complete", "sublabel": "all items Ready", "tag": "computed" },
-    { "id": "form_complete", "type": "success", "label": "Form complete", "sublabel": "server gate", "tag": "act" }
+    {
+      "id": "notstarted",
+      "type": "start",
+      "label": "Not started",
+      "sublabel": "no values",
+      "tag": "computed",
+      "step": "01"
+    },
+    {
+      "id": "inprogress",
+      "type": "active",
+      "label": "In progress",
+      "sublabel": "saved, not Ready",
+      "tag": "computed",
+      "step": "02"
+    },
+    {
+      "id": "ready",
+      "type": "active",
+      "label": "Ready",
+      "sublabel": "gate met",
+      "tag": "computed",
+      "step": "03"
+    },
+    {
+      "id": "complete",
+      "type": "success",
+      "label": "Complete",
+      "sublabel": "form act",
+      "tag": "act",
+      "step": "04"
+    },
+    {
+      "id": "deleted",
+      "type": "neutral",
+      "label": "Soft deleted",
+      "sublabel": "bytes kept",
+      "tag": "act"
+    },
+    {
+      "id": "form_open",
+      "type": "start",
+      "label": "Form open",
+      "sublabel": "editing",
+      "tag": "default"
+    },
+    {
+      "id": "form_ready",
+      "type": "active",
+      "label": "Ready to complete",
+      "sublabel": "all items Ready",
+      "tag": "computed"
+    },
+    {
+      "id": "form_complete",
+      "type": "success",
+      "label": "Form complete",
+      "sublabel": "server gate",
+      "tag": "act"
+    }
   ],
   "transitions": [
-    { "id": "t1", "from": "notstarted", "to": "inprogress", "label": "save values" },
-    { "id": "t2", "from": "inprogress", "to": "ready", "label": "gate met" },
-    { "id": "t3", "from": "ready", "to": "inprogress", "label": "requirement breaks" },
-    { "id": "t4", "from": "ready", "to": "complete", "label": "form marked Complete" },
-    { "id": "t5", "from": "complete", "to": "ready", "label": "edit reopens the form" },
-    { "id": "t6", "from": "notstarted", "to": "deleted", "label": "soft delete" },
-    { "id": "t7", "from": "inprogress", "to": "deleted", "label": "soft delete" },
-    { "id": "f1", "from": "form_open", "to": "form_ready", "label": "all items Ready" },
-    { "id": "f2", "from": "form_ready", "to": "form_complete", "label": "marks Complete" },
-    { "id": "f3", "from": "form_ready", "to": "form_open", "label": "item loses Ready" },
-    { "id": "f4", "from": "form_complete", "to": "form_open", "label": "edit reopens" }
+    {
+      "id": "t1",
+      "from": "notstarted",
+      "to": "inprogress",
+      "label": "save values"
+    },
+    {
+      "id": "t2",
+      "from": "inprogress",
+      "to": "ready",
+      "label": "gate met"
+    },
+    {
+      "id": "t3",
+      "from": "ready",
+      "to": "inprogress",
+      "label": "requirement breaks"
+    },
+    {
+      "id": "t4",
+      "from": "ready",
+      "to": "complete",
+      "label": "form marked Complete"
+    },
+    {
+      "id": "t5",
+      "from": "complete",
+      "to": "ready",
+      "label": "edit reopens (recomputed)"
+    },
+    {
+      "id": "t6",
+      "from": "notstarted",
+      "to": "deleted",
+      "label": "soft delete"
+    },
+    {
+      "id": "t7",
+      "from": "inprogress",
+      "to": "deleted",
+      "label": "soft delete"
+    },
+    {
+      "id": "f1",
+      "from": "form_open",
+      "to": "form_ready",
+      "label": "all items Ready"
+    },
+    {
+      "id": "f2",
+      "from": "form_ready",
+      "to": "form_complete",
+      "label": "marks Complete"
+    },
+    {
+      "id": "f3",
+      "from": "form_ready",
+      "to": "form_open",
+      "label": "item loses Ready"
+    },
+    {
+      "id": "f4",
+      "from": "form_complete",
+      "to": "form_open",
+      "label": "edit reopens"
+    },
+    {
+      "id": "t12",
+      "from": "ready",
+      "to": "deleted",
+      "label": "soft delete"
+    },
+    {
+      "id": "t13",
+      "from": "complete",
+      "to": "deleted",
+      "label": "soft delete"
+    }
   ],
   "cards": [
     {

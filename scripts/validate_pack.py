@@ -10,7 +10,7 @@ Checks:
      evidence-layout examples match the naming rule.
   6. No non-technical items (dates-as-deadlines, budget, FTE, estimates) in the pack prose.
   7. Presentation S-set matches 04 § Sequences.
-  8. The WBS corrections table exists in 02.
+  8. The WBS corrections register section exists in architecture/decisions-and-open-items.md.
 
 Exit 0 = pass. Any failure exits 1 with the reason list.
 """
@@ -158,6 +158,12 @@ design_seqs = {int(n) for n in re.findall(r"\| S(\d+) \|", seq_section)}
 files = {int(m.group(1)) for m in (re.match(r"s(\d+)-", os.path.basename(f)) for f in os.listdir("presentation")) if m}
 check("presentation: S-set matches 04", design_seqs == files,
       f"in-04-not-on-disk: {sorted(design_seqs - files)}; on-disk-not-in-04: {sorted(files - design_seqs)}")
+
+# ---------- 8. WBS corrections register ----------
+register = read("architecture/decisions-and-open-items.md")
+check("wbs corrections: register section exists",
+      "## WBS corrections open with the BA" in register,
+      "the 'WBS corrections open with the BA' section is missing from architecture/decisions-and-open-items.md")
 
 # ---------- result ----------
 if failures:

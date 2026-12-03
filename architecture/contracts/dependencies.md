@@ -17,8 +17,8 @@ Normative pin list. Node 22 LTS on Windows. No commercial licence, no cloud serv
 
 | Package | Purpose | Note |
 |---|---|---|
-| any light framework (decision D6) | screens | the wire contract is pinned, not the framework |
-| `heic2any` (or equivalent, O9) | HEIC → JPEG client-side conversion | test one real HEIC photo before P3 ends |
+| any light framework (decision DD-6) | screens | the wire contract is pinned, not the framework |
+| `heic2any` (or equivalent, O-09) | HEIC → JPEG client-side conversion | test one real HEIC photo before P3 ends |
 | `hash-wasm` | client-side sha256 for the filename suffix | HTTP on the developer machine means no secure context, so no `crypto.subtle`; if the pilot uses HTTPS (O-11), `crypto.subtle` is also available |
 | browser `getDisplayMedia` / `MediaRecorder` | in-tool SCADA screenshot and screen recording | built in, no package; requires a secure context (O-11) |
 
@@ -27,7 +27,7 @@ Normative pin list. Node 22 LTS on Windows. No commercial licence, no cloud serv
 | Package | Purpose |
 |---|---|
 | `typescript` | language |
-| `vitest` or equivalent (D2) | tests |
+| `vitest` or equivalent (DD-2) | tests |
 | `esbuild` or the framework's bundler | client build |
 | ajv (or the schema validator of the framework) | `template.schema.json` validation on save |
 

@@ -8,7 +8,7 @@ Status: R1 rescope, 2026-12-02.
 
 - Ids are a type prefix plus a UUIDv7: `prj_`, `rpt_`, `tpl_`, `tpv_`, `sec_`, `frm_`, `sbf_`, `itm_`, `evd_`, `ibx_`, `crq_`, `act_`, `usr_`. Server-generated except where noted.
 - Every error response is `{"error":{"code","message","details"}}` with a code from `contracts/error-catalogue.md`. No other shape, no stack trace.
-- Times are ISO 8601 UTC. Dates in filenames use `yyyyMMdd-HHmmss` local site time.
+- Times are ISO 8601 UTC. Evidence filenames use `yyyyMMdd-HHmmss` local site time (`contracts/evidence-layout.md`); the docx download filename uses `yyyyMMdd-HHmm`.
 - `column_id` is an opaque stable string inside the template payload. It is never renumbered; a removed column is deactivated, not deleted.
 - All state-changing routes write one activity row.
 

@@ -220,7 +220,11 @@ seq(8, "site-evidence", "site evidence: upload, place, remove", "R1.27, R1.29: m
 # S9 inbox
 seq(9, "inbox", "SCADA capture: record in the app, trigger the tool, or attach from the inbox", "R1.28, R70, R84: Start/Stop recording, trigger, multipart, idempotency, attach",
     [E, C, A, T, TL, I, S],
-    [(E, C, "Start Recording in the SCADA area", "default"),
+    [(E, C, "Capture Screenshot in the SCADA area", "default"),
+     (C, A, "POST /evidence (multipart)", "default", {"kind": "scada", "scope": "item", "item_id": "itm_..."}),
+     (A, T, "write screenshot, keep sha256", "default"),
+     (A, C, "201 evidence_id", "return"),
+     (E, C, "Start Recording in the SCADA area", "default"),
      (E, C, "Stop Recording; preview; OK", "default"),
      (C, A, "POST /evidence (multipart)", "emphasis", {"kind": "scada", "scope": "item", "item_id": "itm_..."}),
      (A, T, "write recording, keep sha256", "default"),
@@ -243,8 +247,8 @@ seq(9, "inbox", "SCADA capture: record in the app, trigger the tool, or attach f
      (A, T, "move the file into the evidence tree", "default"),
      (A, S, "evidence row; inbox item consumed", "default"),
      (A, C, "201 evidence_id", "return")],
-    [("Record", 0, 4), ("Trigger", 5, 10), ("Tool posts", 11, 13), ("Inbox list", 14, 17), ("Attach", 18, 22)],
-    [{"dot": "rose", "title": "In-tool recording", "items": ["Start/Stop records the selected screen or window", "Preview and OK/Cancel before upload", "Browser capture needs a secure context; upload and the inbox remain"]},
+    [("Screenshot", 0, 3), ("Record", 4, 8), ("Trigger", 9, 14), ("Tool posts", 15, 17), ("Inbox list", 18, 21), ("Attach", 22, 26)],
+    [{"dot": "rose", "title": "In-tool capture", "items": ["Capture Screenshot takes a still of the selected screen or window", "Start/Stop records the selected screen or window", "Preview and OK/Cancel before upload", "Browser capture needs a secure context; upload and the inbox remain"]},
      {"dot": "cyan", "title": "Triggered capture", "items": ["The Hub triggers the tool; the tool posts the result to the inbox", "request_id links the file to its request; attach stays manual", "No auto-trigger, polling, retry or expiry; the 10-minute cap bounds a recording", "Failure surfaces as 502 capture_tool_unavailable"]},
      {"dot": "amber", "title": "Contract", "items": ["Bearer token stored hashed; never logged", "Idempotency-Key makes retries safe", "Discard keeps the bytes in _Discarded/"]}])
 
@@ -332,12 +336,13 @@ seq(14, "setup", "install, accounts and the inbox token", "WP-1.1.6: migrate, se
      (A, S, "run migrations on an empty database", "default"),
      (A, S, "seed one project, engineer accounts", "default"),
      (A, S, "issue the inbox bearer token (stored hashed)", "default"),
+     (A, S, "store the tool base URL and the tool-issued trigger token (never logged)", "default"),
      (A, S, "load the pilot sample template and one sample report with items", "default"),
-     (A, OP, "setup report: accounts + token", "return"),
+     (A, OP, "setup report: accounts + tokens", "return"),
      (OP, A, "run setup again", "default"),
      (A, OP, "idempotent: one project, same accounts, same fixture", "return")],
-    [("Setup", 0, 5), ("Idempotency", 6, 7)],
-    [{"dot": "cyan", "title": "What setup seeds", "items": ["One project row (the schema is ready for more)", "Local engineer accounts; the inbox token for the tool", "The pilot sample template and one sample report with items"]},
+    [("Setup", 0, 6), ("Idempotency", 7, 8)],
+    [{"dot": "cyan", "title": "What setup seeds", "items": ["One project row (the schema is ready for more)", "Local engineer accounts; the inbox token for the tool", "The capture-tool base URL and the tool-issued trigger token, stored and never logged", "The pilot sample template and one sample report with items"]},
      {"dot": "amber", "title": "Install", "items": ["Minimal install/run package; no backup or restore command", "Runs on a clean Windows machine with no internet", "The docx follows the latest template version, so seeding is enough"]}])
 
 print("done")

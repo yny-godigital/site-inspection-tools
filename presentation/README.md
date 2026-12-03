@@ -27,7 +27,7 @@ cd presentation && node ../.agents/skills/archify/bin/archify.mjs finalize seque
 | S01 | s01-sign-in | auth, one role, session restart |
 | S02 | s02-report-list | report list, filters, resume |
 | S03 | s03-create-report | create from template or empty |
-| S04 | s04-build-schema | the builder: sections, fields, forms, headers, columns, remarks, evidence, signature |
+| S04 | s04-build-schema | the builder: sections, narrative, fields, forms, headers, columns, remarks, evidence, signature, page orientation |
 | S05 | s05-save-template | generate, save immutable versions, modify with impact |
 | S06 | s06-item-rows | test-item rows configuration |
 | S07 | s07-execute-save | execute: navigate, save results, merge |

@@ -6180,7 +6180,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
-      <svg viewBox="0 0 1343 410" data-reader-fit="intrinsic-height" data-reader-fit-cards="" data-lifecycle-layout="main-path-v3" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="walk">
+      <svg viewBox="0 0 1363 410" data-reader-fit="intrinsic-height" data-reader-fit-cards="" data-lifecycle-layout="main-path-v3" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-motion-choreography="walk">
         <title id="archify-diagram-title">SAT PoC v1 R1: item and form states</title>
         <desc id="archify-diagram-description">Ready is computed, Complete is an act, an edit reopens</desc>
         <!-- Definitions -->
@@ -6206,7 +6206,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Composite phases -->
-        <rect x="46" y="60" width="404" height="84" rx="14" data-lifecycle-frame="" fill="none" stroke="var(--arrow)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="1.5 3.5" stroke-linecap="round" aria-hidden="true"/>
+        <rect x="46" y="60" width="928" height="84" rx="14" data-lifecycle-frame="" fill="none" stroke="var(--arrow)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="1.5 3.5" stroke-linecap="round" aria-hidden="true"/>
 
         <!-- Transition paths -->
         <g data-graph-role="automatic-crossover" style="--step:0">
@@ -6227,31 +6227,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
           <path data-graph-role="automatic-crossover-underlay" d="M 894 70 L 894 52 Q 894 40 882 40 L 621 40 Q 609 40 609 52 L 609 70" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="complete" data-edge-to="ready" data-edge-label="edit reopens the form" data-edge-key="4" data-edge-id="t5" data-composition-points="894,70;894,40;609,40;609,70" data-composition-crossover="halo" data-composition-independent="true" d="M 894 70 L 894 52 Q 894 40 882 40 L 621 40 Q 609 40 609 52 L 609 70" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="complete" data-edge-to="ready" data-edge-label="edit reopens (recomputed)" data-edge-key="4" data-edge-id="t5" data-composition-points="894,70;894,40;609,40;609,70" data-composition-crossover="halo" data-composition-independent="true" d="M 894 70 L 894 52 Q 894 40 882 40 L 621 40 Q 609 40 609 52 L 609 70" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 248 144 L 248 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="notstarted" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="5" data-edge-id="t6" data-composition-points="248,144;248,226" data-composition-crossover="halo" data-composition-independent="true" data-composition-junction="notstarted+inprogress" d="M 248 144 L 248 226" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 510 144 L 510 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="notstarted" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="5" data-edge-id="t6" data-composition-points="510,144;510,226" data-composition-crossover="halo" data-composition-independent="true" data-composition-junction="notstarted+inprogress+ready+complete" d="M 510 144 L 510 226" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 248 144 L 248 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="inprogress" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="6" data-edge-id="t7" data-composition-points="248,144;248,226" data-composition-crossover="halo" data-composition-independent="true" data-composition-junction="notstarted+inprogress" d="M 248 144 L 248 226" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 510 144 L 510 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="inprogress" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="6" data-edge-id="t7" data-composition-points="510,144;510,226" data-composition-crossover="halo" data-composition-independent="true" data-composition-junction="notstarted+inprogress+ready+complete" d="M 510 144 L 510 226" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 728.6666666666665 248 L 868.6666666666665 248" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="form_open" data-edge-to="form_ready" data-edge-label="all items Ready" data-edge-key="7" data-edge-id="f1" data-composition-points="728.6666666666665,248;868.6666666666665,248" data-composition-crossover="halo" data-composition-independent="true" d="M 728.6666666666665 248 L 868.6666666666665 248" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 748.6086956521739 248 L 888.6086956521739 248" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="form_open" data-edge-to="form_ready" data-edge-label="all items Ready" data-edge-key="7" data-edge-id="f1" data-composition-points="748.6086956521739,248;888.6086956521739,248" data-composition-crossover="halo" data-composition-independent="true" d="M 748.6086956521739 248 L 888.6086956521739 248" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1018.6666666666665 258 L 1146.6666666666665 258" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="form_ready" data-edge-to="form_complete" data-edge-label="marks Complete" data-edge-key="8" data-edge-id="f2" data-composition-points="1018.6666666666665,258;1146.6666666666665,258" data-composition-crossover="halo" data-composition-independent="true" d="M 1018.6666666666665 258 L 1146.6666666666665 258" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1038.608695652174 258 L 1166.608695652174 258" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="form_ready" data-edge-to="form_complete" data-edge-label="marks Complete" data-edge-key="8" data-edge-id="f2" data-composition-points="1038.608695652174,258;1166.608695652174,258" data-composition-crossover="halo" data-composition-independent="true" d="M 1038.608695652174 258 L 1166.608695652174 258" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 868.6666666666665 268 L 728.6666666666665 268" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="form_ready" data-edge-to="form_open" data-edge-label="item loses Ready" data-edge-key="9" data-edge-id="f3" data-composition-points="868.6666666666665,268;728.6666666666665,268" data-composition-crossover="halo" data-composition-independent="true" d="M 868.6666666666665 268 L 728.6666666666665 268" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 888.6086956521739 268 L 748.6086956521739 268" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="form_ready" data-edge-to="form_open" data-edge-label="item loses Ready" data-edge-key="9" data-edge-id="f3" data-composition-points="888.6086956521739,268;748.6086956521739,268" data-composition-crossover="halo" data-composition-independent="true" d="M 888.6086956521739 268 L 748.6086956521739 268" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1168.7 290 L 1168.7 312 Q 1168.7 324 1156.7 324 L 718.7 324 Q 706.7 324 706.7 312 L 706.7 290" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="form_complete" data-edge-to="form_open" data-edge-label="edit reopens" data-edge-key="10" data-edge-id="f4" data-composition-points="1168.7,290;1168.7,324;706.7,324;706.7,290" data-composition-crossover="halo" data-composition-independent="true" d="M 1168.7 290 L 1168.7 312 Q 1168.7 324 1156.7 324 L 718.7 324 Q 706.7 324 706.7 312 L 706.7 290" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1188.6 290 L 1188.6 312 Q 1188.6 324 1176.6 324 L 738.6 324 Q 726.6 324 726.6 312 L 726.6 290" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="form_complete" data-edge-to="form_open" data-edge-label="edit reopens" data-edge-key="10" data-edge-id="f4" data-composition-points="1188.6,290;1188.6,324;726.6,324;726.6,290" data-composition-crossover="halo" data-composition-independent="true" d="M 1188.6 290 L 1188.6 312 Q 1188.6 324 1176.6 324 L 738.6 324 Q 726.6 324 726.6 312 L 726.6 290" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 510 144 L 510 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ready" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="11" data-edge-id="t12" data-composition-points="510,144;510,226" data-composition-crossover="halo" data-composition-independent="true" data-composition-junction="notstarted+inprogress+ready+complete" d="M 510 144 L 510 226" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 510 144 L 510 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="complete" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="12" data-edge-id="t13" data-composition-points="510,144;510,226" data-composition-crossover="halo" data-composition-independent="true" data-composition-junction="notstarted+inprogress+ready+complete" d="M 510 144 L 510 226" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
 
 
@@ -6306,49 +6314,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <g id="node-deleted" data-node-id="deleted" data-node-label="Soft deleted" tabindex="0" role="button" aria-label="Focus Soft deleted, bytes kept, Lifecycle state" aria-pressed="false" data-node-kind="neutral" data-node-sublabel="bytes kept" data-node-tag="act" data-node-context="Lifecycle state">
           <title>Soft deleted · bytes kept · Lifecycle state · act</title>
-          <rect x="178" y="226" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="178" y="226" width="140" height="64" rx="8" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <rect x="181" y="229" width="134" height="58" rx="5" class="c-external" style="fill: none" stroke-width="1"/>
-          <g aria-hidden="true" data-semantic-sigil="stop" class="semantic-sigil s-external" transform="translate(184 232) scale(0.6875)">
+          <rect x="424.6086956521739" y="226" width="140" height="64" rx="8" class="c-mask"/>
+          <rect x="424.6086956521739" y="226" width="140" height="64" rx="8" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <rect x="427.6086956521739" y="229" width="134" height="58" rx="5" class="c-external" style="fill: none" stroke-width="1"/>
+          <g aria-hidden="true" data-semantic-sigil="stop" class="semantic-sigil s-external" transform="translate(430.6086956521739 232) scale(0.6875)">
             <circle cx="8" cy="8" r="5.3"/>
             <rect x="6.1" y="6.1" width="3.8" height="3.8" rx=".5" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="248" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Soft deleted</text>
-          <text data-detail="context" x="248" y="266" class="t-muted" font-size="9" text-anchor="middle">bytes kept</text>
-          <text data-detail="fine" x="248" y="281" class="t-muted" font-size="8" text-anchor="middle">act</text>
+          <text data-node-label="" data-detail-anchor="" x="494.6086956521739" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Soft deleted</text>
+          <text data-detail="context" x="494.6086956521739" y="266" class="t-muted" font-size="9" text-anchor="middle">bytes kept</text>
+          <text data-detail="fine" x="494.6086956521739" y="281" class="t-muted" font-size="8" text-anchor="middle">act</text>
         </g>
 
         <g id="node-form_open" data-node-id="form_open" data-node-label="Form open" tabindex="0" role="button" aria-label="Focus Form open, editing, Lifecycle state" aria-pressed="false" data-node-kind="start" data-node-sublabel="editing" data-node-tag="default" data-node-context="Lifecycle state">
           <title>Form open · editing · Lifecycle state · default</title>
-          <rect x="588.6666666666665" y="226" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="588.6666666666665" y="226" width="140" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <rect x="608.6086956521739" y="226" width="140" height="64" rx="8" class="c-mask"/>
+          <rect x="608.6086956521739" y="226" width="140" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:10" stroke-width="1.5"/>
           
-          <text data-node-label="" data-detail-anchor="" x="658.6666666666665" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Form open</text>
-          <text data-detail="context" x="658.6666666666665" y="266" class="t-muted" font-size="9" text-anchor="middle">editing</text>
-          <text data-detail="fine" x="658.6666666666665" y="281" class="t-frontend" font-size="8" text-anchor="middle">default</text>
+          <text data-node-label="" data-detail-anchor="" x="678.6086956521739" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Form open</text>
+          <text data-detail="context" x="678.6086956521739" y="266" class="t-muted" font-size="9" text-anchor="middle">editing</text>
+          <text data-detail="fine" x="678.6086956521739" y="281" class="t-frontend" font-size="8" text-anchor="middle">default</text>
         </g>
 
         <g id="node-form_ready" data-node-id="form_ready" data-node-label="Ready to complete" tabindex="0" role="button" aria-label="Focus Ready to complete, all items Ready, Lifecycle state" aria-pressed="false" data-node-kind="active" data-node-sublabel="all items Ready" data-node-tag="computed" data-node-context="Lifecycle state">
           <title>Ready to complete · all items Ready · Lifecycle state · computed</title>
-          <rect x="868.6666666666665" y="226" width="150" height="64" rx="8" class="c-mask"/>
-          <rect x="868.6666666666665" y="226" width="150" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <rect x="888.6086956521739" y="226" width="150" height="64" rx="8" class="c-mask"/>
+          <rect x="888.6086956521739" y="226" width="150" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:8" stroke-width="1.5"/>
           
-          <text data-node-label="" data-detail-anchor="" x="948.8666666666666" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Ready to complete</text>
-          <text data-detail="context" x="943.6666666666665" y="266" class="t-muted" font-size="9" text-anchor="middle">all items Ready</text>
-          <text data-detail="fine" x="943.6666666666665" y="281" class="t-frontend" font-size="8" text-anchor="middle">computed</text>
+          <text data-node-label="" data-detail-anchor="" x="968.8086956521739" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Ready to complete</text>
+          <text data-detail="context" x="963.6086956521739" y="266" class="t-muted" font-size="9" text-anchor="middle">all items Ready</text>
+          <text data-detail="fine" x="963.6086956521739" y="281" class="t-frontend" font-size="8" text-anchor="middle">computed</text>
         </g>
 
         <g id="node-form_complete" data-node-id="form_complete" data-node-label="Form complete" tabindex="0" role="button" aria-label="Focus Form complete, server gate, Lifecycle state" aria-pressed="false" data-node-kind="success" data-node-sublabel="server gate" data-node-tag="act" data-node-context="Lifecycle state">
           <title>Form complete · server gate · Lifecycle state · act</title>
-          <rect x="1146.6666666666665" y="226" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="1146.6666666666665" y="226" width="140" height="64" rx="8" class="c-backend" data-animate="node" style="--step:9" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-backend" transform="translate(1152.6666666666665 232) scale(0.6875)">
+          <rect x="1166.608695652174" y="226" width="140" height="64" rx="8" class="c-mask"/>
+          <rect x="1166.608695652174" y="226" width="140" height="64" rx="8" class="c-backend" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-backend" transform="translate(1172.608695652174 232) scale(0.6875)">
             <circle cx="8" cy="8" r="5.3"/>
             <path d="m5.2 8 1.8 1.8 3.8-4"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1216.6666666666665" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Form complete</text>
-          <text data-detail="context" x="1216.6666666666665" y="266" class="t-muted" font-size="9" text-anchor="middle">server gate</text>
-          <text data-detail="fine" x="1216.6666666666665" y="281" class="t-backend" font-size="8" text-anchor="middle">act</text>
+          <text data-node-label="" data-detail-anchor="" x="1236.608695652174" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Form complete</text>
+          <text data-detail="context" x="1236.608695652174" y="266" class="t-muted" font-size="9" text-anchor="middle">server gate</text>
+          <text data-detail="fine" x="1236.608695652174" y="281" class="t-backend" font-size="8" text-anchor="middle">act</text>
         </g>
 
         <!-- Transition labels -->
@@ -6368,29 +6376,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="679" y="80" width="132" height="16" rx="4" class="c-mask"/>
           <text x="745" y="91.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">form marked Complete</text>
         </g>
-        <g data-detail="context" data-edge-from="complete" data-edge-to="ready" data-edge-label="edit reopens the form" data-edge-key="4" data-edge-id="t5">
-          <rect x="682.5" y="32" width="138" height="16" rx="4" class="c-mask"/>
-          <text x="751.5" y="43.5" class="t-muted" font-size="10" text-anchor="middle">edit reopens the form</text>
+        <g data-detail="context" data-edge-from="complete" data-edge-to="ready" data-edge-label="edit reopens (recomputed)" data-edge-key="4" data-edge-id="t5">
+          <rect x="670.5" y="32" width="162" height="16" rx="4" class="c-mask"/>
+          <text x="751.5" y="43.5" class="t-muted" font-size="10" text-anchor="middle">edit reopens (recomputed)</text>
         </g>
         <g data-detail="context" data-edge-from="notstarted" data-edge-to="deleted" data-edge-label="soft delete" data-edge-key="5" data-edge-id="t6">
-          <rect x="164" y="177" width="78" height="16" rx="4" class="c-mask"/>
-          <text x="203" y="188.5" class="t-muted" font-size="10" text-anchor="middle">soft delete</text>
+          <rect x="516" y="177" width="78" height="16" rx="4" class="c-mask"/>
+          <text x="555" y="188.5" class="t-muted" font-size="10" text-anchor="middle">soft delete</text>
         </g>
         <g data-detail="context" data-edge-from="form_open" data-edge-to="form_ready" data-edge-label="all items Ready" data-edge-key="7" data-edge-id="f1">
-          <rect x="747.6666666666665" y="226" width="102" height="16" rx="4" class="c-mask"/>
-          <text x="798.6666666666665" y="237.5" class="t-muted" font-size="10" text-anchor="middle">all items Ready</text>
+          <rect x="767.6086956521739" y="226" width="102" height="16" rx="4" class="c-mask"/>
+          <text x="818.6086956521739" y="237.5" class="t-muted" font-size="10" text-anchor="middle">all items Ready</text>
         </g>
         <g data-detail="context" data-edge-from="form_ready" data-edge-to="form_complete" data-edge-label="marks Complete" data-edge-key="8" data-edge-id="f2">
-          <rect x="1034.6666666666665" y="236" width="96" height="16" rx="4" class="c-mask"/>
-          <text x="1082.6666666666665" y="247.5" class="t-muted" font-size="10" text-anchor="middle">marks Complete</text>
+          <rect x="1054.608695652174" y="236" width="96" height="16" rx="4" class="c-mask"/>
+          <text x="1102.608695652174" y="247.5" class="t-muted" font-size="10" text-anchor="middle">marks Complete</text>
         </g>
         <g data-detail="context" data-edge-from="form_ready" data-edge-to="form_open" data-edge-label="item loses Ready" data-edge-key="9" data-edge-id="f3">
-          <rect x="744.6666666666665" y="274" width="108" height="16" rx="4" class="c-mask"/>
-          <text x="798.6666666666665" y="285.5" class="t-muted" font-size="10" text-anchor="middle">item loses Ready</text>
+          <rect x="764.6086956521739" y="274" width="108" height="16" rx="4" class="c-mask"/>
+          <text x="818.6086956521739" y="285.5" class="t-muted" font-size="10" text-anchor="middle">item loses Ready</text>
         </g>
         <g data-detail="context" data-edge-from="form_complete" data-edge-to="form_open" data-edge-label="edit reopens" data-edge-key="10" data-edge-id="f4">
-          <rect x="895.7" y="316" width="84" height="16" rx="4" class="c-mask"/>
-          <text x="937.7" y="327.5" class="t-muted" font-size="10" text-anchor="middle">edit reopens</text>
+          <rect x="915.5999999999999" y="316" width="84" height="16" rx="4" class="c-mask"/>
+          <text x="957.5999999999999" y="327.5" class="t-muted" font-size="10" text-anchor="middle">edit reopens</text>
         </g>
 
         <!-- Legend -->

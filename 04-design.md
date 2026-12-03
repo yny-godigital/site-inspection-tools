@@ -14,8 +14,8 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 | SC6 | Report details | Code, description, status, progress; sections in sequence; entry to Modify Template, Modify Items, Generate | `GET /reports/{id}` |
 | SC7 | Section page | Forms in sequence with status and progress | `GET /reports/{id}/sections/{sectionId}` |
 | SC8 | Form page | Sub-form list (if any) or item list; completion controls | `GET /forms/{formId}`, `POST /forms/{formId}/complete`, `POST /forms/{formId}/reopen` |
-| SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, SCADA Start/Stop Recording controls, capture-tool trigger controls, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{id}`, `GET /evidence/{id}/file`, `POST /capture-requests` |
-| SC10 | Inbox panel | Unconsumed capture-tool files; attach or discard | `GET /inbox`, `POST /inbox/{id}/attach`, `DELETE /inbox/{id}` |
+| SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, SCADA Start/Stop Recording controls, capture-tool trigger controls, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{evidenceId}`, `GET /evidence/{evidenceId}/file`, `POST /capture-requests` |
+| SC10 | Inbox panel | Unconsumed capture-tool files; attach or discard | `GET /inbox`, `POST /inbox/{inboxItemId}/attach`, `DELETE /inbox/{inboxItemId}` |
 | SC11 | Item search | Consolidated search and filter; returns to retained position | `GET /reports/{id}/items/search` |
 | SC12 | Test item rows editor | Add, modify, remove, sequence items; `prefill_required` flags | `POST /forms/{formId}/items`, `PUT /items/{itemId}`, `DELETE /items/{itemId}` |
 | SC13 | Modify Template | Builder reopened on the current structure; impact preview; confirm; apply with `base_version` | `GET /templates/{templateId}`, `GET /templates/{templateId}/versions`, `POST /reports/{id}/template/impact`, `POST /reports/{id}/template/apply` |
@@ -121,7 +121,7 @@ The full payload-level sequences live in `presentation/` (S01–S14 HTML), gener
 | S6 | Configure test-item rows | `R1.21` | SC12 |
 | S7 | Execute: navigate, enter results, save and merge | `R1.22–R1.26`, `R1.30` | SC6–SC9 |
 | S8 | Site evidence: upload, tree placement, remove | `R1.27`, `R1.29` | SC9 |
-| S9 | SCADA capture: record in the app, or attach a file from the capture inbox | `R1.28` | SC9, SC10 |
+| S9 | SCADA capture: record in the app, trigger the tool, or attach from the inbox | `R1.28`, `R70`, `R84` | SC9, SC10 |
 | S10 | Form `Ready to complete`, `Complete`, reopen | the state model | SC8, SC9 |
 | S11 | Generate the A4 docx and download | the report output | SC6 |
 | S12 | Template change while working: detect, sync or continue, compatibility | `R1.33` | SC9, SC14 |
@@ -141,20 +141,18 @@ Flows, not sequences (behaviour, drawn as step lists here, not payload traces):
 ### Item
 
 ```
-            save values            all required valid + evidence ok
-Not started --------> In progress ------------------> Ready
-     ^                    |                               |
-     |   item soft-       |        form marked Complete   |
-     +------deleted<------+<---- Complete ----------------+
-                          |               (edit reopens: item leaves Complete)
+Not started --save values--> In progress --all required valid + evidence ok--> Ready
+Ready --a rule breaks--> In progress
+Ready --form marked Complete--> Complete
+Complete --edit reopens the form--> Ready (recomputed; may fall back to In progress)
+Not started / In progress / Ready / Complete --soft delete--> Deleted
 ```
 
 ### Form
 
 ```
-   every active item Ready        engineer marks Complete     edit on any item
-Open ------------> Ready to complete ---------------------> Complete -------------------> Open
-   ^                                                              (reopens automatically)
+Open --every active item Ready--> Ready to complete --engineer marks Complete--> Complete --edit on any item--> Open
+Ready to complete --an item loses Ready--> Open
 ```
 
 ### Report (derived)
