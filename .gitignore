@@ -15,3 +15,4 @@ presentation/s*.browser-check.json
 
 # Agent harness state
 .pi/
+.ai/
