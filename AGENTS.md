@@ -9,3 +9,4 @@
 7. **Memory and earlier reads are pointers, not sources.** Re-read the current files before consequential edits. Re-verify everything after a cwd or workspace change; do not carry stale context across it.
 8. **Report findings as numbered items, each with one concrete fix.** The user replies with numbered decisions; keep every finding actionable in one line.
 9. **Audit as the receiver.** When checking a repo for gaps, simulate handing the repo to someone with only the git clone: every doc reference must resolve, every command must run, every claim must be verifiable from the tree.
+10. **Regenerate the diagrams whenever the plan changes.** The diagrams derive from committed sources (`architecture/sources/`, `presentation/sources/`). After any change to the plan documents that affects structure, flows, states or sequences, re-run the archify generator for each affected diagram and refresh the committed HTML, then run the verification steps in `architecture/README.md`.
