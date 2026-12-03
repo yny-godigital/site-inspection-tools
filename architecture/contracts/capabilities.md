@@ -24,5 +24,6 @@ One capability check per route; no handler reads a role directly. The token neve
 | `POST /forms/{formId}/complete`, `POST /forms/{formId}/reopen` | yes | — |
 | `POST /inbox/capture` | no (401 with a session cookie; the token is required) | yes |
 | `GET /inbox`, `POST /inbox/{id}/attach`, `DELETE /inbox/{id}` | yes | — |
+| `POST /capture-requests` | yes | — (this route calls out to the tool using the tool-issued token stored at setup; the engineer session never reaches the tool directly) |
 
 No admin UI and no admin role in R1. Accounts are seeded by the setup command.

@@ -21,6 +21,7 @@ Content-Type: multipart/form-data
 | `tool_version` | yes | free string, e.g. `1.4.2` |
 | `window_title` | no | the captured window, for the engineer's context |
 | `note` | no | free text from the tool operator |
+| `request_id` | no | present when the capture was triggered by the Hub (`capture-trigger.md`); the Hub links the inbox item to the matching request |
 
 ## Response
 
@@ -54,7 +55,7 @@ On attach, the file moves into the evidence tree under the naming rule of `evide
 
 ## Attach and discard (engineer side)
 
-- `GET /inbox` — unconsumed items with filename, capture type, captured time, tool version, window title, note, received time.
+- `GET /inbox` — unconsumed items with filename, capture type, captured time, tool version, window title, note, request id (when triggered), received time.
 - `POST /inbox/{inboxItemId}/attach` with `{kind, scope, form_id | item_id, captured_at?}` — creates the `evidence` row, moves the file per `evidence-layout.md`, marks the inbox item consumed. Attach to a consumed item returns `409 inbox_consumed`.
 - `DELETE /inbox/{inboxItemId}` — discard, bytes kept.
 

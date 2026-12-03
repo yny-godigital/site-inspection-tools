@@ -84,7 +84,7 @@
       "id": "captool",
       "type": "external",
       "label": "External capture tool",
-      "sublabel": "Windows, SCADA side, tracked elsewhere",
+      "sublabel": "Hub-triggered; tracked elsewhere",
       "pos": [
         800,
         120
@@ -147,7 +147,7 @@
       "id": "http",
       "from": "tablet",
       "to": "hub",
-      "label": "34 routes, session cookie",
+      "label": "35 routes, session cookie",
       "variant": "emphasis"
     },
     {
@@ -161,6 +161,13 @@
       "from": "hub",
       "to": "evidence",
       "label": "site + SCADA files"
+    },
+    {
+      "id": "trigger",
+      "from": "hub",
+      "to": "captool",
+      "label": "POST /capture/requests",
+      "variant": "emphasis"
     },
     {
       "id": "post",
@@ -208,9 +215,9 @@
       "dot": "emerald",
       "title": "The external tool boundary",
       "items": [
-        "The capture tool posts screenshots and recordings to the inbox over REST",
-        "The tool is tracked elsewhere; only the Hub side is specified here",
-        "In-tool capture, upload and the inbox all feed the same evidence tree"
+        "The Hub triggers the capture tool over REST; the tool posts results to the inbox",
+        "The tool is tracked elsewhere; the Hub side of both directions is specified here",
+        "Triggered files attach manually from the inbox, like any other inbox file"
       ]
     }
   ]

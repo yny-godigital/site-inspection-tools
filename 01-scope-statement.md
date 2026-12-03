@@ -19,9 +19,9 @@ After R1, an engineer can:
 
 ## In scope
 
-- A Hub on a site machine: web service, SQLite record store, evidence tree store, template store with immutable versions, docx generator, capture inbox.
+- A Hub on a site machine: web service, SQLite record store, evidence tree store, template store with immutable versions, docx generator, capture inbox, capture trigger client.
 - A browser app served by the Hub: report list, create report, schema builder (including section narrative and page orientation), execution navigation, item screen, site/SCADA evidence areas, Start/Stop screen recording controls, inbox panel, guards.
-- The capture inbox REST contract for the external Windows capture tool (multipart, metadata, bearer token, `Idempotency-Key`).
+- The capture inbox REST contract for the external Windows capture tool (multipart, metadata, bearer token, `Idempotency-Key`), and the capture trigger REST contract the Hub calls on the tool (screenshot, start/stop recording, request id, tool-issued token).
 - One engineer role, local accounts, session restart invalidation, minimal activity log.
 - Soft delete for schema and test items; soft removal for evidence.
 - Minimal install and run package for a clean Windows machine.
@@ -34,7 +34,7 @@ After R1, an engineer can:
 | Seal, edition, amendment, content hashing, report version pinning | R2 (D-03, D-20); the design seam stays so R2 adds tables and routes without a rewrite |
 | Cloud, SIT Cloud, sync, offline sessions, tablet local database | Always connected on the site intranet (D-02) |
 | Claim, lease, 12-hour expiry | Not in the WBS; shared contribution with a revision check instead (D-07) |
-| Automated EPO/SCADA capture, request queue, polling, expiry, stub tool | Manual capture in R1; the external tool posts to the inbox and is tracked elsewhere (D-06) |
+| Unattended EPO-triggered capture; streamed/chunked upload; auto-attach of triggered captures; request expiry or retry automation; joint conformance test with the real tool | Capture is manual or engineer-triggered; the Hub triggers the external tool over REST and the tool posts results to the inbox for manual attach; conformance testing with the real tool stays with the tool team (D-06, revised) |
 | AI/OCR extraction, AI-assisted setup, model calls | R3 / R2 (Summary sheet) |
 | Admin, RBAC, project membership, WhatsApp, share progress | R2 / future |
 | Report deletion or archiving | R2 (O-05) |
@@ -66,7 +66,7 @@ After R1, an engineer can:
 | Store | SQLite behind a repository module, single process |
 | Runtime dependencies | pinned in `architecture/contracts/dependencies.md` |
 | Network | site intranet connectivity across all SAT locations (WBS Notes assumption 1) |
-| External tool | a Windows capture tool posts screenshots/recordings to the inbox; owned and tracked outside this plan |
+| External tool | a Windows capture tool the Hub triggers over REST and that posts screenshots/recordings to the inbox; owned and tracked outside this plan |
 | Screen capture | in-tool SCADA screenshot and screen recording use the browser capture API; a secure context (HTTPS or a trusted intranet origin) is required (O-11) |
 
 ## Assumptions
@@ -74,7 +74,7 @@ After R1, an engineer can:
 | ID | Assumption | If wrong |
 |---|---|---|
 | A1 | The site intranet is available and reachable from tablets and the control room throughout the pilot | The pilot cannot run; there is no offline fallback |
-| A2 | The external capture tool ships the inbox POST contract in `contracts/capture-inbox.md` | SCADA evidence falls back to in-tool capture and upload; the inbox stays unused but harmless |
+| A2 | The external capture tool implements the trigger contract in `contracts/capture-trigger.md` and posts results to the inbox contract in `contracts/capture-inbox.md` | The engineer falls back to in-tool capture and manual upload; the trigger controls show the tool as unreachable and the inbox stays unused but harmless |
 | A3 | Sub-forms are supported in the sample SAT structure | Sub-form rows and routes stay unused; no schema change |
 | A4 | Item values stored as JSON keyed by `column_id` are acceptable | The receiving team may normalise rows later without changing the external contract |
 | A5 | The docx generated on demand is sufficient; no stored report artefact | R2 adds pinning and stored editions |

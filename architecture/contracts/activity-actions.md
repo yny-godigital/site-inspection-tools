@@ -24,6 +24,8 @@ One `activity` row per state change, with server time, actor, entity, entity id,
 
 That is 11 entity/action pairs across 9 actions. The detail JSON carries what the reviewer needs: for `item.save` the changed `column_id`s and the new revision; for `evidence.attach` the path and filename; for `schema.delete` the affected child ids; for `report.generate` the template version used.
 
+Capture requests (R84) are not activity-logged: the `capture_request` table is their own history (state `sent` → `arrived`, `stopped_at`).
+
 ## What this replaces
 
 The 34-pair audit vocabulary of v1.1 (`audit-actions.md`) is retired with the seal/bundle architecture. No audit UI exists in R1; the log is queryable through `GET /reports/{reportId}/activity`.

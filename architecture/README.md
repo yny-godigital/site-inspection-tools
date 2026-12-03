@@ -19,7 +19,7 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 **Structure**
 
 1. [Who touches it](context.html): actors, external systems, and the boundary.
-2. [Deployment on site](deployment.html): the Hub machine, the evidence tree, the capture tool's inbox POST.
+2. [Deployment on site](deployment.html): the Hub machine, the evidence tree, the capture tool's trigger call and inbox POST.
 3. [Components and the one seam](components.html): browser client, Hub API, stores, docx generator, inbox.
 4. [Logical architecture](logical.html): Hub internals, the only place with SQL, the one evidence writer.
 5. [Item and form states](step-states.html): Not started → In progress → Ready → Complete, form Open/Ready to complete/Complete, reopen on edit.
@@ -44,7 +44,7 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 | D4 | No seal, edition or amendment in R1. The design seam stays: R2 adds tables and routes without a rewrite. | No capacity for it in the pilot; the state machine already stops at Complete. |
 | D5 | The engineer defines the report format in the builder. The builder is R1, not R2. | WBS `R1.5–R1.21` is a build-time flow; "standard format" is not a fixed master record. |
 | D6 | The JSON template is the builder's stored output. It is never hand-authored. | Every `Save Configuration` creates a new immutable version. |
-| D7 | SCADA evidence is manual in R1. An external Windows capture tool posts to a Hub inbox over REST; the engineer attaches in the app. The tool is tracked elsewhere. | The R1 architecture is "manual capture + upload"; the inbox keeps the tool decoupled from the report structure. |
+| D7 | SCADA evidence is manual or engineer-triggered in R1. The Hub triggers the external Windows capture tool over REST and the tool posts results to a Hub inbox; the engineer attaches in the app. The tool is tracked elsewhere. (Revised in 2.2 to add the trigger direction.) | The R1 architecture keeps unattended capture out; the inbox keeps the tool decoupled from the report structure, and the trigger contract keeps the tool's side to one endpoint. |
 | D8 | No claim or lease. Engineers share contribution. Results and evidence save independently and merge; a revision check stops lost updates. | The WBS has no claim feature; two engineers may hold the same item. |
 | D9 | One project row, multiple SAT reports. The schema is ready for more projects; R1 seeds one. | Multi-project hosting is R2; the schema costs nothing now. |
 | D10 | Evidence is soft-removed. Bytes are kept in `_Removed/`. | Nothing is physically deleted in the pilot. |
@@ -67,7 +67,7 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 | D27 | Test items are report rows; the template payload holds the format only. A template apply deactivates items under removed forms/sub-forms and never creates or removes rows directly. | Template reuse requires per-report item data; the report fixture and `R1.21` already put items on the report. |
 | D28 | Template apply carries `base_version`; a stale base returns `409 config_changed`. | The client already reads the report's `template_version`; optimistic concurrency matches `expected_revision`. |
 | D29 | Structure preview is `POST /templates/preview`; `POST /reports` creates the report after Save Configuration. | A report-scoped preview cannot run before the report exists, and a draft report has no delete path. |
-| D30 | In-tool SCADA screenshot and Start/Stop screen recording are R1 (browser capture API). The external tool remains for automated or other capture. | The BA confirmed the recording controls stay in R1; the browser capture path needs a secure context (O-11). |
+| D30 | In-tool SCADA screenshot and Start/Stop screen recording are R1 (browser capture API). The external tool adds engineer-triggered capture on top (revised in 2.2). | The BA confirmed the recording controls stay in R1; the browser capture path needs a secure context (O-11). |
 | D31 | Section narrative and page orientation are builder configuration, stored in the payload. | `R71` and the docx fixture already require them; the schema has the fields. |
 | D32 | Columns carry `prefill_required`; the item-rows editor flags missing source values. | `R33` and WBS `R1.21` item 6 require the flag; `required` is a separate Ready rule. |
 | D33 | The activity log is API-only, with no audit UI; vocabulary is 11 pairs / 9 actions. | `R73` and the contract both say no audit UI; the contract's delete and discard pairs are the closed set. |
@@ -77,8 +77,9 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 - [`contracts/template.schema.json`](contracts/template.schema.json) — the engineer-built template payload.
 - [`contracts/evidence-layout.md`](contracts/evidence-layout.md) — tree, naming, sanitisation, `_Removed/`.
 - [`contracts/capture-inbox.md`](contracts/capture-inbox.md) — the external tool's POST contract.
+- [`contracts/capture-trigger.md`](contracts/capture-trigger.md) — the Hub→tool trigger contract (the tool's `POST /capture/requests`).
 - [`contracts/activity-actions.md`](contracts/activity-actions.md) — 11 entity/action pairs.
-- [`contracts/error-catalogue.md`](contracts/error-catalogue.md) — 17 codes with status and `details`.
+- [`contracts/error-catalogue.md`](contracts/error-catalogue.md) — 18 codes with status and `details`.
 - [`contracts/capabilities.md`](contracts/capabilities.md) — engineer role, capture token, route map.
 - [`contracts/dependencies.md`](contracts/dependencies.md) — the pinned runtime, client and build set.
 - [`fixtures/`](fixtures/) — the template fixture, sample report, sample evidence, change case.
@@ -88,7 +89,7 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 - No seal, edition, amendment, `content_sha`, manifest, compile, bundle, ACC upload (R2).
 - No cloud, sync, offline session, conflict-merge engine, tablet local database (R2 or later).
 - No claim, lease, renew, release, holder, expiry (not in the WBS).
-- No automated EPO capture, request queue, poll, expiry, stub tool (R2; the tool is tracked elsewhere).
+- No unattended EPO capture, poll, request expiry or retry automation; no streamed upload, no auto-attach; no joint conformance test window (the tool is tracked elsewhere; R84 triggers are engineer-initiated).
 - No OCR, AI extraction, AI-assisted setup, model calls (R3 / R2).
 - No image or video embedding in the report.
 - No backup and restore.

@@ -10,7 +10,7 @@ The decision table lives in `README.md § Decisions` (D1–D33, rescoped 2026-12
 | D3 Hub-only always connected | offline sessions, sync, tablet spool | decided |
 | D4 seal/edition deferred | seal, amendment, edition_step, content_sha | decided; seam kept |
 | D5 engineer-defined builder | "standard SAT format" master record + CLI import | decided |
-| D7 manual SCADA + capture inbox | screenshot request queue, poll, expiry, stub tool | decided; tool tracked elsewhere |
+| D7 manual SCADA + capture inbox + engineer-initiated trigger (revised 2.2) | screenshot request queue, poll, expiry, stub tool; the 2.0-era push-only boundary | decided; tool tracked elsewhere; unattended capture, streaming, auto-attach and expiry stay out |
 | D8 shared contribution + revision check | claim, lease, renew, release, 12-hour expiry | decided |
 | D10 minimal activity log | 34-action audit vocabulary | decided |
 | D12 no embedding; docx lists filenames | images embedded in the workbook | decided |

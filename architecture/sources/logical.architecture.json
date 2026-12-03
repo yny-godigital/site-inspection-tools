@@ -27,7 +27,7 @@
       "id": "routes",
       "type": "backend",
       "label": "Route layer",
-      "sublabel": "~34 routes, error shape, activity hook",
+      "sublabel": "~35 routes, error shape, activity hook",
       "pos": [
         60,
         160
@@ -97,7 +97,7 @@
       "id": "inboxsvc",
       "type": "backend",
       "label": "Inbox service",
-      "sublabel": "idempotency, attach, discard",
+      "sublabel": "idempotency, attach, trigger",
       "pos": [
         530,
         160
@@ -218,7 +218,7 @@
       "id": "r5",
       "from": "routes",
       "to": "inboxsvc",
-      "label": "inbox"
+      "label": "inbox + trigger"
     },
     {
       "id": "r6",
@@ -272,7 +272,7 @@
       "id": "w5",
       "from": "inboxsvc",
       "to": "repo",
-      "label": "inbox rows"
+      "label": "inbox + capture_request rows"
     },
     {
       "id": "w6",

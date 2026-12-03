@@ -83,7 +83,7 @@
       "id": "captool",
       "type": "external",
       "label": "Capture tool PC",
-      "sublabel": "SCADA side, Windows",
+      "sublabel": "SCADA side, Windows, Hub-triggered",
       "pos": [
         620,
         140
@@ -149,12 +149,21 @@
       "label": "evidence + inbox staging"
     },
     {
+      "id": "tooltrigger",
+      "from": "hubmachine",
+      "to": "captool",
+      "label": "trigger: POST /capture/requests",
+      "fromSide": "top",
+      "toSide": "top",
+      "variant": "emphasis"
+    },
+    {
       "id": "toolpost",
       "from": "captool",
       "to": "hubmachine",
       "label": "multipart POST, bearer token",
-      "fromSide": "top",
-      "toSide": "top",
+      "fromSide": "bottom",
+      "toSide": "bottom",
       "variant": "emphasis"
     }
   ],
@@ -163,7 +172,7 @@
       "dot": "cyan",
       "title": "Stores",
       "items": [
-        "SQLite: reports, templates and versions, items, evidence metadata, inbox, activity, auth",
+        "SQLite: reports, templates and versions, items, evidence metadata, inbox, capture requests, activity, auth",
         "Evidence tree: human-readable folders, Site/ and SCADA/, _Removed/ keeps removed bytes",
         "Bytes never enter the database"
       ]
@@ -173,7 +182,7 @@
       "title": "Boundaries",
       "items": [
         "No internet path at run time; nothing cloud-hosted",
-        "The capture tool is outside the Hub process; only its POST contract is specified",
+        "The capture tool is outside the Hub process; the Hub triggers it and it posts results back (both contracts specified)",
         "The docx is generated on demand and never stored"
       ]
     },

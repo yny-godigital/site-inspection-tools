@@ -27,7 +27,7 @@
       "id": "api",
       "type": "backend",
       "label": "Hub API",
-      "sublabel": "~34 routes, one capability check",
+      "sublabel": "~35 routes, one capability check",
       "pos": [
         270,
         160
@@ -111,7 +111,7 @@
       "id": "inbox",
       "type": "backend",
       "label": "Capture inbox",
-      "sublabel": "token + idempotency staging",
+      "sublabel": "idempotency + trigger client",
       "pos": [
         480,
         160
@@ -125,7 +125,7 @@
       "id": "captool",
       "type": "external",
       "label": "External capture tool",
-      "sublabel": "tracked elsewhere",
+      "sublabel": "Hub-triggered, tracked elsewhere",
       "pos": [
         680,
         160
@@ -203,11 +203,22 @@
       "toSide": "bottom"
     },
     {
+      "id": "trigger",
+      "from": "inbox",
+      "to": "captool",
+      "label": "trigger",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
       "id": "tool",
       "from": "captool",
       "to": "inbox",
       "label": "POST /inbox/capture",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "bottom"
     }
   ],
   "cards": [

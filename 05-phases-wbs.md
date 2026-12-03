@@ -9,7 +9,7 @@ No estimates and no capacity tables in this plan; estimation is developer work (
 | P1 | Platform: repo, schema, repository, auth, error shape, setup, install/run | Sign in works, restart logs out, every error uses the one shape, setup seeds the project/accounts/token, the app runs from the install folder on a clean Windows machine |
 | P2 | Report management: report list, create report, template store and versions, builder, structure generation, template modify with impact, item rows, soft delete, activity log | A template built in the app saves as an immutable version; a report is created from it; a modify impact preview and apply soft-deactivate removed content |
 | P3 | Execution: navigation, search, item save with revision conflict, site evidence with the tree, SCADA screenshot and screen recording, form completion and progress | Two engineers save one item without loss; evidence lands in the named tree; Start/Stop recording produces SCADA evidence; Ready/Complete/reopen behave per the state machine |
-| P4 | SCADA inbox and client guards: inbox endpoint, attach, unsaved-changes guard, connection loss | A posted file attaches as SCADA evidence; guards behave per F-unsaved and F-offline |
+| P4 | SCADA inbox, capture trigger and client guards: inbox endpoint, attach, trigger client and controls, unsaved-changes guard, connection loss | A posted file attaches as SCADA evidence; a triggered capture returns through the inbox and links to its request; guards behave per F-unsaved and F-offline |
 | P5 | Report output: docx generator and download | The generated docx opens in Word and LibreOffice with the required content and filenames |
 | P6 | Concurrency and template-change hardening: change detection, sync/continue, save-time compatibility check | The R62 acceptance passes against a live template change |
 
@@ -46,10 +46,12 @@ No estimates and no capacity tables in this plan; estimation is developer work (
     WP-1.3.6 Form completion and reopen
     WP-1.3.7 Progress computation
     WP-1.3.8 SCADA screenshot and screen recording capture
-  1.4 SCADA inbox and client guards
+  1.4 SCADA inbox, trigger and client guards
     WP-1.4.1 Capture inbox endpoint
     WP-1.4.2 Inbox list, attach and discard
     WP-1.4.3 Unsaved-changes guard and connection-loss handling
+    WP-1.4.4 Capture trigger client and request store
+    WP-1.4.5 SCADA trigger controls and states
   1.5 Report output
     WP-1.5.1 Docx generator
     WP-1.5.2 Report download and streaming
@@ -70,7 +72,7 @@ Acceptance tests are runnable by an agent. `curl`-shaped tests assume a running 
 | WP-1.1.3 [ENABLER] | The schema in `03 § Data` exists as migrations with `active`/`removed_*` columns where required | Running migrations on an empty database creates every table; `npm test -- schema` exits 0 | all |
 | WP-1.1.4 [ENABLER] | All SQL sits in the repository module; multi-row transitions are transactional | A grep test finds no SQL outside the repository module; a forced mid-transition failure leaves the database unchanged | R48, R49 |
 | WP-1.1.5 | Local accounts, session cookie, one role check per route, restart invalidation | Wrong password → 401 with the one error shape; correct → 200 and `GET /me` returns the engineer's name; restart → next request 401; grep test fails on a role read outside the auth module | R1, R2, R3, R4 |
-| WP-1.1.6 | Setup migrates, seeds one project, accounts, the inbox token, the pilot sample template and one sample report with items | Running setup twice leaves one project row and the same account set; the fixture template appears in `GET /templates`; the sample report appears in `GET /reports` with its items; the token authenticates `POST /inbox/capture` | R81, R70 |
+| WP-1.1.6 | Setup migrates, seeds one project, accounts, the inbox token, the capture-tool connection (base URL and tool-issued token), the pilot sample template and one sample report with items | Running setup twice leaves one project row and the same account set; the fixture template appears in `GET /templates`; the sample report appears in `GET /reports` with its items; the token authenticates `POST /inbox/capture`; the tool base URL and token are stored and never logged | R81, R70 |
 | WP-1.1.7 | Minimal install and run package; no backup/restore command | Copy the folder to a clean Windows machine, run the install script, reach the app over HTTP; the package contains no backup or restore command | R80 |
 | WP-1.2.1 | The closed error catalogue is enforced | A test enumerates every code in `contracts/error-catalogue.md` with its status; a forced exception returns `internal_error` in the one shape with no stack trace | R74 |
 | WP-1.2.2 | Report list with the four filters and clear | The seeded report shows code, description, status and progress; a status filter hides others; Clear Filters restores the list | R10, R11 |
@@ -94,6 +96,8 @@ Acceptance tests are runnable by an agent. `curl`-shaped tests assume a running 
 | WP-1.4.1 | Capture inbox endpoint: multipart, metadata, bearer token, `Idempotency-Key`, 201 | Correct POST → 201 with id; same key twice → same id, one file; wrong token → 401; same key different bytes → 409 `idem_conflict`; oversize → 413 | R70, R82 |
 | WP-1.4.2 | Inbox list, attach, discard | A posted file appears in `GET /inbox`; attach creates SCADA evidence at the configured level and marks the item consumed; a second attach returns 409 `inbox_consumed`; discard moves bytes to `_Discarded/` | R46 |
 | WP-1.4.3 | Client guards: unsaved changes and connection loss | Editing then navigating prompts; Stay keeps the edit; Discard drops it; Hub stopped → banner shows, save refused, edit retained; Hub restarted → save succeeds | R60, R61 |
+| WP-1.4.4 | Capture trigger client and request store: `POST /capture-requests`, request rows (`sent` → `arrived`, `stopped_at`), calls to the tool per `contracts/capture-trigger.md`, `request_id` threading into inbox metadata | Against the mock capture tool: a screenshot trigger returns 201 with a request id and the tool's inbox POST links to it (`arrived`); an unreachable tool keeps the request `sent` and returns 502 `capture_tool_unavailable` with the cause; a stop reuses the start's request id | R84 |
+| WP-1.4.5 | SCADA trigger controls and states: Trigger Screenshot, Start/Stop Recording via the tool, recording indicator, cause messages | Each control drives the mock capture tool; a triggered recording shows the indicator until stop or the 10-minute cap; error causes show inline with Upload and in-app capture available | R84, R46 |
 | WP-1.5.1 | Docx generator: A4, orientation overrides, sections with narrative, forms with headers/columns/rows/remarks, evidence filenames, signature lines, repeated table headers, whole rows | The fixture report generates a docx that opens in Word and LibreOffice with no repair prompt; every active form appears with rows, remarks, statuses and evidence filenames; a landscape form renders landscape; no image is embedded | R71 |
 | WP-1.5.2 | Download and streaming, filename pattern, no stored artefact | `GET /reports/{id}/docx` streams with `Content-Disposition` `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx`; two requests both succeed; no docx file appears in the evidence store | R72 |
 | WP-1.6.1 | Change detection and sync/continue | Engineer B applies a template change; engineer A's screen is notified and offers Sync (with discard confirmation) or Continue with a visible banner; Sync refreshes and discards unsaved changes only after confirmation | R62 |
@@ -102,8 +106,8 @@ Acceptance tests are runnable by an agent. `curl`-shaped tests assume a running 
 
 ## Trace summary
 
-- Requirements: `49` (R1–R4, R10–R15, R20–R34, R40–R51, R60–R62, R70–R74, R80–R83) · all covered
-- Work packages: `34` · enablers: `4` (WP-1.1.1–WP-1.1.4)
+- Requirements: `50` (R1–R4, R10–R15, R20–R34, R40–R51, R60–R62, R70–R74, R80–R84) · all covered
+- Work packages: `36` · enablers: `4` (WP-1.1.1–WP-1.1.4)
 - Every requirement traces to at least one WP; every WP traces to a requirement or is `[ENABLER]`
 - WBS corrections stay visible for the BA (`06 § WBS corrections open with the BA`)
 

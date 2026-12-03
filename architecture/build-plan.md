@@ -20,7 +20,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | A3 | Schema and migrations | migration run on an empty DB creates every table in `03 § Data` |
 | A4 | Repository module and transactions | grep test passes; forced mid-transition failure leaves no partial row |
 | A5 | Auth: accounts, sessions, role check, restart invalidation | wrong password → 401 `invalid_credentials`; correct → 200 + `GET /me` returns the name; restart → 401 |
-| A6 | Setup and seed command | two runs → one project, same accounts, fixture template in `GET /templates`, sample report with items in `GET /reports`, token works on `POST /inbox/capture` |
+| A6 | Setup and seed command | two runs → one project, same accounts, fixture template in `GET /templates`, sample report with items in `GET /reports`, token works on `POST /inbox/capture`, tool base URL and token stored |
 | A7 | Install and run package | install script on a clean Windows machine serves the app; no backup command exists |
 
 ## Phase B — Report management (P2)
@@ -60,6 +60,8 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | D2 | Attach and discard | attach creates evidence and consumes; second attach → 409; discard keeps bytes |
 | D3 | Unsaved-changes guard | prompt on navigate-away; Stay/Discard; failed save keeps protection |
 | D4 | Connection-loss handling | Hub down: banner, retained screen, refused save, retained edit; Hub back: save succeeds |
+| D5 | Capture trigger client and request store | against the mock capture tool: trigger → 202, request `sent`, inbox POST with the `request_id` → `arrived`; unreachable tool → 502 `capture_tool_unavailable` with the cause, request stays `sent` |
+| D6 | SCADA trigger controls | Trigger Screenshot and Start/Stop Recording drive the mock tool; recording indicator; cause messages with in-app capture and upload available |
 
 ## Phase E — Report output (P5)
 

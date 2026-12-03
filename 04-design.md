@@ -14,7 +14,7 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 | SC6 | Report details | Code, description, status, progress; sections in sequence; entry to Modify Template, Modify Items, Generate | `GET /reports/{id}` |
 | SC7 | Section page | Forms in sequence with status and progress | `GET /reports/{id}/sections/{sectionId}` |
 | SC8 | Form page | Sub-form list (if any) or item list; completion controls | `GET /forms/{formId}`, `POST /forms/{formId}/complete`, `POST /forms/{formId}/reopen` |
-| SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, SCADA Start/Stop Recording controls, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{id}`, `GET /evidence/{id}/file` |
+| SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, SCADA Start/Stop Recording controls, capture-tool trigger controls, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{id}`, `GET /evidence/{id}/file`, `POST /capture-requests` |
 | SC10 | Inbox panel | Unconsumed capture-tool files; attach or discard | `GET /inbox`, `POST /inbox/{id}/attach`, `DELETE /inbox/{id}` |
 | SC11 | Item search | Consolidated search and filter; returns to retained position | `GET /reports/{id}/items/search` |
 | SC12 | Test item rows editor | Add, modify, remove, sequence items; `prefill_required` flags | `POST /forms/{formId}/items`, `PUT /items/{itemId}`, `DELETE /items/{itemId}` |
@@ -75,10 +75,13 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 1. The SCADA evidence area appears at the configured level, independently of the Site area.
 2. Capture Screenshot takes a still of the selected screen or window; Start Recording begins a screen recording and shows a recording indicator; Stop Recording ends it. The recording and the screenshot are previewed with OK/Cancel before upload, then sent through `POST /evidence` with `kind=scada`. The browser capture API requires a secure context (O-11).
 3. Where the browser or environment cannot capture the screen, the area says so and keeps Upload and the inbox available; in a remote-desktop session the engineer may capture the SCADA screen externally and upload the file.
-4. The engineer may also receive a file from the external capture tool and attach it from the inbox (SC10).
-5. The inbox lists unconsumed files posted by the external tool, each with capture type, captured time, tool version, window title and note.
-6. Attach binds the file as SCADA evidence to the configured level and marks the inbox item consumed. Discard moves the bytes to `_Discarded/`.
-7. Multiple SCADA files are allowed per form or item; individual files can be removed like site evidence.
+4. The engineer may also trigger the external capture tool from the evidence area: Trigger Screenshot, Start Recording, Stop Recording — the same verbs as the in-app controls. The Hub generates a `request_id`, stores a request row (`sent`), and calls `POST /capture/requests` on the tool (`contracts/capture-trigger.md`). An unreachable or rejecting tool returns `502 capture_tool_unavailable` with the cause; in-app capture and upload stay available.
+5. A triggered recording runs until Stop Recording or the tool's 10-minute cap. The tool posts the finished file to the inbox with the `request_id`; the request becomes `arrived` and links the inbox item. There is no auto-trigger, polling, retry or request expiry.
+6. The engineer may also receive an untriggered file from the external capture tool and attach it from the inbox (SC10).
+7. The inbox lists unconsumed files posted by the external tool, each with capture type, captured time, tool version, window title, note and the request id when triggered.
+8. Attach binds the file as SCADA evidence to the configured level and marks the inbox item consumed. Discard moves the bytes to `_Discarded/`.
+9. Multiple SCADA files are allowed per form or item; individual files can be removed like site evidence.
+
 
 ### F7 — Form completion (S10)
 
@@ -188,6 +191,7 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | 16 | Test items are report rows, not template content; a template apply deactivates items under removed forms/sub-forms and never creates or removes rows directly. |
 | 17 | A column with `prefill_required` flags an item that lacks a source value; `required` is a separate Ready rule. |
 | 18 | In-tool SCADA screenshot and screen recording use the browser capture API and require a secure context; when capture is unavailable, upload and inbox remain. |
+| 19 | Triggered captures return through the inbox and attach manually; the Hub never auto-attaches, never retries a trigger and runs no request expiry — a request with no file stays `sent` in the request history. |
 
 ## Failure states
 
@@ -209,6 +213,9 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | Template apply | payload invalid | 422 `template_invalid` with the schema path |
 | Inbox capture | same key, different bytes | 409 `idem_conflict` |
 | Inbox attach | already consumed | 409 `inbox_consumed` |
+| Trigger | tool unreachable, bad token or tool rejection | 502 `capture_tool_unavailable` with the cause; the request stays `sent`; in-app capture and upload remain |
+| Trigger | recording start while the tool already records | 502 `capture_tool_unavailable` with cause `already_recording` at press time |
+| Trigger | stop without an active recording | 502 `capture_tool_unavailable` with cause `no_active_recording` |
 | Any | unexpected exception | the one error shape, `internal_error`, no stack trace |
 
 ## Route coverage
@@ -245,9 +252,10 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | `POST /forms/{formId}/complete` | SC8 | S10 |
 | `POST /forms/{formId}/reopen` | SC8 | S10 |
 | `POST /inbox/capture` | external tool | S9 |
+| `POST /capture-requests` | SC9 | S9 |
 | `GET /inbox` | SC10 | S9 |
 | `POST /inbox/{inboxItemId}/attach` | SC10 | S9 |
 | `DELETE /inbox/{inboxItemId}` | SC10 | S9 |
 | `GET /reports/{reportId}/docx` | SC6 | S11 |
 
-All 34 routes are covered by a screen and a sequence except `GET /reports/{reportId}/activity`, which is read-only API with no screen. It does not appear in the S7 sequence.
+All 35 routes are covered by a screen and a sequence except `GET /reports/{reportId}/activity`, which is read-only API with no screen. It does not appear in the S7 sequence.

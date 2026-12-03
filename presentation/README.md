@@ -2,21 +2,21 @@
 
 Fourteen sequences (S01–S14) derived from `../04-design.md`. Where they disagree with that document, the document wins. Sources are committed in `sources/`; the sequence generator is committed in `scripts/`; receipts land ignored.
 
-The committed `.html` files are the deliverables. To regenerate them, use the archify diagram tool (an installed skill, not part of this repo).
+The committed `.html` files are the deliverables. To regenerate them, use the archify diagram tool, vendored at `.agents/skills/archify/` (run from the repo root; requires Node).
 
 Regenerate all sequences (from the plan root):
 
 ```bash
 cd presentation && python3 scripts/gen_sequences.py && \
   for f in sources/s*.sequence.json; do
-    archify finalize sequence "$f" "$(basename "$f" .sequence.json).html" --quality showcase
+    node ../.agents/skills/archify/bin/archify.mjs finalize sequence "$f" "$(basename "$f" .sequence.json).html" --quality showcase
   done
 ```
 
 Regenerate one sequence:
 
 ```bash
-cd presentation && archify finalize sequence \
+cd presentation && node ../.agents/skills/archify/bin/archify.mjs finalize sequence \
   sources/s07-execute-save.sequence.json s07-execute-save.html --quality showcase
 ```
 
@@ -32,7 +32,7 @@ cd presentation && archify finalize sequence \
 | S06 | s06-item-rows | test-item rows configuration |
 | S07 | s07-execute-save | execute: navigate, save results, merge |
 | S08 | s08-site-evidence | site evidence upload, tree placement, remove |
-| S09 | s09-inbox | capture inbox: tool posts, engineer attaches |
+| S09 | s09-inbox | capture: in-app recording, tool trigger, inbox attach |
 | S10 | s10-form-complete | Ready to complete, Complete, reopen |
 | S11 | s11-docx | docx generation and download |
 | S12 | s12-template-change | template change while working |

@@ -6,9 +6,10 @@ Normative files. A contract file changes only by plan amendment; a fixture chang
 |---|---|
 | `template.schema.json` | the engineer-built template payload: sections, fields, forms, headers, columns, remarks, evidence rules, signature placeholder, sub-forms |
 | `evidence-layout.md` | the evidence tree, filename rule, sanitisation, `_Removed/` |
-| `capture-inbox.md` | the external tool's multipart POST, metadata, idempotency, errors |
+| `capture-inbox.md` | the external tool's multipart POST, metadata (including `request_id`), idempotency, errors |
+| `capture-trigger.md` | the Hub→tool trigger contract: the tool's capture-requests endpoint, responses, recording cap, return path |
 | `activity-actions.md` | the minimal activity vocabulary (11 pairs) |
-| `error-catalogue.md` | every error code, HTTP status and `details` shape (17 codes) |
+| `error-catalogue.md` | every error code, HTTP status and `details` shape (18 codes) |
 | `capabilities.md` | the engineer role, the capture token and the route map |
 | `dependencies.md` | the pinned runtime, client and build set |
 

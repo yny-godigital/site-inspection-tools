@@ -2,8 +2,8 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "S9: SCADA capture: record in the app, or attach from the inbox",
-    "subtitle": "R1.28, R70: Start/Stop recording, multipart, idempotency, attach",
+    "title": "S9: SCADA capture: record in the app, trigger the tool, or attach from the inbox",
+    "subtitle": "R1.28, R70, R84: Start/Stop recording, trigger, multipart, idempotency, attach",
     "locale": "en",
     "output": "plan-2026-11-25-sat-poc-v1/presentation/s09-inbox.html",
     "parentHref": "index.html",
@@ -64,19 +64,24 @@
       "to": 296
     },
     {
-      "label": "Tool posts",
+      "label": "Trigger",
       "from": 296,
-      "to": 380
+      "to": 464
+    },
+    {
+      "label": "Tool posts",
+      "from": 464,
+      "to": 548
     },
     {
       "label": "Inbox list",
-      "from": 380,
-      "to": 492
+      "from": 548,
+      "to": 660
     },
     {
       "label": "Attach",
-      "from": 492,
-      "to": 632
+      "from": 660,
+      "to": 800
     }
   ],
   "messages": [
@@ -130,9 +135,73 @@
     },
     {
       "id": "m6",
+      "from": "engineer",
+      "to": "client",
+      "y": 310,
+      "label": "Trigger Screenshot via the capture tool",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "client",
+      "to": "api",
+      "y": 338,
+      "label": "POST /capture-requests",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "capture_kind": "screenshot",
+          "scope": "item",
+          "item_id": "itm_..."
+        }
+      }
+    },
+    {
+      "id": "m8",
+      "from": "api",
+      "to": "store",
+      "y": 366,
+      "label": "request row, state sent",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "tool",
+      "y": 394,
+      "label": "POST /capture/requests",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "request_id": "crq_...",
+          "capture_kind": "screenshot",
+          "requested_at": "..."
+        }
+      }
+    },
+    {
+      "id": "m10",
+      "from": "tool",
+      "to": "api",
+      "y": 422,
+      "label": "202 accepted",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "engineer",
+      "to": "client",
+      "y": 450,
+      "label": "recording: Start, then Stop, same request_id",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
       "from": "tool",
       "to": "inbox",
-      "y": 310,
+      "y": 478,
       "label": "POST /inbox/capture (multipart)",
       "variant": "emphasis",
       "payload": {
@@ -140,72 +209,73 @@
         "sample": {
           "capture_type": "screenshot",
           "captured_at": "...",
+          "request_id": "crq_...",
           "Idempotency-Key": "..."
         }
       }
     },
     {
-      "id": "m7",
+      "id": "m13",
       "from": "inbox",
       "to": "store",
-      "y": 338,
-      "label": "inbox row + staging file",
+      "y": 506,
+      "label": "inbox row + staging file; request_id set",
       "variant": "default"
     },
     {
-      "id": "m8",
+      "id": "m14",
       "from": "inbox",
       "to": "tool",
-      "y": 366,
+      "y": 534,
       "label": "201 inbox_id",
       "variant": "return",
       "note": "Same key twice returns the same id; different bytes returns 409"
     },
     {
-      "id": "m9",
+      "id": "m15",
       "from": "engineer",
       "to": "client",
-      "y": 394,
+      "y": 562,
       "label": "open the inbox panel",
       "variant": "default"
     },
     {
-      "id": "m10",
+      "id": "m16",
       "from": "client",
       "to": "api",
-      "y": 422,
+      "y": 590,
       "label": "GET /inbox",
       "variant": "default"
     },
     {
-      "id": "m11",
+      "id": "m17",
       "from": "api",
       "to": "store",
-      "y": 450,
+      "y": 618,
       "label": "unconsumed items",
       "variant": "default"
     },
     {
-      "id": "m12",
+      "id": "m18",
       "from": "api",
       "to": "client",
-      "y": 478,
-      "label": "list with capture type, time, window title",
+      "y": 646,
+      "label": "list with capture type, time, window title, request id",
       "variant": "return"
     },
     {
-      "id": "m13",
+      "id": "m19",
       "from": "engineer",
       "to": "client",
-      "y": 506,
+      "y": 674,
       "label": "attach to an item",
       "variant": "emphasis"
     },
     {
-      "id": "m14",
+      "id": "m20",
       "from": "client",
       "to": "api",
-      "y": 534,
+      "y": 702,
       "label": "POST /inbox/{id}/attach",
       "variant": "emphasis",
       "payload": {
@@ -218,26 +288,26 @@
       }
     },
     {
-      "id": "m15",
+      "id": "m21",
       "from": "api",
       "to": "tree",
-      "y": 562,
+      "y": 730,
       "label": "move the file into the evidence tree",
       "variant": "default"
     },
     {
-      "id": "m16",
+      "id": "m22",
       "from": "api",
       "to": "store",
-      "y": 590,
+      "y": 758,
       "label": "evidence row; inbox item consumed",
       "variant": "default"
     },
     {
-      "id": "m17",
+      "id": "m23",
       "from": "api",
       "to": "client",
-      "y": 618,
+      "y": 786,
       "label": "201 evidence_id",
       "variant": "return"
     }
@@ -246,43 +316,43 @@
     {
       "participant": "engineer",
       "from": 162,
-      "to": 514,
+      "to": 682,
       "type": "external"
     },
     {
       "participant": "client",
       "from": 162,
-      "to": 626,
+      "to": 794,
       "type": "frontend"
     },
     {
       "participant": "api",
       "from": 218,
-      "to": 626,
+      "to": 794,
       "type": "backend"
     },
     {
       "participant": "tree",
       "from": 246,
-      "to": 570,
+      "to": 738,
       "type": "database"
     },
     {
       "participant": "tool",
-      "from": 302,
-      "to": 374,
+      "from": 386,
+      "to": 542,
       "type": "external"
     },
     {
       "participant": "inbox",
-      "from": 302,
-      "to": 374,
+      "from": 470,
+      "to": 542,
       "type": "backend"
     },
     {
       "participant": "store",
-      "from": 330,
-      "to": 598,
+      "from": 358,
+      "to": 766,
       "type": "database"
     }
   ],
@@ -298,11 +368,12 @@
     },
     {
       "dot": "cyan",
-      "title": "Decoupled",
+      "title": "Triggered capture",
       "items": [
-        "The tool knows nothing about reports, forms or items",
-        "The engineer binds the file to the right place at attach time",
-        "Manual upload works the same way without the inbox"
+        "The Hub triggers the tool; the tool posts the result to the inbox",
+        "request_id links the file to its request; attach stays manual",
+        "No auto-trigger, polling, retry or expiry; the 10-minute cap bounds a recording",
+        "Failure surfaces as 502 capture_tool_unavailable"
       ]
     },
     {

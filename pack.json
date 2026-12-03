@@ -1,7 +1,7 @@
 {
   "pack": "sat-poc-v1",
-  "title": "SAT PoC v1 \u2014 R1 pilot, site-local SIT Hub",
-  "version": "2.1",
+  "title": "SAT PoC v1 — R1 pilot, site-local SIT Hub",
+  "version": "2.2",
   "status": "ready",
   "date": "2026-12-03",
   "source_artifacts": [
@@ -9,37 +9,37 @@
     "architecture/architecture-v1-interface-spec.md (routes, payloads, states, build order)",
     "architecture/build-plan.md (task-level done-when checks)",
     "architecture/decisions-and-open-items.md (decisions and open items register)",
-    "architecture/contracts/ (template schema, evidence layout, capture inbox, activity actions, error catalogue, capabilities, dependencies)",
+    "architecture/contracts/ (template schema, evidence layout, capture inbox, capture trigger, activity actions, error catalogue, capabilities, dependencies)",
     "architecture/fixtures/ (template fixture, sample report, sample evidence, change case)"
   ],
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "a7d9375046cfa5184bbaf441c730169a9d8d2ffdecaebecc60fe3eddd474e1cf"
+      "sha256": "6e77ced2187db63c33ce808b3e7f95238bd5a9bd09d7c3db9fcd663df9a53c06"
     },
     {
       "file": "01-scope-statement.md",
-      "sha256": "649359712faf3fc6d70c615fe21bf67a350085ddeb4b790c1a165a9b6fe7a472"
+      "sha256": "bf3170a73844ac7fbe3569131e7de1b572d25c93d6ac8d8e7085f84c3bea932b"
     },
     {
       "file": "02-requirements.md",
-      "sha256": "1ad55d98ebea86c3b20291daae642082f453c8c89c7efce8a12b87c6faafa1de"
+      "sha256": "daa46c5ded7c49767b270f1fef2ac453116d4d40adcdd4d10ab111dd797f0bc1"
     },
     {
       "file": "03-architecture.md",
-      "sha256": "9f3d0e52b93b9d9f43d9eb5d15f712369ce4375be4c345670055e723bed7fe77"
+      "sha256": "42f9424838a2268ad196ef60e92937803ae7cfc3bb6af7dfcbcd5b262b9d4bfe"
     },
     {
       "file": "04-design.md",
-      "sha256": "bd260c5ab0c0c1f93605f98e041e4f595de14bc52e3ee1279cb86bc06ff76bec"
+      "sha256": "dc8844917bbbeecd57f8cb89fb4cc205b252273800b9b7b1b1e0082e0b5e80d5"
     },
     {
       "file": "05-phases-wbs.md",
-      "sha256": "4e943bb39fb6cf685e45146e0168436c940982596388927116723b66f7bea9b2"
+      "sha256": "89d8e6c0ad3736b5370b06ebabd66ee9fa313cbd65583503cf6e91c56dfa2dbb"
     },
     {
       "file": "06-delegated-and-open.md",
-      "sha256": "6dbd490c2b02508564135f6dd23ea1783368c50fad427c8faa161ac939088124"
+      "sha256": "4dca39a0d8e025917ef4a164cb91b06a7e2c716e2fd40e4a83f1ba17cf70064a"
     }
   ],
   "non_functional": [

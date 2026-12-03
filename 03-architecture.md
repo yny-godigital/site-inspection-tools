@@ -4,20 +4,20 @@ Scope: contracts and boundaries. Internal structure is delegated — see `06`.
 
 ## Context
 
-One Hub on the site intranet, always connected, serving a browser app and a JSON API. An external Windows capture tool on the SCADA side posts screenshots and screen recordings to the Hub's capture inbox over REST; the tool itself is tracked elsewhere. Evidence bytes live in a human-readable tree on the Hub. The engineer generates the docx and bundles the evidence files by hand.
+One Hub on the site intranet, always connected, serving a browser app and a JSON API. An external Windows capture tool on the SCADA side is triggered by the Hub over REST (screenshot, start/stop recording) and posts the finished screenshots and recordings to the Hub's capture inbox; the tool itself is tracked elsewhere. Evidence bytes live in a human-readable tree on the Hub. The engineer generates the docx and bundles the evidence files by hand.
 
 ```
   engineer browser (tablet or desktop, no install)
-        |  HTTP, session cookie, 34 routes
+        |  HTTP, session cookie, 35 routes
         v
-  +---------------------------------+   REST, bearer token, multipart   +----------------------+
-  |  SIT Hub  (Node 22, Windows)    | <------ POST /inbox/capture ----- |  external capture    |
-  |  - web app + API                |                                    |  tool (Windows)      |
-  |  - record store (SQLite)        |                                    |  tracked elsewhere   |
-  |  - evidence store (tree)        |                                    +----------------------+
+  +---------------------------------+  trigger: POST /capture/requests   +----------------------+
+  |  SIT Hub  (Node 22, Windows)    | ---------------------------------> |  external capture    |
+  |  - web app + API                |   result: POST /inbox/capture      |  tool (Windows)      |
+  |  - record store (SQLite)        | <--------------------------------- |  tracked elsewhere   |
+  |  - evidence store (tree)        |   REST, bearer tokens both ways    +----------------------+
   |  - template store + versions    |
   |  - docx generator               |
-  |  - capture inbox                |
+  |  - capture inbox + trigger      |
   +---------------------------------+
         |
         |  docx download; evidence files copied by hand
@@ -38,8 +38,9 @@ There is no cloud path, no tablet local store, no sync, no offline session. Scop
 | Template store | Templates and immutable template versions; the payload JSON is the builder's stored output | `template`, `template_version` | new |
 | Docx generator | Renders an A4 docx from the latest template version and the saved data, on demand | none (streams) | new |
 | Capture inbox | Token-protected multipart endpoint for the external tool; inbox list and attach | `inbox_item` | new |
+| Capture trigger client | Sends screenshot and start/stop requests to the external tool; tracks request state; maps tool failures to one error code | `capture_request` | new |
 | Setup command | Migrates the schema, seeds one project, local accounts, the inbox token, and the pilot sample fixture | initial rows | new |
-| External capture tool | Out of scope; posts screenshot/recording files to the inbox over REST | its own files | existing, elsewhere |
+| External capture tool | Out of scope; triggered by the Hub over REST and posts screenshot/recording files to the inbox | its own files | existing, elsewhere |
 | Browser client | Report list, builder screens (including narrative and page orientation), execution navigation, item screen, evidence areas, SCADA Start/Stop recording, inbox attach, unsaved-changes guard | in-page state only, never the record | new |
 
 Removed from the previous architecture: queue worker, compile worker, ACC adapter, cloud service, tablet local database, instrument-list importer, CLI format import.
@@ -48,8 +49,9 @@ Removed from the previous architecture: queue worker, compile worker, ACC adapte
 
 | System | Direction | Operation and payload shape | Auth | Failure mode | Limits |
 |---|---|---|---|---|---|
-| Engineer browser | in | 34 routes; JSON bodies; evidence and inbox attach as multipart; SCADA screen capture and recording in the browser; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
-| External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`; `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked only on `POST /inbox/capture` | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
+| Engineer browser | in | 35 routes; JSON bodies; evidence and inbox attach as multipart; SCADA screen capture and recording in the browser; capture trigger via `POST /capture-requests`; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
+| External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`, `request_id` (when triggered); `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked only on `POST /inbox/capture` | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
+| External capture tool (trigger) | out | `POST /capture/requests` on the tool: `{request_id, capture_kind, requested_at, note?}`; returns `202`; shape per `contracts/capture-trigger.md` | tool-issued bearer token stored at setup, never logged | unreachable or rejected → `502 capture_tool_unavailable` surfaced in the app with the cause; no retry | recording auto-stops at 10 minutes when no stop arrives |
 | Engineer bundling | out | a person downloads the docx and copies the evidence tree by hand; no API call from the system | — | a person corrects the bundle by hand | — |
 
 ## Data
@@ -65,7 +67,8 @@ Removed from the previous architecture: queue worker, compile worker, ACC adapte
 | `sub_form` | id, form_id, sub_form_no, name, sequence | sub-forms are supported (R1.23, evidence paths) |
 | `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, values (JSON), status, active, removed_at, removed_by | values keyed by `column_id` |
 | `evidence` | id, item_id or form_id, kind (`site`/`scada`), path, filename, sha256, mime, bytes, captured_at, uploaded_by, removed_at, removed_by | metadata only; bytes never enter the database |
-| `inbox_item` | id, path, filename, sha256, capture_type, captured_at, tool_version, window_title, note, received_at, consumed_at, idem_key | consumed on attach |
+| `inbox_item` | id, path, filename, sha256, capture_type, captured_at, tool_version, window_title, note, request_id, received_at, consumed_at, idem_key | consumed on attach; `request_id` links a triggered capture |
+| `capture_request` | id (`crq_`), report_id, form_id or item_id, capture_kind, state (`sent`/`arrived`), requested_at, stopped_at, inbox_id | `sent` has no timeout; `arrived` links the inbox item |
 | `activity` | at, actor, entity, entity_id, action, detail | minimal vocabulary in `contracts/activity-actions.md` |
 | `user` | id, username, display_name, role, password_hash, active | local accounts, one role |
 | `session` | id, user_id, created_at | server-side; restart invalidates all |
@@ -82,7 +85,7 @@ Rules:
 ## Auth and activity
 
 - Local accounts (`argon2`), one `engineer` role, server-side session cookie. A restart invalidates every session, which is planned behaviour.
-- The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on `POST /inbox/capture`, never logged.
+- The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on `POST /inbox/capture`, never logged. For the trigger direction the Hub stores a tool-issued token at setup; the engineer session never reaches the tool.
 - One capability check per route; no handler reads a role directly.
 - Minimal activity: one row per state change using the closed vocabulary in `contracts/activity-actions.md` (11 pairs, 9 actions) — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
 
@@ -119,7 +122,7 @@ There is no staging environment and no cloud environment.
 | No seal, edition or amendment in R1; deferred to R2 with a design seam so R2 adds tables and routes without a rewrite | D-03 |
 | The engineer defines the report format in the builder; the builder is R1 | D-04; WBS `R1.5–R1.21` |
 | The JSON template is the builder's stored output, never hand-authored | D-05 |
-| SCADA evidence is manual in R1; an external Windows tool posts to a Hub inbox over REST; the tool is tracked elsewhere | D-06 |
+| SCADA capture is manual or engineer-triggered in R1; the Hub triggers the external Windows tool over REST and the tool posts results to a Hub inbox; the tool itself is tracked elsewhere | D-06 (revised 2.2) |
 | No claim or lease; shared contribution; independent save and merge; a revision check stops lost updates | D-07 |
 | One project row, multiple SAT reports; schema ready for more; R1 seeds one | D-08 |
 | Evidence is soft-removed; bytes are kept | D-09 |
@@ -145,7 +148,7 @@ There is no staging environment and no cloud environment.
 | Test items are report rows; the template payload holds the format only | D-27 |
 | Template apply carries `base_version`; a stale base returns 409 `config_changed` | D-28 |
 | Structure preview is template-scoped (`POST /templates/preview`); `POST /reports` creates the report after Save Configuration | D-29 |
-| In-tool SCADA screenshot and Start/Stop screen recording are R1; the external tool remains for automated/other capture | D-30 |
+| In-tool SCADA screenshot and Start/Stop screen recording are R1; the external tool adds engineer-triggered capture on top | D-30 (revised 2.2) |
 | Section narrative and page orientation are builder configuration, stored in the payload | D-31 |
 | Columns carry `prefill_required`; the item-rows editor flags missing source values | D-32 |
 | Activity log is API-only, with no audit UI; vocabulary is 11 pairs / 9 actions | D-33 |

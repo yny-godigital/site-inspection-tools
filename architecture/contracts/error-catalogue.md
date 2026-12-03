@@ -31,5 +31,6 @@ Normative. One shape, closed at these codes. A code used anywhere in the docs or
 | `video_too_long` | 413 | `{limit_seconds}` | video over 10 minutes |
 | `unsupported_media` | 415 | `{allowed: [...]}` | mime outside the allowed set |
 | `internal_error` | 500 | `{}` | any unexpected exception; the one shape, no trace |
+| `capture_tool_unavailable` | 502 | `{cause: "unreachable" | "bad_token" | "already_recording" | "no_active_recording" | "capture_source_unavailable" | "tool_error"}` | a capture trigger call to the external tool failed or was rejected; no retry runs automatically |
 
-That is 17 codes. `401` vs `403`: an unauthenticated caller gets `unauthorized`; an authenticated caller lacking the capability gets `forbidden`.
+That is 18 codes. `401` vs `403`: an unauthenticated caller gets `unauthorized`; an authenticated caller lacking the capability gets `forbidden`.

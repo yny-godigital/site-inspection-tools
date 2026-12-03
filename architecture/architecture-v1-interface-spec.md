@@ -6,7 +6,7 @@ Status: R1 rescope, 2026-12-02.
 
 ## Conventions
 
-- Ids are a type prefix plus a UUIDv7: `prj_`, `rpt_`, `tpl_`, `tpv_`, `sec_`, `frm_`, `sbf_`, `itm_`, `evd_`, `ibx_`, `act_`, `usr_`. Server-generated except where noted.
+- Ids are a type prefix plus a UUIDv7: `prj_`, `rpt_`, `tpl_`, `tpv_`, `sec_`, `frm_`, `sbf_`, `itm_`, `evd_`, `ibx_`, `crq_`, `act_`, `usr_`. Server-generated except where noted.
 - Every error response is `{"error":{"code","message","details"}}` with a code from `contracts/error-catalogue.md`. No other shape, no stack trace.
 - Times are ISO 8601 UTC. Dates in filenames use `yyyyMMdd-HHmmss` local site time.
 - `column_id` is an opaque stable string inside the template payload. It is never renumbered; a removed column is deactivated, not deleted.
@@ -18,7 +18,7 @@ Status: R1 rescope, 2026-12-02.
 |---|---|
 | Engineer session | `POST /auth/login` sets an `HttpOnly`, `SameSite=Lax` cookie backed by a server-side `session` row. A restart invalidates every session. |
 | Role | one `engineer` role, one capability check per route. No handler reads a role directly. |
-| Capture tool | bearer token in `Authorization`, stored hashed, checked only on `POST /inbox/capture`. Never logged. |
+| Capture tool | bearer token in `Authorization`, stored hashed, checked only on `POST /inbox/capture`. Never logged. The Hub→tool trigger call uses a separate, tool-issued bearer token stored at setup; the engineer session never reaches the tool directly. |
 
 ## Routes
 
@@ -84,6 +84,14 @@ Test items are report rows, not template content. Columns carry `prefill_require
 | `DELETE /evidence/{evidenceId}` | soft remove: metadata marked, bytes moved to the nearest `_Removed/` | — | `200` | 404 |
 
 In-tool SCADA screenshot and screen recording capture runs in the browser and uploads through `POST /evidence` with `kind=scada`; no separate recording route exists. The capture API requires a secure context; see the open item in `06`.
+
+### Capture trigger (Hub → external tool)
+
+| Route | Purpose | Request | Success | Errors |
+|---|---|---|---|---|
+| `POST /capture-requests` | trigger the external capture tool: screenshot, or start/stop a recording | `{capture_kind}` (`screenshot`/`recording_start`/`recording_stop`), `scope` (`form`/`item`), `form_id` or `item_id`, `request_id` (required for `recording_stop`: the id the start returned) | `201 {"request_id","capture_kind","state"}` — `sent` for a screenshot, `recording` for a start | 404 `not_found`, 422 `validation_error`, 502 `capture_tool_unavailable` (details name the cause: unreachable, bad token, already recording, no active recording, capture source unavailable, tool error) |
+
+The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed in `contracts/capture-trigger.md`. The tool posts the finished file back through `POST /inbox/capture` with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` in the request history.
 
 ### Form completion
 
@@ -163,7 +171,7 @@ Every save creates a new immutable `template_version`. The report follows the la
 4. Execution navigation, item save, revision conflict (P3).
 5. Evidence upload, tree, soft remove (P3).
 6. Form completion and progress (P3).
-7. Inbox and attach (P4).
-8. Client guards: unsaved changes, connection loss (P4).
+7. Inbox, attach, capture trigger client and request store (P4).
+8. Client guards: unsaved changes, connection loss; SCADA trigger controls (P4).
 9. Docx generation (P5).
 10. Template-change detection, compatibility check, concurrency hardening (P6).

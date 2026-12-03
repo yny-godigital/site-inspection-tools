@@ -94,7 +94,7 @@ for f in ["02-requirements.md", "03-architecture.md", "04-design.md",
 backref = {"revision_conflict", "duplicate_report_code", "config_changed", "incompatible_save",
            "not_ready", "idem_conflict", "inbox_consumed", "file_too_large", "video_too_long",
            "unsupported_media", "invalid_credentials", "template_invalid", "validation_error",
-           "unauthorized", "forbidden", "not_found", "internal_error"}
+           "unauthorized", "forbidden", "not_found", "internal_error", "capture_tool_unavailable"}
 missing = used & backref - codes
 check("errors: every referenced code is in the catalogue", not missing, f"{sorted(missing)}")
 

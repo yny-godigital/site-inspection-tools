@@ -19,7 +19,7 @@ Decisions this pack deliberately does not make. Each one changes from project to
 
 **The spec agent may decide only `D1`–`D8`.** Every other contract question is a plan change: raise it and stop.
 
-Not delegated, because reversing costs more or crosses a boundary: the API contract, the data model and retention position, the auth model, the inbox contract, the evidence tree and naming, the template versioning rule, the state machine, the caps, the stack, the licence choices. Those are pinned in `03`.
+Not delegated, because reversing costs more or crosses a boundary: the API contract, the data model and retention position, the auth model, the inbox and capture-trigger contracts, the evidence tree and naming, the template versioning rule, the state machine, the caps, the stack, the licence choices. Those are pinned in `03`.
 
 ## Open questions
 
