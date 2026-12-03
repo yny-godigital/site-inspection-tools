@@ -271,7 +271,66 @@ def self_test():
     _test_iter_inline_spans()
     _test_pack_md_files()
     _test_check_refs()
+    _test_registries_and_ids()
     print("self-test OK")
+
+
+REQ_TABLE = "| ID | Requirement | Priority | Acceptance test | WBS source | Work packages |\n" \
+            "|---|---|---|---|---|---|\n"
+S_TABLE = "| # | Sequence | Covers | Screens |\n|---|---|---|---|\n"
+
+
+def _test_registries_and_ids():
+    root = _ft({
+        "02-requirements.md":
+            REQ_TABLE + "| R1 | Sign in works | M | login ok | M-001 | WP-1.2.1 |\n"
+            + "| R1 | Sign in works again | M | login ok | M-001 | WP-1.2.1 |\n"
+            + "| R2 | Grid loads | M | grid ok | M-003 | WP-1.2.1 |\n"
+            + "## Non-functional targets\n\n| ID | Rule |\n|---|---|\n"
+            + "| R2 | p95 under 300 ms |\n",
+        "05-phases-wbs.md":
+            "## Phases\n\n| Phase | Outcome | Exit criteria |\n|---|---|---|\n"
+            + "| P1 | One step | gate |\n"
+            + "## Work packages\n\n| ID | Outcome |\n|---|---|\n"
+            + "| WP-1.1.1 [ENABLER] | Repo builds | tests green |\n"
+            + "| WP-1.2.1 | Grid | grid ok |\n",
+        "04-design.md":
+            "## Other\n\n| S9 | not in a sequence table |\n\n## Sequences\n\n"
+            + S_TABLE + "| S1 | Sign in | R1 | SC1 |\n",
+        "architecture/README.md":
+            "| # | Decision | Why |\n|---|---|---|\n| D-01 | Standalone | no platform |\n",
+        "06-delegated-and-open.md":
+            "| ID | Decision | Decides | Why delegated | By phase | Impact |\n|---|---|---|---|---|---|\n"
+            + "| DD-1 | Layout | files | cheap | P1 | mechanical |\n\n"
+            + "| ID | Question | Default | Owner | Blocks |\n|---|---|---|---|---|\n"
+            + "| O-01 | Sign-off | naming | BA | P1 |\n",
+        "01-scope-statement.md":
+            "| ID | Assumption | If wrong |\n|---|---|---|\n"
+            + "| A1 | Intranet available | no offline fallback |\n"
+            + "| A9 | Every active form is included | needs form selection |\n",
+        "architecture/build-plan.md":
+            "| Order | Task | Done when |\n|---|---|---|\n| A1 | Repo | builds |\n",
+        "03-architecture.md": "See R2 and P1; cites R9 and WP-9.9.9 and D-99 and O-99 and S99.\n",
+    })
+    fails = []
+    regs = build_registries(root, fails)
+    assert set(regs) == {"R", "WP", "D", "DD", "O", "A", "S", "P"}, sorted(regs)
+    assert set(regs["R"]) == {"R1", "R2"}, regs["R"]
+    assert set(regs["S"]) == {"S1"}, regs["S"]
+    assert set(regs["P"]) == {"P1"}, regs["P"]
+    # duplicate definition recorded once, at the second row
+    assert fails == ["defs: 02-requirements.md:4: R1 defined twice "
+                     "(also 02-requirements.md:3)"], fails
+    check_ids(pack_md_files(root), regs, root, fails)
+    assert sorted(fails) == sorted([
+        "defs: 02-requirements.md:4: R1 defined twice (also 02-requirements.md:3)",
+        "ids: 03-architecture.md:1: mentions R9 — no such requirement",
+        "ids: 04-design.md:3: mentions S9 — no such sequence",
+        "ids: 03-architecture.md:1: mentions WP-9.9.9 — no such work package",
+        "ids: 03-architecture.md:1: mentions D-99 — no such decision",
+        "ids: 03-architecture.md:1: mentions O-99 — no such open item",
+        "ids: 03-architecture.md:1: mentions S99 — no such sequence",
+    ]), fails
 
 
 PATH_SUFFIXES = (".md", ".json", ".html", ".py", ".mjs", ".sh")
@@ -356,6 +415,131 @@ def pack_md_files(root=ROOT):
                             if f.endswith(".md"))
     names.append("presentation/README.md")
     return [n for n in names if os.path.isfile(os.path.join(root, n))]
+
+# ---------- ID registries and mention checks ----------
+
+MENTION_PATTERNS = {
+    "R": (re.compile(r"\bR(\d{1,2})(?!\.\d)"), "requirement"),
+    "WP": (re.compile(r"\bWP-\d+\.\d+\.\d+\b"), "work package"),
+    "D": (re.compile(r"\bD-\d{2}\b"), "decision"),
+    "DD": (re.compile(r"\bDD-\d\b"), "delegated decision"),
+    "O": (re.compile(r"\bO-\d{2}\b"), "open item"),
+    "A": (re.compile(r"\bA\d\b"), "assumption"),
+    "S": (re.compile(r"\bS(\d{1,2})\b"), "sequence"),
+    "P": (re.compile(r"\bP(\d+)\b"), "phase"),
+}
+
+# (family, file, header-cell anchors or None for whole-file rows, row regex)
+REGISTRY_SPECS = [
+    ("R", "02-requirements.md", ["ID", "Requirement"], re.compile(r"^\| R(\d+) \|")),
+    ("WP", "05-phases-wbs.md", None, re.compile(r"^\| (WP-\d+\.\d+\.\d+)")),
+    ("D", "architecture/README.md", ["Decision"], re.compile(r"^\| (D-\d+) \|")),
+    ("DD", "06-delegated-and-open.md", ["Decision"], re.compile(r"^\| (DD-\d+) \|")),
+    ("O", "06-delegated-and-open.md", ["Question"], re.compile(r"^\| (O-\d+) \|")),
+    # assumptions live in 01; build-plan's A1–A7 are phase-task order ids that
+    # reuse the spelling — anchored to 01 so the two never mix
+    ("A", "01-scope-statement.md", ["ID", "Assumption"], re.compile(r"^\| (A\d) \|")),
+    ("S", "04-design.md", ["Sequence"], re.compile(r"^\| S(\d{1,2}) \|")),
+    ("P", "05-phases-wbs.md", ["Phase", "Outcome"], re.compile(r"^\| P(\d+) \|")),
+]
+
+
+def _lines_outside_fences(text):
+    """Yield (line_number, line) for lines outside fenced code blocks."""
+    fence = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if not fence:
+            yield i, line
+
+
+def _tables(text):
+    """Yield (start_line, header_line, row_lines) for markdown table blocks:
+    consecutive pipe lines whose second line is a `|---|` separator."""
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("|") and i + 1 < len(lines) \
+                and re.match(r"^\|[\s:\-|]+\|?\s*$", lines[i + 1].strip()):
+            j = i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                j += 1
+            yield i + 1, lines[i], lines[i + 2:j]
+            i = j
+        else:
+            i += 1
+
+
+def _norm_id(family, raw):
+    # R/S/P spec regexes and mention patterns both capture the bare number here
+    if family in ("R", "S", "P"):
+        return family + str(int(raw))
+    return raw
+
+
+def build_registries(root, failures):
+    """Parse each family's defining tables; return {family: {id: 'file:line'}}.
+
+    Duplicate IDs inside one family get a `defs:` failure; a family anchored in
+    more than one file gets one `defs:` failure naming both files.
+    """
+    regs = {}
+    files_seen = {}
+    for family, rel, anchors, row_re in REGISTRY_SPECS:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            continue
+        text = read(path)
+        reg = {}
+        for start, header, rows in _tables(text):
+            if anchors is not None and not all(a in header for a in anchors):
+                continue
+            for k, row in enumerate(rows):
+                m = row_re.match(row.strip())
+                if not m:
+                    continue
+                loc = f"{rel}:{start + 2 + k}"
+                rid = _norm_id(family, m.group(1))
+                if rid in reg:
+                    failures.append(f"defs: {loc}: {rid} defined twice (also {reg[rid]})")
+                else:
+                    reg[rid] = loc
+        if reg:
+            if family in files_seen:
+                failures.append(f"defs: {rel}: {family} IDs also defined in "
+                                f"{files_seen[family]}")
+            else:
+                files_seen[family] = rel
+        regs[family] = reg
+    return regs
+
+
+RANGE_RE = re.compile(
+    r"\b[A-Z]{1,2}-?\d[\d.]*\s*[-\u2013\u2014]\s*(?:[A-Z]{1,2}-?)?\d[\d.]*")
+
+
+def check_ids(files, registries, root, failures):
+    for rel in files:
+        text = read(os.path.join(root, rel))
+        for line_no, line in _lines_outside_fences(text):
+            # ID ranges (R1–R83, WP-1.1.1–WP-1.1.4, historical R1–R68) name spans,
+            # not individual mentions; every member is skipped, endpoints included
+            range_spans = [m.span() for m in RANGE_RE.finditer(line)]
+            for family, (pattern, label) in MENTION_PATTERNS.items():
+                reg = registries.get(family)
+                if reg is None:
+                    continue
+                for m in pattern.finditer(line):
+                    if any(s <= m.start() < e for s, e in range_spans):
+                        continue
+                    raw = m.group(1) if m.groups() else m.group(0)
+                    # R/S/P patterns capture the numeric part; others match the full ID
+                    rid = _norm_id(family, raw) if family in ("R", "S", "P") else raw
+                    if rid not in reg:
+                        failures.append(
+                            f"ids: {rel}:{line_no}: mentions {rid} — no such {label}")
 
 # ---------- result ----------
 if failures:
