@@ -1,0 +1,11 @@
+# Git repo hygiene
+
+1. **No absolute paths in committed files.** Reference by repo-relative path. Name external tools without their install location ("the archify diagram tool, an installed skill, not part of this repo"). An absolute path breaks on the next workspace move or machine.
+2. **Every dependency a committed document needs must be committed.** Generator scripts, sources, schemas. Never instruct a reader to run or read a file the `.gitignore` excludes. If a needed artifact is deliberately kept external, inline the facts the repo requires instead of pointing at the file.
+3. **Facts, not genealogy.** No provenance lines ("Source: handoff §…", "rescope handoff: <path>"). History belongs in git log. An external source gets at most one factual sentence ("the WBS workbook is tracked at SharePoint", "kept separately with the BA") with no path. If a mention is not needed as fact, remove it; do not just rephrase it.
+4. **Only user-made decisions become decisions.** An option that was not discussed, explored or decided stays in the open-items register, never as design text written as if decided.
+5. **Check what git actually tracks.** Before committing, compare `git ls-files` against the `.gitignore` claims: no receipts (`.working/`, `.receipts/`, `*.delivery.json`, `*.finalize.json`, `*.browser-check.json`), no `.pi/`, and nothing tracked that the ignore rules say is ignored. Never force-add a file that the ignore rules exclude.
+6. **Run the repo's own gate before reporting done.** After editing any pack document, run `scripts/validate_pack.py` (where present) and make it exit `0`, including refreshing `pack.json` hashes. The gate is the consistency contract; it catches stale counts, hashes and missing references that reading misses.
+7. **Memory and earlier reads are pointers, not sources.** Re-read the current files before consequential edits. Re-verify everything after a cwd or workspace change; do not carry stale context across it.
+8. **Report findings as numbered items, each with one concrete fix.** The user replies with numbered decisions; keep every finding actionable in one line.
+9. **Audit as the receiver.** When checking a repo for gaps, simulate handing the repo to someone with only the git clone: every doc reference must resolve, every command must run, every claim must be verifiable from the tree.
