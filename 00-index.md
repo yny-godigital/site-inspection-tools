@@ -64,6 +64,7 @@ The next consumer is a spec-generating agent; the receiving developers consume t
 5. The contract pack checks pass: the JSON Schema parses, the template fixture validates, the evidence-layout examples match the naming rule, and every error code used in the docs appears in `architecture/contracts/error-catalogue.md`.
 6. No open `O#` blocks P1. Every other open item has an owner in `06`.
 7. `presentation/scripts/gen_sequences.py` reproduces every committed sequence source, so the generated set can be rebuilt from the tree.
+8. The consistency families pass: every linked or quoted path resolves, every `R`/`WP`/`D`/`DD`/`O`/`A`/`S`/`P` mention exists in its registry, prose counts match the table recounts, and no retired terms appear.
 
 **What the spec agent may decide:** only the delegated decisions `DD-1`–`DD-8` in `06`. Anything else is a plan change: raise it, do not invent it.
 

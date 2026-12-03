@@ -15,7 +15,7 @@
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "fc9f0ad0ae4ac2fe32758591074d523a5d15e222e34ca4af5616683e033c1ff2"
+      "sha256": "734366b1bdd8f930c267df889ad4a337aa2eab891b2fe55b57319bd4623a1aee"
     },
     {
       "file": "01-scope-statement.md",
@@ -39,7 +39,7 @@
     },
     {
       "file": "06-delegated-and-open.md",
-      "sha256": "266377651f89838eccdeed9cdadef3b038b0c8c1c842c1fe8df4d66947b68710"
+      "sha256": "8c9ed51254bf6c35433ac18be906e7d66b0f837b48bb2fc528c53947da3145bd"
     }
   ],
   "non_functional": [

@@ -13,16 +13,16 @@ Normative files. A contract file changes only by plan amendment; a fixture chang
 | `capabilities.md` | the engineer role, the capture token and the route map |
 | `dependencies.md` | the pinned runtime, client and build set |
 
-Retired with the 2.0 rescope: `form-schema.schema.json`, `manifest.schema.json`, `bundle.layout.json`, `content-sha.md`, `audit-actions.md`.
+Retired with the 2.0 rescope: form-schema.schema.json, manifest.schema.json, bundle.layout.json, content-sha.md, audit-actions.md.
 
 ## Fixtures
 
-Reference data in `../fixtures/`:
+Reference data in `architecture/fixtures/`:
 
 | Fixture | Validates against |
 |---|---|
-| `template-fixture.json` | `template.schema.json` |
-| `report-fixture.json` | the instantiated structure of the template fixture (two forms, a few items) |
-| `evidence/site-sample.jpg`, `evidence/scada-sample.png`, `evidence/site-sample.mp4` | the evidence layout and limits |
-| `changes/template-change-remove.json` | a modify payload that removes one column and one sub-form |
+| `architecture/fixtures/template-fixture.json` | `architecture/contracts/template.schema.json` |
+| `architecture/fixtures/report-fixture.json` | the instantiated structure of the template fixture (two forms, a few items) |
+| `architecture/fixtures/evidence/site-sample.jpg`, `architecture/fixtures/evidence/scada-sample.png`, `architecture/fixtures/evidence/site-sample.mp4` | the evidence layout and limits |
+| `architecture/fixtures/changes/template-change-remove.json` | a modify payload that removes one column and one sub-form |
 | `README.md` | the case list and expectations |

@@ -12,6 +12,9 @@ Checks:
   7. Presentation S-set matches 04 § Sequences.
   8. The WBS corrections register section exists in architecture/decisions-and-open-items.md.
   9. presentation/scripts/gen_sequences.py reproduces the committed sequence sources.
+  10. Consistency families: reference resolution, ID registry/mentions, count
+      reconciliation, retired terms. The gate stays syntax-level; semantic
+      content still needs review.
 
 Exit 0 = pass. Any failure exits 1 with the reason list.
 """
@@ -726,6 +729,18 @@ def check_terms(files, root, failures):
                     failures.append(
                         f'terms: {rel}:{line_no}: retired term "{term}" ({reason})')
 
+if "--self-test" in sys.argv:
+    self_test()
+    sys.exit(0)
+
+# ---------- 10. consistency families (refs / ids / defs / counts / terms) ----------
+files = pack_md_files()
+check_refs(files, ROOT, failures)
+regs = build_registries(ROOT, failures)
+check_ids(files, regs, ROOT, failures)
+check_counts(files, regs, ROOT, failures)
+check_terms(files, ROOT, failures)
+
 # ---------- result ----------
 if failures:
     print("GATE FAIL —", len(failures), "problem(s):")
@@ -733,7 +748,3 @@ if failures:
         print(" -", f)
     sys.exit(1)
 print("GATE PASS — pack is consistent")
-
-if "--self-test" in sys.argv:
-    self_test()
-    sys.exit(0)

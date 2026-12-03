@@ -28,4 +28,4 @@ Capture requests (R84) are not activity-logged: the `capture_request` table is t
 
 ## What this replaces
 
-The 34-pair audit vocabulary of v1.1 (`audit-actions.md`) is retired with the seal/bundle architecture. No audit UI exists in R1; the log is queryable through `GET /reports/{reportId}/activity`.
+The 34-pair audit vocabulary of v1.1 (audit-actions.md) is retired with the seal/bundle architecture. No audit UI exists in R1; the log is queryable through `GET /reports/{reportId}/activity`.

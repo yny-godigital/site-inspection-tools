@@ -41,4 +41,4 @@ None of these blocks P1. O-08, O-09 and O-11 are one-way doors only if the chose
 
 ## Spec handoff and gate
 
-The gate lives in `00 § Specification handoff` and is checked by `scripts/validate_pack.py`. The spec agent consumes `00`–`06`, the interface spec, the contract pack and the fixtures, and produces `spec/P1.md` … `spec/P6.md` per the shape in `00`. The spec may resolve only `DD-1`–`DD-8`; anything else is a plan change.
+The gate lives in `00 § Specification handoff` and is checked by `scripts/validate_pack.py`. The spec agent consumes `00`–`06`, the interface spec, the contract pack and the fixtures, and produces one spec file per phase (`P1`–`P6`) into the implementation repo's `spec/` directory, per the shape in `00`. The spec may resolve only `DD-1`–`DD-8`; anything else is a plan change.
