@@ -184,6 +184,72 @@ if os.path.isdir(src_dir) and os.path.isdir(gen_dir):
                   os.path.exists(generated) and read(generated) == read(committed),
                   "run python3 scripts/gen_sequences.py from presentation/ and commit the result")
 
+# ---------- self-test harness ----------
+
+def _ft(files):
+    """Build a fixture pack in a temp dir from {relpath: content}; return the root path."""
+    tmp = tempfile.mkdtemp()
+    for rel, content in files.items():
+        p = os.path.join(tmp, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(content)
+    return tmp
+
+
+def _test_iter_inline_spans():
+    text = "line1 `a/b.md` end\n```py\n`skip/me.py`\n```\nline5 [x](y.md) `no-slash`\n"
+    got = list(iter_inline_spans(text))
+    # per line: code spans first, then link targets; fenced lines yield nothing
+    assert got == [(1, "a/b.md"), (5, "no-slash"), (5, "y.md")], got
+
+
+def _test_pack_md_files():
+    root = _ft({
+        "00-index.md": "", "03-architecture.md": "",
+        "architecture/README.md": "", "architecture/contracts/error-catalogue.md": "",
+        "architecture/ignore.txt": "", "presentation/README.md": "",
+        "presentation/sources/s1.json": "",
+    })
+    got = pack_md_files(root)
+    assert got == ["00-index.md", "03-architecture.md",
+                   "architecture/README.md", "architecture/contracts/error-catalogue.md",
+                   "presentation/README.md"], got
+
+
+def self_test():
+    _test_iter_inline_spans()
+    _test_pack_md_files()
+    print("self-test OK")
+
+
+def iter_inline_spans(text):
+    """Yield (line, span) for inline code spans and link targets outside fenced blocks."""
+    fence = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        for m in re.finditer(r"`([^`]+)`", line):
+            yield i, m.group(1)
+        for m in re.finditer(r"\]\(([^)\s]+)\)", line):
+            yield i, m.group(1)
+
+
+def pack_md_files(root=ROOT):
+    """Repo-relative markdown paths of the pack documents; missing paths are skipped."""
+    names = [f"{n:02d}-{t}.md" for n, t in [
+        (0, "index"), (1, "scope-statement"), (2, "requirements"), (3, "architecture"),
+        (4, "design"), (5, "phases-wbs"), (6, "delegated-and-open")]]
+    for d in ("architecture", "architecture/contracts"):
+        if os.path.isdir(os.path.join(root, d)):
+            names += sorted(os.path.join(d, f) for f in os.listdir(os.path.join(root, d))
+                            if f.endswith(".md"))
+    names.append("presentation/README.md")
+    return [n for n in names if os.path.isfile(os.path.join(root, n))]
+
 # ---------- result ----------
 if failures:
     print("GATE FAIL —", len(failures), "problem(s):")
@@ -191,3 +257,7 @@ if failures:
         print(" -", f)
     sys.exit(1)
 print("GATE PASS — pack is consistent")
+
+if "--self-test" in sys.argv:
+    self_test()
+    sys.exit(0)
