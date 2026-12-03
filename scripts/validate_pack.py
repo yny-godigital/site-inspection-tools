@@ -201,7 +201,7 @@ def _test_iter_inline_spans():
     text = "line1 `a/b.md` end\n```py\n`skip/me.py`\n```\nline5 [x](y.md) `no-slash`\n"
     got = list(iter_inline_spans(text))
     # per line: code spans first, then link targets; fenced lines yield nothing
-    assert got == [(1, "a/b.md"), (5, "no-slash"), (5, "y.md")], got
+    assert got == [(1, "a/b.md", False), (5, "no-slash", False), (5, "y.md", True)], got
 
 
 def _test_pack_md_files():
@@ -217,14 +217,121 @@ def _test_pack_md_files():
                    "presentation/README.md"], got
 
 
+def _test_check_refs():
+    root = _ft({
+        "00-index.md": "Read [scope](01-scope-statement.md) and `architecture/README.md`, "
+                       "then [gone](no-such.md), [deep](../outside.md), "
+                       "[site](https://example.com/x.md) and the word `plain`.\n",
+        "01-scope-statement.md": "",
+        "architecture/README.md": "",
+    })
+    fails = []
+    check_refs(["00-index.md"], root, fails)
+    assert fails == [
+        "refs: 00-index.md:1: `no-such.md` does not resolve",
+        "refs: 00-index.md:1: `../outside.md` does not resolve",
+    ], fails
+
+    # doc-relative beats root-relative: docs/ has its own target
+    root2 = _ft({
+        "docs/guide.md": "see [spec](spec.md) and [root](/contracts/c.md)",
+        "docs/spec.md": "",
+        "contracts/c.md": "",
+    })
+    fails2 = []
+    check_refs(["docs/guide.md"], root2, fails2)
+    assert fails2 == [], fails2
+
+    # directory references must be non-empty
+    root3 = _ft({
+        "architecture/README.md": "sources live in [sources](sources/) and [empty](empty/)\n",
+        "architecture/sources/context.json": "{}",
+    })
+    os.makedirs(os.path.join(root3, "architecture/empty"))
+    fails3 = []
+    check_refs(["architecture/README.md"], root3, fails3)
+    assert fails3 == ["refs: architecture/README.md:1: `empty/` does not resolve"], fails3
+
+    # code spans: root-relative fallback, route strings and placeholders are prose
+    root4 = _ft({
+        "architecture/contracts/rules.md":
+            "routes `POST /reports` `GET /me` shorthand `/me`; dep `@fastify/multipart`; "
+            "layout `Site/` `_Removed/` `.html`; cmd `python3 scripts/x.py` "
+            "glob `*.json`; refs `contracts/rules.md` and `missing-file.md`\n",
+        "contracts/rules.md": "",
+    })
+    fails4 = []
+    check_refs(["architecture/contracts/rules.md"], root4, fails4)
+    assert fails4 == [
+        "refs: architecture/contracts/rules.md:1: `missing-file.md` does not resolve",
+    ], fails4
+
+
 def self_test():
     _test_iter_inline_spans()
     _test_pack_md_files()
+    _test_check_refs()
     print("self-test OK")
 
 
+PATH_SUFFIXES = (".md", ".json", ".html", ".py", ".mjs", ".sh")
+ROUTE_RE = re.compile(r"^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b")
+
+
+def _looks_like_path(span, is_link):
+    """True when a span reads as a path reference.
+
+    Link targets are intentional references: any slash or file suffix counts.
+    Inline code spans count only when they end in a file suffix with a real
+    stem (so `data/evidence`, `Site/` and route strings stay prose) or when
+    they are explicitly relative (`./x`, `../x`, `/x`).
+    """
+    span = span.strip().rstrip(".,;:)")
+    if not span or span.startswith(("http://", "https://", "mailto:", "@")):
+        return False
+    if " " in span or "*" in span:
+        return False
+    if ROUTE_RE.match(span):
+        return False
+    # code spans treat bare dir names (`Site/`, `data/evidence`) and route
+    # shorthand (`/me`) as prose; only explicit relative or rooted-file spans count
+    relative = span.startswith(("./", "../")) \
+        or (span.startswith("/") and span.endswith(PATH_SUFFIXES))
+    suffix = span.endswith(PATH_SUFFIXES) and not span.startswith(".")
+    if is_link:
+        return "/" in span or suffix
+    return relative or suffix
+
+
+def _resolves(candidate, doc_dir, root):
+    candidate = candidate.split("#", 1)[0].strip().rstrip(".,;:)")
+    if not candidate or candidate.startswith(("http://", "https://", "mailto:")):
+        return True
+    bases = [root] if candidate.startswith("/") else \
+        [os.path.join(root, doc_dir), root]
+    for base in bases:
+        p = os.path.normpath(os.path.join(base, candidate.lstrip("/")))
+        if os.path.isfile(p):
+            return True
+        if os.path.isdir(p) and bool(os.listdir(p)):
+            return True
+    return False
+
+
+def check_refs(files, root, failures):
+    for rel in files:
+        text = read(os.path.join(root, rel))
+        doc_dir = os.path.dirname(rel)
+        for line, span, is_link in iter_inline_spans(text):
+            if not _looks_like_path(span, is_link):
+                continue
+            if not _resolves(span, doc_dir, root):
+                failures.append(f"refs: {rel}:{line}: `{span.strip()}` does not resolve")
+
+
 def iter_inline_spans(text):
-    """Yield (line, span) for inline code spans and link targets outside fenced blocks."""
+    """Yield (line, span, is_link) for inline code spans and link targets outside
+    fenced code blocks."""
     fence = False
     for i, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("```"):
@@ -233,9 +340,9 @@ def iter_inline_spans(text):
         if fence:
             continue
         for m in re.finditer(r"`([^`]+)`", line):
-            yield i, m.group(1)
+            yield i, m.group(1), False
         for m in re.finditer(r"\]\(([^)\s]+)\)", line):
-            yield i, m.group(1)
+            yield i, m.group(1), True
 
 
 def pack_md_files(root=ROOT):
