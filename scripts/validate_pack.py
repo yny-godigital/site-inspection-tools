@@ -272,7 +272,56 @@ def self_test():
     _test_pack_md_files()
     _test_check_refs()
     _test_registries_and_ids()
+    _test_check_counts()
     print("self-test OK")
+
+
+def _test_check_counts():
+    root = _ft({
+        "00-index.md": "- Requirements: `50` · covered: `3` · uncovered: `0`\n"
+                       "- Work packages: `36` · enablers: `4`\n- Routes: `35`\n"
+                       "- error-catalogue.md` (18)\n",
+        "02-requirements.md":
+            "| ID | Requirement | Priority | Acceptance test | WBS source | Work packages |\n"
+            "|---|---|---|---|---|---|\n"
+            "| R1 | Sign in | M | ok | M-001 | WP-1.2.1 |\n"
+            "| R2 | Grid | M | ok | M-003 | WP-1.2.1 |\n"
+            "| R3 | Save | M | ok | M-002 |  |\n",
+        "05-phases-wbs.md":
+            "## Work packages\n\n| ID | Outcome |\n|---|---|\n"
+            "| WP-1.1.1 [ENABLER] | Repo | green |\n| WP-1.2.1 | Grid | ok |\n",
+        "04-design.md": "## Route coverage\n\n| Route | Screen |\n|---|---|\n"
+                        "| `GET /reports` | SC1 |\n| `POST /reports` | SC2 |\n"
+                        "All 99 routes are covered by a screen.\n",
+        "03-architecture.md": "The Hub serves 35 routes.\n",
+        "architecture/architecture-v1-interface-spec.md":
+            "## Routes\n\n| Route | Purpose |\n|---|---|\n"
+            "| `GET /reports` | list |\n| `POST /reports` | create |\n"
+            "35 routes total\n",
+        "architecture/contracts/error-catalogue.md":
+            "| Code | HTTP | `details` | Raised by |\n|---|---|---|---|\n"
+            "| `bad_credentials` | 401 | `{}` | login |\n",
+    })
+    fails = []
+    regs = build_registries(root, fails)
+    check_counts(pack_md_files(root), regs, root, fails)
+    assert sorted(fails) == sorted([
+        "counts: 00-index.md:1: says Requirements 50, recount is 3 (02-requirements.md)",
+        "counts: 00-index.md:1: says covered 3, recount is 2 (02-requirements.md)",
+        "counts: 00-index.md:1: says uncovered 0, recount is 1 (02-requirements.md)",
+        "counts: 00-index.md:2: says Work packages 36, recount is 2 (05-phases-wbs.md)",
+        "counts: 00-index.md:2: says enablers 4, recount is 1 (05-phases-wbs.md)",
+        "counts: 00-index.md:3: says Routes 35, recount is 2 "
+        "(architecture/architecture-v1-interface-spec.md)",
+        "counts: 00-index.md:4: says error codes 18, recount is 1 "
+        "(architecture/contracts/error-catalogue.md)",
+        "counts: 04-design.md:7: says All routes covered 99, recount is 2 "
+        "(architecture/architecture-v1-interface-spec.md)",
+        "counts: 03-architecture.md:1: says routes 35, recount is 2 "
+        "(architecture/architecture-v1-interface-spec.md)",
+        "counts: architecture/architecture-v1-interface-spec.md:7: says routes 35, recount is 2 "
+        "(architecture/architecture-v1-interface-spec.md)",
+    ]), fails
 
 
 REQ_TABLE = "| ID | Requirement | Priority | Acceptance test | WBS source | Work packages |\n" \
@@ -540,6 +589,78 @@ def check_ids(files, registries, root, failures):
                     if rid not in reg:
                         failures.append(
                             f"ids: {rel}:{line_no}: mentions {rid} — no such {label}")
+
+# ---------- count reconciliation ----------
+
+COUNT_CLAIMS = [
+    ("00-index.md", r"Requirements: `(\d+)`", "requirements", "Requirements"),
+    ("00-index.md", r"(?<!un)covered: `(\d+)`", "covered", "covered"),
+    ("00-index.md", r"uncovered: `(\d+)`", "uncovered", "uncovered"),
+    ("00-index.md", r"Work packages: `(\d+)`", "work_packages", "Work packages"),
+    ("00-index.md", r"enablers: `(\d+)`", "enablers", "enablers"),
+    ("00-index.md", r"Routes: `(\d+)`", "routes", "Routes"),
+    ("00-index.md", r"error-catalogue\.md` \((\d+)\)", "error_codes", "error codes"),
+    ("03-architecture.md", r"(\d+) routes", "routes", "routes"),
+    ("04-design.md", r"All (\d+) routes are covered", "routes", "All routes covered"),
+    ("architecture/architecture-v1-interface-spec.md", r"(\d+) routes", "routes", "routes"),
+]
+
+RECOUNT_SOURCES = {
+    "requirements": "02-requirements.md",
+    "covered": "02-requirements.md",
+    "uncovered": "02-requirements.md",
+    "work_packages": "05-phases-wbs.md",
+    "enablers": "05-phases-wbs.md",
+    "routes": "architecture/architecture-v1-interface-spec.md",
+    "error_codes": "architecture/contracts/error-catalogue.md",
+    "sequences": "04-design.md",
+}
+
+
+def _recounts(regs, root):
+    """Recount each claim key from its defining source."""
+    counts = {
+        "requirements": len(regs.get("R", {})),
+        "work_packages": len(regs.get("WP", {})),
+        "sequences": len(regs.get("S", {})),
+    }
+    counts["enablers"] = len(re.findall(r"^\| WP-[\d.]+ \[ENABLER\]", read(
+        os.path.join(root, "05-phases-wbs.md")), re.M))
+    spec = read(os.path.join(root, "architecture/architecture-v1-interface-spec.md"))
+    counts["routes"] = len(re.findall(r"^\| `(?:GET|POST|PUT|DELETE) [^`]+` \|", spec, re.M))
+    cat = read(os.path.join(root, "architecture/contracts/error-catalogue.md"))
+    counts["error_codes"] = len(re.findall(r"^\| `[a-z_]+` \|", cat, re.M))
+    # covered: requirement-table rows (ID/Requirement header) whose last cell traces a WP
+    covered = 0
+    for _, header, rows in _tables(read(os.path.join(root, "02-requirements.md"))):
+        if not ("ID" in header and "Requirement" in header):
+            continue
+        for row in rows:
+            if re.match(r"^\| R\d+ \|", row.strip()) and "WP-" in row:
+                covered += 1
+    counts["covered"] = covered
+    counts["uncovered"] = counts["requirements"] - counts["covered"]
+    return counts
+
+
+def check_counts(files, registries, root, failures):
+    counts = _recounts(registries, root)
+    claimed = set(recl[0] for recl in COUNT_CLAIMS) | {"00-index.md"}
+    for rel in files:
+        if rel not in claimed:
+            continue
+        text = read(os.path.join(root, rel))
+        for line_no, line in _lines_outside_fences(text):
+            for doc, pattern, key, label in COUNT_CLAIMS:
+                if doc != rel:
+                    continue
+                for m in re.finditer(pattern, line):
+                    said = int(m.group(1))
+                    actual = counts.get(key)
+                    if actual is not None and said != actual:
+                        failures.append(
+                            f"counts: {rel}:{line_no}: says {label} {said}, "
+                            f"recount is {actual} ({RECOUNT_SOURCES[key]})")
 
 # ---------- result ----------
 if failures:
