@@ -35,7 +35,7 @@ There is no cloud path, no tablet local store, no sync, no offline session. Scop
 | Record store | Reports, templates, versions, items, evidence metadata, inbox, activity, auth | the tables in §Data | new |
 | Evidence store | Bytes in the human-readable tree under the project code; sha256 kept per file; `_Removed/` for soft-removed items | the tree in `contracts/evidence-layout.md` | new |
 | Repository module | The only place SQL exists; runs multi-row transitions in a transaction | none | new |
-| Template store | Templates and immutable template versions; the payload JSON is the builder's stored output | `template`, `template_version` | new |
+| Template store | Template and version logic behind the template routes; the payload JSON is the builder's stored output | none; operates on `template`, `template_version` through the repository | new |
 | Docx generator | Renders an A4 docx from the latest template version and the saved data, on demand | none (streams) | new |
 | Capture inbox | Token-protected multipart endpoint for the external tool; inbox list and attach | `inbox_item` | new |
 | Capture trigger client | Sends screenshot and start/stop requests to the external tool; tracks request state; maps tool failures to one error code | `capture_request` | new |
