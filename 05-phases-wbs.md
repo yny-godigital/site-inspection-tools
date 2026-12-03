@@ -105,7 +105,7 @@ Acceptance tests are runnable by an agent. `curl`-shaped tests assume a running 
 - Requirements: `49` (R1–R4, R10–R15, R20–R34, R40–R51, R60–R62, R70–R74, R80–R83) · all covered
 - Work packages: `34` · enablers: `4` (WP-1.1.1–WP-1.1.4)
 - Every requirement traces to at least one WP; every WP traces to a requirement or is `[ENABLER]`
-- WBS corrections from `02 § Trace to WBS corrections` stay visible for the BA
+- WBS corrections stay visible for the BA (`06 § WBS corrections open with the BA`)
 
 ## Dependencies
 

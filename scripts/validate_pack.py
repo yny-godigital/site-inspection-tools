@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack gate for SAT PoC v1 R1 (handoff §12).
+"""Pack gate for SAT PoC v1 R1.
 
 Checks:
   1. Traceability: every requirement has a WP; every WP traces a requirement or is [ENABLER].
@@ -158,9 +158,6 @@ design_seqs = {int(n) for n in re.findall(r"\| S(\d+) \|", seq_section)}
 files = {int(m.group(1)) for m in (re.match(r"s(\d+)-", os.path.basename(f)) for f in os.listdir("presentation")) if m}
 check("presentation: S-set matches 04", design_seqs == files,
       f"in-04-not-on-disk: {sorted(design_seqs - files)}; on-disk-not-in-04: {sorted(files - design_seqs)}")
-
-# ---------- 8. WBS corrections visible ----------
-check("wbs: corrections doc present", os.path.exists("07-wbs-corrections.md"))
 
 # ---------- result ----------
 if failures:

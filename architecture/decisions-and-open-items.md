@@ -41,4 +41,4 @@ Carried from the plan's `06 § Open questions`. None blocks P1.
 
 ## WBS corrections open with the BA
 
-Tracked in `07-wbs-corrections.md` (10 items: Summary row 21, EPO release, R2 year, offline clauses, R2 template overlap, missing acceptance criteria, missing NFRs, signature without a requirement, `RXXXX` placeholder, and the recording scope now closed with the BA). The plan traces nothing to the uncorrected rows.
+Ten items are open with the BA: Summary row 21, EPO release, R2 year, offline clauses, R2 template overlap, missing acceptance criteria, missing NFRs, signature without a requirement, `RXXXX` placeholder, and the recording scope now closed with the BA. The plan traces nothing to the uncorrected rows.

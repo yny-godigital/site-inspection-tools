@@ -15,7 +15,7 @@
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "5523c39652882055613d1a9640a33e93f25e7114e7e02cb40f468eeadad38d9a"
+      "sha256": "a7d9375046cfa5184bbaf441c730169a9d8d2ffdecaebecc60fe3eddd474e1cf"
     },
     {
       "file": "01-scope-statement.md",
@@ -23,7 +23,7 @@
     },
     {
       "file": "02-requirements.md",
-      "sha256": "9a815eb8bd7c7c6cc0bc1059e2fdf7e41b0639e9b5f122dca1b4c1dff10c79ec"
+      "sha256": "1ad55d98ebea86c3b20291daae642082f453c8c89c7efce8a12b87c6faafa1de"
     },
     {
       "file": "03-architecture.md",
@@ -35,15 +35,11 @@
     },
     {
       "file": "05-phases-wbs.md",
-      "sha256": "0b722eeaa87444f6054b48c25868c28dfb60f8d6f02229eaba4b10206c1cf500"
+      "sha256": "4e943bb39fb6cf685e45146e0168436c940982596388927116723b66f7bea9b2"
     },
     {
       "file": "06-delegated-and-open.md",
       "sha256": "6dbd490c2b02508564135f6dd23ea1783368c50fad427c8faa161ac939088124"
-    },
-    {
-      "file": "07-wbs-corrections.md",
-      "sha256": "01582ef4e24746236d49d942bfa1f215de1789ec39b2af11c0e44946959e7d76"
     }
   ],
   "non_functional": [

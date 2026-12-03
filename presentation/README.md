@@ -1,21 +1,23 @@
 # Presentation set
 
-Fourteen sequences (S01–S14) derived from `../04-design.md`. Where they disagree with that document, the document wins. Sources are committed in `sources/`; receipts land ignored.
+Fourteen sequences (S01–S14) derived from `../04-design.md`. Where they disagree with that document, the document wins. Sources are committed in `sources/`; the sequence generator is committed in `scripts/`; receipts land ignored.
+
+The committed `.html` files are the deliverables. To regenerate them, use the archify diagram tool (an installed skill, not part of this repo).
+
+Regenerate all sequences (from the plan root):
+
+```bash
+cd presentation && python3 scripts/gen_sequences.py && \
+  for f in sources/s*.sequence.json; do
+    archify finalize sequence "$f" "$(basename "$f" .sequence.json).html" --quality showcase
+  done
+```
 
 Regenerate one sequence:
 
 ```bash
-node /home/ccw/.agents/skills/archify/bin/archify.mjs finalize sequence \
+cd presentation && archify finalize sequence \
   sources/s07-execute-save.sequence.json s07-execute-save.html --quality showcase
-```
-
-Regenerate all (from the plan root):
-
-```bash
-cd presentation && python3 .working/gen_sequences.py && \
-  for f in sources/s*.sequence.json; do
-    node /home/ccw/.agents/skills/archify/bin/archify.mjs finalize sequence "$f" "$(basename "$f" .sequence.json).html" --quality showcase
-  done
 ```
 
 ## Map

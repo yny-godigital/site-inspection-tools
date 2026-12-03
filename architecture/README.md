@@ -107,13 +107,19 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 
 ## Verification
 
-Automated gates pass on the five diagrams: schema validation, delivery, strict checks, real-browser viewport checks. The presentation set passes the same gates from its generator. `scripts/validate_pack.py` checks the pack gate in `00`.
+Verification, per diagram and per presentation sequence:
+
+1. **Schema and strict checks** — the archify tool validates each committed source in `sources/` against its schema and runs strict checks at finalize time.
+2. **Real-browser viewport checks** — the rendered HTML is screenshotted in a real browser at 1440×900 and 2048×1320, light and dark themes.
+3. **Pack gate** — `scripts/validate_pack.py` checks the pack gate in `00` and exits `0`.
+
+Re-run all three after regenerating any diagram. The presentation sequences additionally run `python3 scripts/gen_sequences.py` before finalize so `sources/` matches the committed HTML.
 
 ## Working files
 
-`sources/` holds the diagram sources, committed like `../presentation/sources/`. Receipts stay ignored: `.working/` plus `*.finalize.json`, `*.browser-check.json` and `*.delivery.json` regenerate with one run. Nothing there is a deliverable. Regenerate a diagram:
+`sources/` holds the diagram sources, committed like `../presentation/sources/`. Receipts stay ignored: `.working/` plus `*.finalize.json`, `*.browser-check.json` and `*.delivery.json` regenerate with one run. Nothing there is a deliverable. Regenerate a diagram with the archify tool (an installed skill, not part of this repo):
 
 ```bash
-node /home/ccw/.agents/skills/archify/bin/archify.mjs finalize architecture \
+archify finalize architecture \
   architecture/sources/components.architecture.json architecture/components.html --quality showcase
 ```

@@ -31,7 +31,7 @@ source_artifacts:
 |---|---|
 | The spec-generating agent | this file, `02`, `03`, `04`, `05`, `06`, `architecture/architecture-v1-interface-spec.md`, `architecture/contracts/`, `architecture/fixtures/` |
 | A developer starting P1 | this file, `03`, `04`, `05 § P1`, `architecture/build-plan.md` |
-| A reviewer checking completeness | this file, `06`, `07`, and the gate below |
+| A reviewer checking completeness | this file, `06`, and the gate below |
 
 ## Contract pack
 
@@ -69,7 +69,7 @@ The next consumer is a spec-generating agent; the receiving developers consume t
 
 ## Status
 
-This pack is at version `2.1`, rescoped from the 1.1 bundle/seal architecture to the R1 pilot scope on 2026-12-02 and tightened on 2026-12-03. Rescope handoff: `../../../.ai/plans/2026-12-02-sat-poc-v1-r1-rescope-handoff.md`.
+This pack is at version `2.1`, rescoped from the 1.1 bundle/seal architecture to the R1 pilot scope on 2026-12-02 and tightened on 2026-12-03.
 
 ## What changed in 2.0
 

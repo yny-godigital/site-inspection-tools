@@ -1,6 +1,6 @@
 # Evidence layout
 
-Normative for the evidence tree, filenames, sanitisation and soft removal. Source: handoff §6.3, D-12, D-13.
+Normative for the evidence tree, filenames, sanitisation and soft removal. Source: D-12, D-13.
 
 ## Tree
 
