@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>SAT PoC v1: deployment on site Diagram</title>
+  <title>SAT PoC v1 R1: deployment on site Diagram</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6168,9 +6168,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="BLUEPRINT / REV 01"
            data-preset-badge-editorial="EDITORIAL / FIELD NOTE">
         <div class="pulse-dot"></div>
-        <h1>SAT PoC v1: deployment on site</h1>
+        <h1>SAT PoC v1 R1: deployment on site</h1>
       </div>
-      <p class="subtitle">One site, no internet, three browser clients and a hub laptop</p>
+      <p class="subtitle">One Windows machine, two stores, an inbox staging area, and the intranet line</p>
     </div>
 
 
@@ -6180,9 +6180,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
-      <svg viewBox="0 0 950 702" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">SAT PoC v1: deployment on site</title>
-        <desc id="archify-diagram-description">One site, no internet, three browser clients and a hub laptop</desc>
+      <svg viewBox="0 0 810 408" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">SAT PoC v1 R1: deployment on site</title>
+        <desc id="archify-diagram-description">One Windows machine, two stores, an inbox staging area, and the intranet line</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -6227,199 +6227,161 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Site, no internet" x="210" y="180" width="700" height="346" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="One machine holds both stores" x="130" y="110" width="470" height="230" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 160 242 L 240 242" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="engineer" data-edge-to="tablet" data-edge-label="operates" data-edge-key="0" data-edge-id="operates" data-composition-points="160,242;240,242" data-composition-crossover="halo" data-composition-independent="true" d="M 160 242 L 240 242" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 85 140 L 85 130 Q 85 122 93 122 L 228.89999999999998 122 Q 236.89999999999998 122 236.89999999999998 130 L 236.89999999999998 140" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="tablets" data-edge-to="hubmachine" data-edge-label="HTTP, session cookie" data-edge-key="0" data-edge-id="serve" data-composition-points="85,140;85,122;236.89999999999998,122;236.89999999999998,140" data-composition-crossover="halo" data-composition-independent="true" d="M 85 140 L 85 130 Q 85 122 93 122 L 228.89999999999998 122 Q 236.89999999999998 122 236.89999999999998 130 L 236.89999999999998 140" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 400 244 L 500 244" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tablet" data-edge-to="hub" data-edge-label="app, API" data-edge-key="1" data-edge-id="sync-lease" data-composition-points="400,244;500,244" data-composition-crossover="halo" data-composition-independent="true" d="M 400 244 L 500 244" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 251.95 140 L 251.95 116 Q 251.95 108 259.95 108 L 387 108 Q 395 108 395 100 L 395 76" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="hubmachine" data-edge-to="intranet" data-edge-label="reaches tablets and tool" data-edge-key="1" data-edge-id="net" data-composition-points="251.95,140;251.95,108;395,108;395,76" data-composition-crossover="halo" data-composition-independent="true" d="M 251.95 140 L 251.95 116 Q 251.95 108 259.95 108 L 387 108 Q 395 108 395 100 L 395 76" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 660 244 L 676 244 Q 684 244 684 252 L 684 290 Q 684 298 692 298 L 792 298 Q 800 298 800 290 L 800 274" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="hub" data-edge-to="captool" data-edge-label="POST /capture" data-edge-key="2" data-edge-id="trigger" data-composition-points="660,244;684,244;684,298;800,298;800,274" data-composition-crossover="halo" data-composition-independent="true" d="M 660 244 L 676 244 Q 684 244 684 252 L 684 290 Q 684 298 692 298 L 792 298 Q 800 298 800 290 L 800 274" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 350 297 L 366 297 Q 374 297 374 289 L 374 244 Q 374 236 382 236 L 457 236 Q 465 236 465 244 L 465 260" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="svc" data-edge-to="db" data-edge-label="the only SQL" data-edge-key="2" data-edge-id="sql" data-composition-points="350,297;374,297;374,236;465,236;465,260" data-composition-crossover="halo" data-composition-independent="true" d="M 350 297 L 366 297 Q 374 297 374 289 L 374 244 Q 374 236 382 236 L 457 236 Q 465 236 465 244 L 465 260" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 516 278 L 516 340" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="hub" data-edge-to="hubdb" data-edge-label="records" data-edge-key="3" data-edge-id="records" data-composition-points="516,278;516,340" data-composition-crossover="halo" data-composition-independent="true" d="M 516 278 L 516 340" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 334 260 L 334 243 Q 334 235 342 235 L 408 235 Q 416 235 416 227 L 416 210" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="svc" data-edge-to="evtree" data-edge-label="evidence + inbox staging" data-edge-key="3" data-edge-id="files" data-composition-points="334,260;334,235;416,235;416,210" data-composition-crossover="halo" data-composition-independent="true" d="M 334 260 L 334 243 Q 334 235 342 235 L 408 235 Q 416 235 416 227 L 416 210" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 644 278 L 644 340" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="hub" data-edge-to="hubfiles" data-edge-label="evidence" data-edge-key="4" data-edge-id="evidence" data-composition-points="644,278;644,340" data-composition-crossover="halo" data-composition-independent="true" d="M 644 278 L 644 340" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 580 278 L 580 450" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="hub" data-edge-to="bundle" data-edge-label="compile" data-edge-key="5" data-edge-id="compile" data-composition-points="580,278;580,450" data-composition-crossover="halo" data-composition-independent="true" d="M 580 278 L 580 450" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 570 506 L 570 570" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="bundle" data-edge-to="acc" data-edge-label="manual upload" data-edge-key="6" data-edge-id="upload" data-composition-points="570,506;570,570" data-composition-crossover="halo" data-composition-independent="true" d="M 570 506 L 570 570" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 720 235 L 704 235 Q 696 235 696 227 L 696 194 Q 696 186 688 186 L 588 186 Q 580 186 580 194 L 580 210" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="captool" data-edge-to="hub" data-edge-label="POST PNG" data-edge-key="7" data-edge-id="push-back" data-composition-points="720,235;696,235;696,186;580,186;580,210" data-composition-crossover="halo" data-composition-independent="true" d="M 720 235 L 704 235 Q 696 235 696 227 L 696 194 Q 696 186 688 186 L 588 186 Q 580 186 580 194 L 580 210" class="a-emphasis" data-animate="edge" style="--step:7" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 695 140 L 695 124 Q 695 116 687 116 L 275 116 Q 267 116 267 124 L 267 140" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="captool" data-edge-to="hubmachine" data-edge-label="multipart POST, bearer token" data-edge-key="4" data-edge-id="toolpost" data-composition-points="695,140;695,116;267,116;267,140" data-composition-crossover="halo" data-composition-independent="true" d="M 695 140 L 695 124 Q 695 116 687 116 L 275 116 Q 267 116 267 124 L 267 140" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-engineer" data-node-id="engineer" data-node-label="Engineer" tabindex="0" role="button" aria-label="Focus Engineer, 2 or 3 on site, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="2 or 3 on site" data-node-context="Architecture component">
-          <title>Engineer · 2 or 3 on site · Architecture component</title>
-          <rect x="40" y="210" width="120" height="64" rx="8" class="c-mask"/>
-          <rect x="40" y="210" width="120" height="64" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(46 216) scale(0.6875)">
-            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+        <g id="node-hubmachine" data-node-id="hubmachine" data-node-label="Hub machine (Windows)" tabindex="0" role="button" aria-label="Focus Hub machine (Windows), Node 22, fixed intranet address, One machine holds both stores" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Node 22, fixed intranet address" data-node-context="One machine holds both stores">
+          <title>Hub machine (Windows) · Node 22, fixed intranet address · One machine holds both stores</title>
+          <rect x="160" y="140" width="200" height="70" rx="8" class="c-mask"/>
+          <rect x="160" y="140" width="200" height="70" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(166 146) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="100" y="240" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Engineer</text>
-        <text data-detail="context" x="100" y="256" class="t-muted" font-size="10.5" text-anchor="middle">2 or 3 on site</text>
+          <text data-node-label="" data-detail-anchor="" x="260" y="173" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Hub machine (Windows)</text>
+        <text data-detail="context" x="260" y="189" class="t-muted" font-size="10.3" text-anchor="middle">Node 22, fixed intranet address</text>
         </g>
 
-        <g id="node-tablet" data-node-id="tablet" data-node-label="Tablet browser" tabindex="0" role="button" aria-label="Focus Tablet browser, Edge, no install, Site, no internet" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Edge, no install" data-node-tag="thin client" data-node-context="Site, no internet">
-          <title>Tablet browser · Edge, no install · Site, no internet · thin client</title>
-          <rect x="240" y="210" width="160" height="68" rx="8" class="c-mask"/>
-          <rect x="240" y="210" width="160" height="68" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(246 216) scale(0.6875)">
+        <g id="node-svc" data-node-id="svc" data-node-label="Hub service" tabindex="0" role="button" aria-label="Focus Hub service, web app + API, single process, One machine holds both stores" aria-pressed="false" data-node-kind="backend" data-node-sublabel="web app + API, single process" data-node-context="One machine holds both stores">
+          <title>Hub service · web app + API, single process · One machine holds both stores</title>
+          <rect x="180" y="260" width="170" height="60" rx="8" class="c-mask"/>
+          <rect x="180" y="260" width="170" height="60" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(186 266) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="265" y="288" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Hub service</text>
+        <text data-detail="context" x="265" y="304" class="t-muted" font-size="9.3" text-anchor="middle">web app + API, single process</text>
+        </g>
+
+        <g id="node-db" data-node-id="db" data-node-label="SQLite" tabindex="0" role="button" aria-label="Focus SQLite, WAL, behind the repository, One machine holds both stores" aria-pressed="false" data-node-kind="database" data-node-sublabel="WAL, behind the repository" data-node-context="One machine holds both stores">
+          <title>SQLite · WAL, behind the repository · One machine holds both stores</title>
+          <rect x="400" y="260" width="130" height="60" rx="8" class="c-mask"/>
+          <rect x="400" y="260" width="130" height="60" rx="8" class="c-database" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(406 266) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="465" y="288" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">SQLite</text>
+        <text data-detail="context" x="465" y="304" class="t-muted" font-size="7.8" text-anchor="middle">WAL, behind the repository</text>
+        </g>
+
+        <g id="node-evtree" data-node-id="evtree" data-node-label="Evidence tree" tabindex="0" role="button" aria-label="Focus Evidence tree, Project/Report tree + _Removed, One machine holds both stores" aria-pressed="false" data-node-kind="database" data-node-sublabel="Project/Report tree + _Removed" data-node-context="One machine holds both stores">
+          <title>Evidence tree · Project/Report tree + _Removed · One machine holds both stores</title>
+          <rect x="400" y="140" width="170" height="70" rx="8" class="c-mask"/>
+          <rect x="400" y="140" width="170" height="70" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(406 146) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="485" y="173" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Evidence tree</text>
+        <text data-detail="context" x="485" y="189" class="t-muted" font-size="9" text-anchor="middle">Project/Report tree + _Removed</text>
+        </g>
+
+        <g id="node-tablets" data-node-id="tablets" data-node-label="Tablets" tabindex="0" role="button" aria-label="Focus Tablets, browser, no install, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="browser, no install" data-node-context="Architecture component">
+          <title>Tablets · browser, no install · Architecture component</title>
+          <rect x="20" y="140" width="130" height="70" rx="8" class="c-mask"/>
+          <rect x="20" y="140" width="130" height="70" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(26 146) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="320" y="242" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Tablet browser</text>
-        <text data-detail="context" x="320" y="258" class="t-muted" font-size="9" text-anchor="middle">Edge, no install</text>
-        <text data-detail="fine" x="320" y="270" class="t-frontend" font-size="7" text-anchor="middle">thin client</text>
+          <text data-node-label="" data-detail-anchor="" x="85" y="173" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Tablets</text>
+        <text data-detail="context" x="85" y="189" class="t-muted" font-size="10.5" text-anchor="middle">browser, no install</text>
         </g>
 
-        <g id="node-hub" data-node-id="hub" data-node-label="Hub laptop" tabindex="0" role="button" aria-label="Focus Hub laptop, serves the app, holds the data, Site, no internet" aria-pressed="false" data-node-kind="backend" data-node-sublabel="serves the app, holds the data" data-node-tag="stays on site" data-node-context="Site, no internet">
-          <title>Hub laptop · serves the app, holds the data · Site, no internet · stays on site</title>
-          <rect x="500" y="210" width="160" height="68" rx="8" class="c-mask"/>
-          <rect x="500" y="210" width="160" height="68" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(506 216) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="580" y="242" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Hub laptop</text>
-        <text data-detail="context" x="580" y="258" class="t-muted" font-size="8.4" text-anchor="middle">serves the app, holds the data</text>
-        <text data-detail="fine" x="580" y="270" class="t-backend" font-size="7" text-anchor="middle">stays on site</text>
-        </g>
-
-        <g id="node-captool" data-node-id="captool" data-node-label="SCADA capture tool" tabindex="0" role="button" aria-label="Focus SCADA capture tool, WinCC, HTTP, Site, no internet" aria-pressed="false" data-node-kind="external" data-node-sublabel="WinCC, HTTP" data-node-context="Site, no internet">
-          <title>SCADA capture tool · WinCC, HTTP · Site, no internet</title>
-          <rect x="720" y="210" width="160" height="64" rx="8" class="c-mask"/>
-          <rect x="720" y="210" width="160" height="64" rx="8" class="c-external" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(726 216) scale(0.6875)">
+        <g id="node-captool" data-node-id="captool" data-node-label="Capture tool PC" tabindex="0" role="button" aria-label="Focus Capture tool PC, SCADA side, Windows, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="SCADA side, Windows" data-node-context="Architecture component">
+          <title>Capture tool PC · SCADA side, Windows · Architecture component</title>
+          <rect x="620" y="140" width="150" height="70" rx="8" class="c-mask"/>
+          <rect x="620" y="140" width="150" height="70" rx="8" class="c-external" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(626 146) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="800" y="240" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">SCADA capture tool</text>
-        <text data-detail="context" x="800" y="256" class="t-muted" font-size="10.5" text-anchor="middle">WinCC, HTTP</text>
+          <text data-node-label="" data-detail-anchor="" x="695" y="173" class="t-primary" font-size="11.3" font-weight="600" text-anchor="middle">Capture tool PC</text>
+        <text data-detail="context" x="695" y="189" class="t-muted" font-size="10.5" text-anchor="middle">SCADA side, Windows</text>
         </g>
 
-        <g id="node-hubdb" data-node-id="hubdb" data-node-label="Record store" tabindex="0" role="button" aria-label="Focus Record store, records, audit, Site, no internet" aria-pressed="false" data-node-kind="database" data-node-sublabel="records, audit" data-node-context="Site, no internet">
-          <title>Record store · records, audit · Site, no internet</title>
-          <rect x="412" y="340" width="140" height="56" rx="8" class="c-mask"/>
-          <rect x="412" y="340" width="140" height="56" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(418 346) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="482" y="366" class="t-primary" font-size="12.7" font-weight="600" text-anchor="middle">Record store</text>
-        <text data-detail="context" x="482" y="382" class="t-muted" font-size="10.5" text-anchor="middle">records, audit</text>
-        </g>
-
-        <g id="node-hubfiles" data-node-id="hubfiles" data-node-label="Evidence store" tabindex="0" role="button" aria-label="Focus Evidence store, photos, screenshots, Site, no internet" aria-pressed="false" data-node-kind="database" data-node-sublabel="photos, screenshots" data-node-context="Site, no internet">
-          <title>Evidence store · photos, screenshots · Site, no internet</title>
-          <rect x="620" y="340" width="140" height="56" rx="8" class="c-mask"/>
-          <rect x="620" y="340" width="140" height="56" rx="8" class="c-database" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(626 346) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="690" y="366" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Evidence store</text>
-        <text data-detail="context" x="690" y="382" class="t-muted" font-size="10.5" text-anchor="middle">photos, screenshots</text>
-        </g>
-
-        <g id="node-bundle" data-node-id="bundle" data-node-label="SAT bundle" tabindex="0" role="button" aria-label="Focus SAT bundle, xlsx + images + manifest, Site, no internet" aria-pressed="false" data-node-kind="database" data-node-sublabel="xlsx + images + manifest" data-node-context="Site, no internet">
-          <title>SAT bundle · xlsx + images + manifest · Site, no internet</title>
-          <rect x="500" y="450" width="140" height="56" rx="8" class="c-mask"/>
-          <rect x="500" y="450" width="140" height="56" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(506 456) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="570" y="476" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">SAT bundle</text>
-        <text data-detail="context" x="570" y="492" class="t-muted" font-size="9.1" text-anchor="middle">xlsx + images + manifest</text>
-        </g>
-
-        <g id="node-acc" data-node-id="acc" data-node-label="ACC" tabindex="0" role="button" aria-label="Focus ACC, acceptance portal, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="acceptance portal" data-node-context="Architecture component">
-          <title>ACC · acceptance portal · Architecture component</title>
-          <rect x="500" y="570" width="130" height="64" rx="8" class="c-mask"/>
-          <rect x="500" y="570" width="130" height="64" rx="8" class="c-external" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(506 576) scale(0.6875)">
+        <g id="node-intranet" data-node-id="intranet" data-node-label="Site intranet" tabindex="0" role="button" aria-label="Focus Site intranet, always connected; no internet path, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="always connected; no internet path" data-node-context="Architecture component">
+          <title>Site intranet · always connected; no internet path · Architecture component</title>
+          <rect x="320" y="20" width="150" height="56" rx="8" class="c-mask"/>
+          <rect x="320" y="20" width="150" height="56" rx="8" class="c-external" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(326 26) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="565" y="600" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ACC</text>
-        <text data-detail="context" x="565" y="616" class="t-muted" font-size="10.5" text-anchor="middle">acceptance portal</text>
+          <text data-node-label="" data-detail-anchor="" x="395" y="46" class="t-primary" font-size="13" font-weight="600" text-anchor="middle">Site intranet</text>
+        <text data-detail="context" x="395" y="62" class="t-muted" font-size="6.9" text-anchor="middle">always connected; no internet path</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="engineer" data-edge-to="tablet" data-edge-label="operates" data-edge-key="0" data-edge-id="operates">
-          <rect x="175.8" y="222" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="200" y="232" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">operates</text>
+        <g data-detail="context" data-edge-from="tablets" data-edge-to="hubmachine" data-edge-label="HTTP, session cookie" data-edge-key="0" data-edge-id="serve">
+          <rect x="107.94999999999999" y="93.34883720930225" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="160.95" y="103.34883720930225" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="102" lengthAdjust="spacingAndGlyphs" text-anchor="middle">HTTP, session cookie</text>
         </g>
-        <g data-detail="context" data-edge-from="tablet" data-edge-to="hub" data-edge-label="app, API" data-edge-key="1" data-edge-id="sync-lease">
-          <rect x="425.8" y="224" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="450" y="234" class="t-edge-default" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">app, API</text>
+        <g data-detail="context" data-edge-from="hubmachine" data-edge-to="intranet" data-edge-label="reaches tablets and tool" data-edge-key="1" data-edge-id="net">
+          <rect x="260.875" y="88" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="323.475" y="98" class="t-edge-default" font-size="10" font-weight="500" textLength="121.19999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">reaches tablets and tool</text>
         </g>
-        <g data-detail="context" data-edge-from="hub" data-edge-to="captool" data-edge-label="POST /capture" data-edge-key="2" data-edge-id="trigger">
-          <rect x="690" y="277.5" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="726.2" y="287.5" class="t-edge-default" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">POST /capture</text>
+        <g data-detail="context" data-edge-from="svc" data-edge-to="db" data-edge-label="the only SQL" data-edge-key="2" data-edge-id="sql">
+          <rect x="340.2" y="246.5" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="374" y="256.5" class="t-edge-default" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">the only SQL</text>
         </g>
-        <g data-detail="context" data-edge-from="hub" data-edge-to="hubdb" data-edge-label="records" data-edge-key="3" data-edge-id="records">
-          <rect x="466.4" y="302" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="488.2" y="312" class="t-edge-default" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">records</text>
+        <g data-detail="context" data-edge-from="svc" data-edge-to="evtree" data-edge-label="evidence + inbox staging" data-edge-key="3" data-edge-id="files">
+          <rect x="242.75632183908036" y="220.02325581395337" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="305.35632183908035" y="230.02325581395337" class="t-edge-default" font-size="10" font-weight="500" textLength="121.19999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">evidence + inbox staging</text>
         </g>
-        <g data-detail="context" data-edge-from="hub" data-edge-to="hubfiles" data-edge-label="evidence" data-edge-key="4" data-edge-id="evidence">
-          <rect x="589.5999999999999" y="302" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="613.8" y="312" class="t-edge-default" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">evidence</text>
-        </g>
-        <g data-detail="context" data-edge-from="hub" data-edge-to="bundle" data-edge-label="compile" data-edge-key="5" data-edge-id="compile">
-          <rect x="530.4000000000001" y="314" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="552.2" y="324" class="t-edge-default" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">compile</text>
-        </g>
-        <g data-detail="context" data-edge-from="bundle" data-edge-to="acc" data-edge-label="manual upload" data-edge-key="6" data-edge-id="upload">
-          <rect x="491.59999999999997" y="531" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="527.8" y="541" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">manual upload</text>
-        </g>
-        <g data-detail="context" data-edge-from="captool" data-edge-to="hub" data-edge-label="POST PNG" data-edge-key="7" data-edge-id="push-back">
-          <rect x="671.8" y="190.5" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="696" y="200.5" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">POST PNG</text>
+        <g data-detail="context" data-edge-from="captool" data-edge-to="hubmachine" data-edge-label="multipart POST, bearer token" data-edge-key="4" data-edge-id="toolpost">
+          <rect x="408.8" y="96" width="144.4" height="14" rx="3" class="c-mask"/>
+          <text x="481" y="106" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="140.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">multipart POST, bearer token</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Site, no internet">
-          <rect data-graph-role="structural-frame-label-mask" x="214" y="190" width="101.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="218" y="203" class="t-cloud" font-size="9" font-weight="600">Site, no internet</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="One machine holds both stores">
+          <rect data-graph-role="structural-frame-label-mask" x="275" y="120" width="166.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="279" y="133" class="t-cloud" font-size="9" font-weight="600">One machine holds both stores</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="666" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="686" data-legend-width="93">
-            <rect x="40" y="677" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="686" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="40" y="372" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Frontend" data-legend-x="40" data-legend-baseline="392" data-legend-width="93">
+            <rect x="40" y="383" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="392" class="t-muted" font-size="10" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="686" data-legend-width="87">
-            <rect x="155" y="677" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="686" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="155" data-legend-baseline="392" data-legend-width="87">
+            <rect x="155" y="383" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="392" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="264" data-legend-baseline="686" data-legend-width="93">
-            <rect x="264" y="677" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="686" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="264" data-legend-baseline="392" data-legend-width="93">
+            <rect x="264" y="383" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="286" y="392" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="379" data-legend-baseline="686" data-legend-width="93">
-            <rect x="379" y="677" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="401" y="686" class="t-muted" font-size="10" font-weight="500">External</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="379" data-legend-baseline="392" data-legend-width="93">
+            <rect x="379" y="383" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="401" y="392" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
       </svg>
@@ -6624,35 +6586,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>What runs where</h3>
+          <h3>Stores</h3>
         </div>
         <ul>
-          <li>Tablet: a browser and nothing else, no install, no local database</li>
-          <li>Hub: web server, API, SQLite records, evidence files, the approved xlsx template</li>
-          <li>The only thing on the tablet is a spool for an in-flight form</li>
+          <li>SQLite: reports, templates and versions, items, evidence metadata, inbox, activity, auth</li>
+          <li>Evidence tree: human-readable folders, Site/ and SCADA/, _Removed/ keeps removed bytes</li>
+          <li>Bytes never enter the database</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>Site constraints</h3>
+          <h3>Boundaries</h3>
         </div>
         <ul>
-          <li>No internet. Wi-Fi is now load bearing, because capture writes straight to the Hub</li>
-          <li>Camera access needs HTTPS, so the Hub serves TLS with a certificate the tablets trust</li>
-          <li>Wi-Fi client isolation is unconfirmed with the network owner</li>
+          <li>No internet path at run time; nothing cloud-hosted</li>
+          <li>The capture tool is outside the Hub process; only its POST contract is specified</li>
+          <li>The docx is generated on demand and never stored</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>Still open</h3>
+          <h3>Failure stance</h3>
         </div>
         <ul>
-          <li>The tool exposes POST /capture and pushes the PNG back; if it cannot, a person attaches the file by hand</li>
-          <li>Route from hub to the control network segment, fixed address and port in config</li>
+          <li>A restart is a planned interruption and logs everyone out</li>
+          <li>No backup/restore command in R1; the tree is the archive</li>
+          <li>Nothing is physically deleted</li>
         </ul>
       </div>
     </div>

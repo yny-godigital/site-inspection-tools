@@ -1,108 +1,43 @@
 # Delegated decisions and open questions
 
+Technical only. Authority, change control and handoff acceptance are out of this plan (D-24).
+
 ## Delegated
 
 Decisions this pack deliberately does not make. Each one changes from project to project, costs little to reverse, and does not cross a contract boundary.
 
 | ID | Decision | Decides | Why delegated | By phase | Impact if wrong |
 |---|---|---|---|---|---|
-| D1 | Module and file layout inside the four top-level folders | receiving architect | internal, invisible from outside, and their code to organise | P1 | contained in one phase; a move later is mechanical |
-| D2 | Test strategy, fixture shape and coverage bar | receiving developers | their quality bar and their runner | P1 | a thin suite shows up as defects in P4, not as a wrong design |
-| D3 | HTTP framework internals within Fastify: plugins, schema validation, serialiser choices | either developer | their maintenance burden; the wire contract is pinned in `03` | P1 | none outside their code, because routes and payloads are pinned |
-| D4 | Sheet geometry constants: row heights, column widths, header treatment inside `layout` | either developer | a layout value, cheap to change, and the signer sees the result | P3 | one config or constant edit, then re-render |
-| D5 | Log format, metric names and internal error text | hub developer | observability conventions belong to whoever operates it | P1 | log parsing breaks; no record or contract moves |
-| D6 | Client component structure, CSS and the layout of the grid and step screen | client developer | their product surface; `04` fixes controls and states, not pixels | P2 | rework inside the client only |
-| D7 | CI wiring, release packaging steps and how the install folder is produced | platform | their pipeline and their deployment habit | P1 | a slower build, no change to what ships |
-| D8 | User-facing copy in the app, excluding anything the generated document must state | client developer | their product owner's call, unless a word is legally load-bearing | P2 | text edits only |
+| D1 | Module and file layout inside the top-level folders | receiving architect | internal, invisible from outside | P1 | a move later is mechanical |
+| D2 | Test strategy, fixture shape and coverage bar | receiving developers | their quality bar and their runner | P1 | a thin suite shows up as defects in P5, not as a wrong design |
+| D3 | HTTP framework internals within Fastify: plugins, schema validation, serialisers | either developer | the wire contract is pinned in `03` and the interface spec | P1 | none outside their code |
+| D4 | Docx layout constants: margins, table widths, font sizes, header treatment | either developer | a layout value, cheap to change | P5 | one config edit, then re-render |
+| D5 | Log format, metric names and internal error text | hub developer | observability conventions | P1 | log parsing breaks; no contract moves |
+| D6 | Client component structure, CSS and screen layout | client developer | their product surface; `04` fixes controls and states, not pixels | P2–P4 | rework inside the client only |
+| D7 | CI wiring, release packaging steps, install-folder production | platform | their pipeline | P1 | a slower build, no change to what ships |
+| D8 | User-facing copy in the app and the docx, excluding required content (statuses, filenames, signature labels) | client developer | product-owner wording | P2 | text edits only |
 
-**The spec agent may decide only `D1`–`D8`.** Every other contract question is a plan change: it raises the question and stops. A spec that resolves a contract question by choosing an answer is wrong even when the answer is sensible.
+**The spec agent may decide only `D1`–`D8`.** Every other contract question is a plan change: raise it and stop.
 
-What is deliberately not delegated, because reversing it would cost more than about five days or would cross a boundary: the API contract, the data model and retention position, the auth model, the screenshot two-leg boundary, the seal and amendment semantics, the image caps, the manifest contents, the stack, and the licence choices. Those are pinned in `03`.
+Not delegated, because reversing costs more or crosses a boundary: the API contract, the data model and retention position, the auth model, the inbox contract, the evidence tree and naming, the template versioning rule, the state machine, the caps, the stack, the licence choices. Those are pinned in `03`.
 
-## Closed in 1.1
+## Open questions
 
-These were open or ambiguous in 1.0. They are decided here, with no individual named. Each is binding for v1 and changes only by plan amendment.
+| ID | Question | Default applied in this plan | Blocks |
+|---|---|---|---|
+| O1 | Exact template JSON Schema field names beyond what `contracts/template.schema.json` fixes | derived from the WBS builder clauses; stable ids | nothing; P2 may refine names without a contract change if the schema file is the only change |
+| O2 | Values as JSON or normalised rows | JSON keyed by `column_id` (assumption 5) | nothing; internal only |
+| O3 | Form-level evidence folder naming | `_FormEvidence/` for both types | nothing |
+| O4 | Report filename pattern | `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx` | nothing |
+| O5 | Report delete/archive in R1 | no; R2 | nothing |
+| O6 | Structure preview before generation | in scope (R14, WP-1.2.7) | nothing |
+| O7 | How the pilot sample is seeded | setup loads a fixture; the engineer can edit | nothing |
+| O8 | Which docx library | `docx` (npm) unless the build finds a blocker; see `contracts/dependencies.md` | WP-1.5.1 start |
+| O9 | HEIC conversion library on the client | `heic2any` or equivalent; one dependency pin | WP-1.3.4 |
+| O10 | Inbox `_Discarded/` folder location | sibling of the report's evidence root | nothing |
 
-| # | Decision | Where it lands |
-|---|---|---|
-| C1 | `content_sha` is the SHA-256 of the canonical JSON envelope in `contracts/content-sha.md`; three vectors are acceptance tests | R20, WP-1.2.7 |
-| C2 | A seal writes an `edition_step` snapshot, one row per step, so a sealed edition re-renders exactly and "the image at that edition" is unambiguous | R17, R21, WP-1.2.7 |
-| C3 | An amendment reopens named steps, leaves their status `submitted`, and makes them writable; re-submit is optional; a drop is its own route and is refused after any write | R22, WP-1.2.8 |
-| C4 | A repeat seal returns `200 OK` with the existing edition, never `409` | R17, WP-1.2.7 |
-| C5 | Screenshot requests carry `slot_id`; the tool posts PNG as base64 JSON; the evidence row uses the step's current revision; the body cap is 14 MB for 10 MB decoded | R29, R30, WP-1.3.5 |
-| C6 | `satId` is returned by `/me`; `GET /sat/{satId}/forms` lists forms; editions and amendments have read routes | R67, WP-1.2.3, WP-1.2.8 |
-| C7 | Ids are one format: a type prefix plus a UUIDv7. Steps and evidence are client-generated; editions, amendments, requests and jobs are server-generated | `03 § Pinned decisions`, interface spec |
-| C8 | The error catalogue is closed at 47 codes with status and `details`; a code outside it fails the test | R45, WP-1.2.1 |
-| C9 | The audit vocabulary is closed at 34 entity/action pairs; a pair outside it fails the test | R41, WP-1.2.9 |
-| C10 | The browser hashes with `hash-wasm`, not `crypto.subtle`, because v1 is HTTP and WebCrypto needs a secure context | R25, D14, `contracts/dependencies.md` |
-| C11 | The client converts HEIC and applies EXIF orientation; the server re-checks orientation, accepts JPEG/PNG only, and derives the 1000 px copy | R28, WP-1.3.2 |
-| C12 | Compile recovery is stated: `queued` re-enqueues, `running` becomes `failed` with `interrupted_by_restart`, and `GET /bundle/{satId}` returns the latest `done` job's archive | R68, WP-1.4.4 |
-| C13 | A missing document copy is regenerated by compile or by the `derive` command; an unreadable original fails with `derivative_failed` | R28, WP-1.3.2 |
-| C14 | The instrument-list precedence rule is decided: list wins for tag, range and level; drawings win for location and description; a conflict blocks the import until the engineer names the winner | R63, WP-1.5.8 |
-| C15 | The runtime and build set is pinned in `contracts/dependencies.md`, including native Windows builds of SQLite, argon2 and sharp | WP-1.1.1, WP-1.1.7 |
-| C16 | The spec gate and spec shape are in `00 § Specification handoff`; the spec agent may decide only `D1`–`D8` | `00`, this file |
+None of these blocks P1. O8 and O9 are one-way doors only if the chosen library cannot decode the pilot's real files; test with one real HEIC photo and one real SCADA screenshot before P3 ends.
 
-## Open
+## Spec handoff and gate
 
-| ID | Question | Owner | Needed by | Blocks |
-|---|---|---|---|---|
-| O1 | Who accepts each phase, and who is the client's nominated signing engineer | requester | 2026-12-01 | handoff; the pack cannot be sealed |
-| O2 | Who approves a scope change after the seal | requester | 2026-12-01 | handoff; the pack cannot be sealed |
-| O3 | Is Wi-Fi client isolation switched on, yes or no, in writing from the site network owner. The answer is pasted into this row when it arrives | site network owner | 2026-12-05 | WP-1.6.2, WP-1.5.2, P5. No code fallback exists |
-| O4 | Delivery date for the capture tool change, and a test target that is not the live control room PC | Jien Ming | 2026-12-08 | WP-1.3.8, WP-1.6.6, P4 exit, P5 |
-| O5 | Confirmation of the ACC bundle tree and file naming, from whoever uploads | ACC uploader | 2026-12-10 | WP-1.4.3 quality, not its build |
-| O7 | Is platform capacity raised to about 0.5 FTE | delivery lead | 2026-11-28 | every phase; at 0.3 FTE platform owns over 8 weeks of work in a 5.0 week window |
-| O8 | Is the 2 developer-day testing proposal accepted, adding work to WP-1.5.2 | requester | 2026-12-01 | WP-1.5.2 estimate only |
-| O10 | Which machine is the Hub, and what fixed LAN address do the tablets use | YNY | 2026-12-12 | WP-1.6.1, WP-1.5.7, WP-1.6.5 |
-| O11 | Which backup drive, who runs it, and where it is stored | YNY | 2026-12-12 | WP-1.6.4; WP-1.1.8 can still be tested into a scratch folder |
-| O12 | Retention and destruction of the site dataset: who takes it away, what is destroyed, who signs that off | client | 2026-12-20 | WP-1.5.6 only. v1 keeps everything until answered (R61) |
-| O13 | The real instrument list and any conflict the engineer must adjudicate. The precedence rule is decided (C14); what remains open is the list itself and its column mapping | engineer | 2026-12-05 | WP-1.5.8, and the step list the site day runs on |
-| O14 | Only if P6 is triggered: who owns the quality threshold and the labelled sample | requester | 2026-12-15 | WP-1.7.7, WP-1.7.8 |
-| O15 | Is developer capacity raised to about 3.2 FTE, or is scope cut to about 48 dev-days. The core estimate is 64 dev-days against 25 working days at 2.0 FTE, which is 8.0 weeks of work in a 5.0 week window | delivery lead | 2026-11-28 | every phase; the date is not reachable at 2.0 FTE in any band |
-
-Three of these are worth stating twice, because they are the ones a reader will want to solve by writing code:
-
-- **O3 is a fact, not a task.** If the tablets cannot reach the Hub, the pilot does not run and there is no design change that saves it. It takes an afternoon to answer and it should be answered first.
-- **O15 is arithmetic, not pessimism.** 64 core dev-days against 25 working days at 2.0 FTE is 8.0 weeks of work in a 5.0 week window, and the 48.5-day low band still needs 6.1 weeks. No plan, tool or agent closes that gap. It is answered by raising capacity to about 3.2 FTE or by cutting scope to about 48 dev-days, and it should be answered before `P1` starts rather than discovered in `P4`.
-- **O13 is now two things.** The rule is decided; the list is not. The fixture list proves the importer and the engine. The real list is still a swap-in, and a conflict in it still needs the engineer.
-
-## What is not verified
-
-No technical owner has reviewed this pack, so no claim here is stronger than its cited source. Where the sources disagree the interface spec wins. Where the sources are silent, the gap is an `O#` above or a delegated decision, never an invented answer.
-
-Three gaps, stated plainly:
-
-- **The real instrument list has never been seen.** No real list is in this folder. The fixture list proves the importer; the real column names, level coding and duplicate-tag habits are still `O13`.
-- **No diagram has been reviewed by eye.** That is true of the nine in the architecture package and the seventeen in `presentation/`; their gates are automated. Nothing in this pack is derived from a diagram.
-- **The estimate has not been validated by the two developers.** The handoff acceptance below is where that gets checked.
-
-## Specification handoff
-
-The plan is the contract; the spec is derived. The gate is in `00 § Specification handoff`; it is a checklist, not a dry run. The six checks are: the validator is clean; every requirement and work package is traced; every named artefact exists and is hashed; every route, state, error and audit action has one definition; the contract pack checks pass; and no open item blocks P1.
-
-The spec is generated into `spec/` in the implementation repo, one file per phase, one section per `WP-`. The spec agent may decide only `D1`–`D8`. Anything else is raised as a plan change.
-
-**Human review.** Every agent-authored change needs a named human reviewer before merge. The receiving tech lead names that person per task in the implementation repo; this pack names the role, not the person. A task without a named reviewer is not done, and the reviewer's name is recorded on the task, not added after merge.
-
-## Change control
-
-Version `1.1` is an in-place revision made before the seal. It closes contract holes, adds no scope, and is recorded in `00 § What changed in 1.1` and `06 § Closed in 1.1`. It is not an amendment, because the pack was never sealed.
-
-After the seal, this pack is read-only. No document is edited, not by the skill, not by the requester, not to fix a typo.
-
-A change is a new `07-amendment-NN.md` that cites the `R#` and `WP-` it alters, states the reason and the estimate delta, and names the approval authority from `01 § Authority`. Re-sealing with an amendment bumps the version to the next minor and re-runs the seal over the numbered documents including the amendment. If the validator reports a stale seal, the correct action is an amendment, never a re-seal of the edit.
-
-This pack is not sealed. That is deliberate: `O1` and `O2` are unnamed people, and a seal over a document with no change authority turns the seal into a suggestion. It is gate-clean and spec-ready without the seal.
-
-## Handoff acceptance
-
-The receiving team confirms, in writing:
-
-- every `R#` is understood and traceable to at least one `WP-`;
-- every `O#` blocking a phase they are starting has an answer or an accepted risk;
-- the estimate band is their band, not ours — disagreement is recorded here, not silently absorbed;
-- the stack is TypeScript; `WP-1.1.1` starts on that basis;
-- the spec will be generated from this pack, and only `D1`–`D8` will be decided inside it;
-- a named human reviewer exists for every agent-authored task.
-
-Until those six lines exist, this pack is a proposal. The architecture package says the same about itself: "draft for review, not agreed with the developers."
+The gate lives in `00 § Specification handoff` and is checked by `scripts/validate_pack.py`. The spec agent consumes `00`–`05`, the interface spec, the contract pack and the fixtures, and produces `spec/P1.md` … `spec/P6.md` per the shape in `00`. The spec may resolve only `D1`–`D8`; anything else is a plan change.

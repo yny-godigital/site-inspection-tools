@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S7: execute: navigate and save results",
+    "subtitle": "R1.22-R1.26, R1.30: navigation, validation, independent save and merge",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s07-execute-save.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "on the site intranet",
+      "icon": "person"
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Browser app",
+      "sublabel": "served by the Hub"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite, WAL",
+      "explanation": "Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."
+    }
+  ],
+  "segments": [
+    {
+      "label": "Navigate",
+      "from": 156,
+      "to": 240
+    },
+    {
+      "label": "Save",
+      "from": 240,
+      "to": 436
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "engineer",
+      "to": "client",
+      "y": 170,
+      "label": "open report, section, form, item",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "client",
+      "to": "api",
+      "y": 198,
+      "label": "GET /items/{itemId}",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "client",
+      "y": 226,
+      "label": "item: source info, columns, values, evidence, revision",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "engineer",
+      "to": "client",
+      "y": 254,
+      "label": "enter readings and remarks",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "client",
+      "to": "api",
+      "y": 282,
+      "label": "PUT /items/{itemId}/values",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "expected_revision": 3,
+          "values": {
+            "col_reading": 4.2,
+            "col_result": "Pass"
+          },
+          "remarks": "..."
+        }
+      }
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "store",
+      "y": 310,
+      "label": "validate types and permitted values",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "api",
+      "to": "client",
+      "y": 338,
+      "label": "422 validation_error + column_ids",
+      "variant": "return",
+      "note": "nothing stored"
+    },
+    {
+      "id": "m8",
+      "from": "api",
+      "to": "store",
+      "y": 366,
+      "label": "save values + revision++ + activity row",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "client",
+      "y": 394,
+      "label": "200 revision 4, status In progress",
+      "variant": "return",
+      "note": "Evidence untouched by a values-only save"
+    },
+    {
+      "id": "m10",
+      "from": "engineer",
+      "to": "client",
+      "y": 422,
+      "label": "Next item",
+      "variant": "default",
+      "note": "List position and search state are retained"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "engineer",
+      "from": 162,
+      "to": 430,
+      "type": "external"
+    },
+    {
+      "participant": "client",
+      "from": 162,
+      "to": 430,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 190,
+      "to": 402,
+      "type": "backend"
+    },
+    {
+      "participant": "store",
+      "from": 302,
+      "to": 374,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Independent save and merge",
+      "items": [
+        "Results, remarks and evidence save separately and merge",
+        "A failed save retains the previously saved state and retries",
+        "Every save records the engineer and the update time"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "No lease",
+      "items": [
+        "Two engineers may hold the same item",
+        "A stale expected_revision returns 409 revision_conflict with the current revision",
+        "The client reloads, shows both versions, and the engineer re-applies"
+      ]
+    }
+  ]
+}

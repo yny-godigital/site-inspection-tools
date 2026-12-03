@@ -2,325 +2,129 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SAT PoC v1: components, one ingest path",
-    "subtitle": "Browser client, Hub API, and the screenshot adapter that reuses the same evidence path",
+    "title": "SAT PoC v1 R1: components and the one seam",
+    "subtitle": "Browser client, Hub API, stores, docx generator, capture inbox",
     "output": "architecture/components.html",
     "locale": "en",
     "quality_profile": "showcase"
   },
   "components": [
     {
-      "id": "ui",
+      "id": "client",
       "type": "frontend",
-      "label": "Step grid",
-      "sublabel": "status, not a wizard",
-      "pos": [
-        40,
-        190
-      ],
-      "size": [
-        140,
-        64
-      ]
-    },
-    {
-      "id": "capture",
-      "type": "backend",
-      "label": "Capture",
-      "sublabel": "photo, screenshot, reading",
-      "pos": [
-        300,
-        190
-      ],
-      "size": [
-        135,
-        56
-      ]
-    },
-    {
-      "id": "spool",
-      "type": "database",
-      "label": "Spool",
-      "sublabel": "IndexedDB, in-flight only",
-      "pos": [
-        300,
-        300
-      ],
-      "size": [
-        135,
-        56
-      ]
+      "label": "Browser client",
+      "sublabel": "list, builder, execution, inbox",
+      "pos": [40, 160],
+      "size": [170, 70]
     },
     {
       "id": "api",
       "type": "backend",
       "label": "Hub API",
-      "sublabel": "the one write path",
-      "tag": "documented",
-      "pos": [
-        560,
-        190
-      ],
-      "size": [
-        140,
-        64
-      ]
+      "sublabel": "~34 routes, one capability check",
+      "pos": [270, 160],
+      "size": [150, 70]
     },
     {
-      "id": "control",
+      "id": "repo",
       "type": "backend",
-      "label": "Claim and submit",
-      "sublabel": "lease, idempotent upsert, audit",
-      "pos": [
-        760,
-        110
-      ],
-      "size": [
-        240,
-        64
-      ]
+      "label": "Repository module",
+      "sublabel": "the only SQL; transactions",
+      "pos": [480, 260],
+      "size": [150, 60]
     },
     {
-      "id": "recordstore",
+      "id": "db",
       "type": "database",
       "label": "Record store",
-      "sublabel": "steps, readings, claims",
-      "pos": [
-        760,
-        240
-      ],
-      "size": [
-        140,
-        56
-      ]
+      "sublabel": "SQLite",
+      "pos": [480, 380],
+      "size": [140, 60]
     },
     {
-      "id": "evidencestore",
+      "id": "evstore",
       "type": "database",
       "label": "Evidence store",
-      "sublabel": "images by hash",
-      "pos": [
-        920,
-        240
-      ],
-      "size": [
-        140,
-        56
-      ]
+      "sublabel": "tree writer, sha256, _Removed",
+      "pos": [480, 30],
+      "size": [150, 64]
     },
     {
-      "id": "compile",
-      "type": "backend",
-      "label": "Configuration and template engine",
-      "sublabel": "form, steps, slots, exceljs row anchors",
-      "pos": [
-        760,
-        360
-      ],
-      "size": [
-        230,
-        64
-      ]
-    },
-    {
-      "id": "shotadapter",
-      "type": "backend",
-      "label": "Screenshot adapter",
-      "sublabel": "queue, call, receive, hash",
-      "pos": [
-        1000,
-        360
-      ],
-      "size": [
-        180,
-        64
-      ]
-    },
-    {
-      "id": "bundle",
+      "id": "tplstore",
       "type": "database",
-      "label": "SAT bundle",
-      "sublabel": "xlsx, images, manifest",
-      "pos": [
-        760,
-        490
-      ],
-      "size": [
-        150,
-        56
-      ]
+      "label": "Template store",
+      "sublabel": "immutable versions",
+      "pos": [270, 380],
+      "size": [140, 60]
+    },
+    {
+      "id": "docx",
+      "type": "backend",
+      "label": "Docx generator",
+      "sublabel": "A4, on demand, streamed",
+      "pos": [270, 30],
+      "size": [140, 60]
+    },
+    {
+      "id": "inbox",
+      "type": "backend",
+      "label": "Capture inbox",
+      "sublabel": "token + idempotency staging",
+      "pos": [480, 160],
+      "size": [150, 60]
     },
     {
       "id": "captool",
       "type": "external",
-      "label": "SCADA capture tool",
-      "sublabel": "WinCC, HTTP listener",
-      "pos": [
-        1000,
-        600
-      ],
-      "size": [
-        180,
-        64
-      ]
+      "label": "External capture tool",
+      "sublabel": "tracked elsewhere",
+      "pos": [680, 160],
+      "size": [160, 60]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "Browser client",
-      "wraps": [
-        "ui",
-        "capture",
-        "spool"
-      ]
-    },
-    {
-      "kind": "region",
-      "label": "Hub",
-      "wraps": [
-        "control",
-        "recordstore",
-        "evidencestore",
-        "compile",
-        "shotadapter",
-        "bundle"
-      ]
+      "label": "Hub process",
+      "wraps": ["api", "repo", "db", "evstore", "tplstore", "docx", "inbox"]
     }
   ],
   "connections": [
-    {
-      "id": "open-step",
-      "from": "ui",
-      "to": "capture",
-      "label": "open step",
-      "fromSide": "right",
-      "toSide": "left"
-    },
-    {
-      "id": "spooled",
-      "from": "capture",
-      "to": "spool",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "client-calls",
-      "from": "capture",
-      "to": "api",
-      "label": "claim, submit",
-      "fromSide": "right",
-      "toSide": "left",
-      "variant": "emphasis"
-    },
-    {
-      "id": "to-control",
-      "from": "api",
-      "to": "control",
-      "fromSide": "right",
-      "toSide": "left",
-      "variant": "emphasis"
-    },
-    {
-      "id": "rows",
-      "from": "control",
-      "to": "recordstore",
-      "label": "rows",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "images",
-      "from": "control",
-      "to": "evidencestore",
-      "label": "images",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "read-records",
-      "from": "recordstore",
-      "to": "compile",
-      "label": "records",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "read-images",
-      "from": "evidencestore",
-      "to": "compile",
-      "label": "images",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "shot-bytes",
-      "from": "shotadapter",
-      "to": "evidencestore",
-      "label": "bytes",
-      "fromSide": "top",
-      "toSide": "bottom"
-    },
-    {
-      "id": "trigger",
-      "from": "shotadapter",
-      "to": "captool",
-      "label": "trigger",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "labelAt": [
-        955,
-        505
-      ]
-    },
-    {
-      "id": "push-back",
-      "from": "captool",
-      "to": "shotadapter",
-      "label": "POST PNG",
-      "fromSide": "top",
-      "toSide": "bottom",
-      "variant": "emphasis",
-      "labelAt": [
-        1125,
-        560
-      ]
-    },
-    {
-      "id": "write-bundle",
-      "from": "compile",
-      "to": "bundle",
-      "label": "writes",
-      "fromSide": "bottom",
-      "toSide": "top"
-    }
+    { "id": "routes", "from": "client", "to": "api", "label": "JSON + multipart", "variant": "emphasis" },
+    { "id": "sql", "from": "api", "to": "repo", "label": "all writes and reads", "fromSide": "bottom", "toSide": "top" },
+    { "id": "tables", "from": "repo", "to": "db", "label": "records, activity, auth" },
+    { "id": "tpl", "from": "repo", "to": "tplstore", "label": "versions" },
+    { "id": "files", "from": "api", "to": "evstore", "label": "bytes + rows", "fromSide": "top", "toSide": "left" },
+    { "id": "inboxfiles", "from": "inbox", "to": "evstore", "label": "move on attach", "variant": "dashed" },
+    { "id": "gen", "from": "api", "to": "docx", "label": "latest version + saved data", "fromSide": "top", "toSide": "bottom" },
+    { "id": "tool", "from": "captool", "to": "inbox", "label": "POST /inbox/capture", "variant": "emphasis" }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "One ingest path",
+      "title": "The one seam",
       "items": [
-        "A site photo and a screenshot arrive the same way: bytes plus a client hash, hashed and stored by the Hub",
-        "The adapter is not a second store, it calls the same evidence writer",
-        "Two paths would mean two naming rules, two failure modes and a week of debugging"
+        "The API is the only write path; the browser holds no record state",
+        "All SQL sits behind the repository module",
+        "The evidence store is the single writer to the tree"
       ]
     },
     {
       "dot": "amber",
-      "title": "What the adapter owns",
+      "title": "R2 seams kept open",
       "items": [
-        "Holds a FIFO queue and calls POST /capture one at a time",
-        "Receives the POST, rejects an unknown or duplicate request id, hashes the bytes",
-        "Times out, so a screenshot that never comes back becomes expired, not a wait"
+        "Seal/edition adds tables and routes; the state machine stops at Complete",
+        "The project table already exists for multi-project",
+        "The inbox consumed file move is the future bundle's source"
       ]
     },
     {
       "dot": "rose",
-      "title": "What keeps v2 cheap",
+      "title": "Removed from v1.1",
       "items": [
-        "Client-generated ids and idempotent upserts, so a queued write can replay",
-        "Images addressed by hash, so a resent photo is deduplicated",
-        "Device id and per-device sequence on every write"
+        "Queue worker, compile worker, ACC adapter, cloud service",
+        "Tablet local database and sync engine",
+        "Instrument-list importer and CLI format import"
       ]
     }
   ]

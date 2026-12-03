@@ -1,24 +1,27 @@
 # Contract pack
 
-> Reference annex to the plan pack. The plan (`../00-index.md`) is the single source of truth. On routes and payloads the interface spec applies; on the shapes below these files apply.
+Normative files. A contract file changes only by plan amendment; a fixture changes by version with no plan edit.
 
-Status: authored for v1.1, 26 November 2026. These files close the gap between "the plan describes a contract" and "an agent can generate a spec without inventing one".
+| File | What it fixes |
+|---|---|
+| `template.schema.json` | the engineer-built template payload: sections, fields, forms, headers, columns, remarks, evidence rules, signature placeholder, sub-forms |
+| `evidence-layout.md` | the evidence tree, filename rule, sanitisation, `_Removed/` |
+| `capture-inbox.md` | the external tool's multipart POST, metadata, idempotency, errors |
+| `activity-actions.md` | the minimal activity vocabulary (11 pairs) |
+| `error-catalogue.md` | every error code, HTTP status and `details` shape (15 codes) |
+| `capabilities.md` | the engineer role, the capture token and the route map |
+| `dependencies.md` | the pinned runtime, client and build set |
 
-| File | Kind | What it fixes | Change path |
-|---|---|---|---|
-| `form-schema.schema.json` | contract | the master-record shape: sections, columns, types, slots, layout keys | plan amendment if a key changes; a new schema version if a value changes |
-| `manifest.schema.json` | contract | the manifest inside every bundle | plan amendment |
-| `bundle.layout.json` | data-shaped config | the tree, file naming and archive form | versioned file, no plan edit |
-| `content-sha.md` | contract | the canonical form, the hash and three acceptance vectors | plan amendment |
-| `error-catalogue.md` | contract | every error code, status and `details` shape | plan amendment |
-| `audit-actions.md` | contract | the audit entity/action vocabulary | plan amendment |
-| `capabilities.md` | contract | the principals, capability names and route map | plan amendment |
-| `dependencies.md` | contract | the pinned runtime and build set, including native modules | plan amendment |
-| `../fixtures/` | data-shaped | two reference master records, a 30-row instrument list and two bad fixtures | versioned file, no plan edit |
+Retired with the 2.0 rescope: `form-schema.schema.json`, `manifest.schema.json`, `bundle.layout.json`, `content-sha.md`, `audit-actions.md`.
 
-## Rules
+## Fixtures
 
-1. **A contract file is normative.** The prose in `04-design.md` and `architecture-v1-interface-spec.md` points at it; where they disagree, the contract file wins and the prose is corrected.
-2. **A data-shaped file is replaceable.** The production master record (WP-1.5.4) and the client's real instrument list swap in without a code change. The fixtures exist so the engine and the importer have something to test against before those arrive.
-3. **Every change is hashed.** `pack.json` records the seven numbered documents; `contracts/` and `fixtures/` are listed in `00-index.md § source_artifacts` and their hashes are recorded in the v1.1 handoff note.
-4. **No invented client content.** The fixtures are labelled reference data, not the client's format. The production format remains engineer-owned.
+Reference data in `../fixtures/`:
+
+| Fixture | Validates against |
+|---|---|
+| `template-fixture.json` | `template.schema.json` |
+| `report-fixture.json` | the instantiated structure of the template fixture (two forms, a few items) |
+| `evidence/site-sample.jpg`, `evidence/scada-sample.png`, `evidence/site-sample.mp4` | the evidence layout and limits |
+| `changes/template-change-remove.json` | a modify payload that removes one column and one item |
+| `README.md` | the case list and expectations |

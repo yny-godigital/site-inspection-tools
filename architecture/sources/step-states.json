@@ -2,133 +2,67 @@
   "schema_version": 3,
   "diagram_type": "lifecycle",
   "meta": {
-    "title": "SAT PoC v1: step states, web-first",
-    "subtitle": "One step, one holder at a time, decided by the Hub",
+    "title": "SAT PoC v1 R1: item and form states",
+    "subtitle": "Ready is computed, Complete is an act, an edit reopens",
     "output": "architecture/step-states.html",
     "locale": "en",
     "quality_profile": "showcase"
   },
   "mainPath": [
-    "open",
-    "claimed",
+    "notstarted",
     "inprogress",
-    "submitted"
+    "ready",
+    "complete"
   ],
   "states": [
-    {
-      "id": "open",
-      "type": "start",
-      "label": "Open",
-      "sublabel": "nobody owns it",
-      "tag": "available",
-      "step": "01"
-    },
-    {
-      "id": "claimed",
-      "type": "active",
-      "label": "Claimed",
-      "sublabel": "one browser holds it",
-      "tag": "12h lease",
-      "step": "02"
-    },
-    {
-      "id": "inprogress",
-      "type": "active",
-      "label": "In progress",
-      "sublabel": "photo, screenshot, reading",
-      "tag": "spooled",
-      "step": "03"
-    },
-    {
-      "id": "submitted",
-      "type": "active",
-      "label": "Submitted",
-      "sublabel": "on the Hub",
-      "tag": "stored",
-      "step": "04"
-    },
-    {
-      "id": "expired",
-      "type": "waiting",
-      "label": "Lease expired",
-      "sublabel": "no activity in 12h",
-      "tag": "freed"
-    }
+    { "id": "notstarted", "type": "start", "label": "Not started", "sublabel": "no values", "tag": "computed", "step": "01" },
+    { "id": "inprogress", "type": "active", "label": "In progress", "sublabel": "saved, not Ready", "tag": "computed", "step": "02" },
+    { "id": "ready", "type": "active", "label": "Ready", "sublabel": "gate met", "tag": "computed", "step": "03" },
+    { "id": "complete", "type": "success", "label": "Complete", "sublabel": "form act", "tag": "act", "step": "04" },
+    { "id": "deleted", "type": "neutral", "label": "Soft deleted", "sublabel": "bytes kept", "tag": "act" },
+    { "id": "form_open", "type": "start", "label": "Form open", "sublabel": "editing", "tag": "default" },
+    { "id": "form_ready", "type": "active", "label": "Ready to complete", "sublabel": "all items Ready", "tag": "computed" },
+    { "id": "form_complete", "type": "success", "label": "Form complete", "sublabel": "server gate", "tag": "act" }
   ],
   "transitions": [
-    {
-      "id": "claim",
-      "from": "open",
-      "to": "claimed",
-      "label": "claimed"
-    },
-    {
-      "id": "start",
-      "from": "claimed",
-      "to": "inprogress",
-      "label": "started"
-    },
-    {
-      "id": "submit",
-      "from": "inprogress",
-      "to": "submitted",
-      "label": "submitted",
-      "variant": "emphasis"
-    },
-    {
-      "id": "release",
-      "from": "claimed",
-      "to": "open",
-      "label": "released",
-      "variant": "security"
-    },
-    {
-      "id": "timeout",
-      "from": "claimed",
-      "to": "expired",
-      "label": "12h idle",
-      "variant": "security"
-    },
-    {
-      "id": "recycle",
-      "from": "expired",
-      "to": "open",
-      "label": "freed"
-    },
-    {
-      "id": "correct",
-      "from": "submitted",
-      "to": "inprogress",
-      "label": "amendment",
-      "variant": "security"
-    }
+    { "id": "t1", "from": "notstarted", "to": "inprogress", "label": "save values" },
+    { "id": "t2", "from": "inprogress", "to": "ready", "label": "gate met" },
+    { "id": "t3", "from": "ready", "to": "inprogress", "label": "requirement breaks" },
+    { "id": "t4", "from": "ready", "to": "complete", "label": "form marked Complete" },
+    { "id": "t5", "from": "complete", "to": "ready", "label": "edit reopens the form" },
+    { "id": "t6", "from": "notstarted", "to": "deleted", "label": "soft delete" },
+    { "id": "t7", "from": "inprogress", "to": "deleted", "label": "soft delete" },
+    { "id": "f1", "from": "form_open", "to": "form_ready", "label": "all items Ready" },
+    { "id": "f2", "from": "form_ready", "to": "form_complete", "label": "marks Complete" },
+    { "id": "f3", "from": "form_ready", "to": "form_open", "label": "item loses Ready" },
+    { "id": "f4", "from": "form_complete", "to": "form_open", "label": "edit reopens" }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Four states, not five",
+      "title": "Who decides what",
       "items": [
-        "No conflict state: there is one copy of the step, on the Hub",
-        "No offline state: the browser cannot write without the Hub",
-        "\"Complete\" is not a step state: ready to seal is decided at form level, when every step is submitted"
+        "The system computes Not started, In progress and Ready",
+        "The engineer decides Complete, the server re-checks the gate",
+        "An edit after Complete reopens the form in the same transaction"
       ]
     },
     {
       "dot": "amber",
-      "title": "Why the lease still matters",
+      "title": "Progress",
       "items": [
-        "Two engineers opening the same step is the only remaining race",
-        "Expiry exists because an engineer will claim a step and go home",
-        "Every claim, release and expiry is audited with person, device and time"
+        "Progress counts Ready or Complete items over all active items",
+        "Report status: Not started, In progress, Ready to complete, Complete",
+        "Soft-deleted items are excluded from progress"
       ]
     },
     {
       "dot": "rose",
-      "title": "What v2 adds",
+      "title": "Replaced from v1.1",
       "items": [
-        "An amendment reopens named steps by name and reason, and a re-seal issues the next edition of that form",
-        "A sealed form never changes; a correction produces the next edition of that form",
-        "The conflict and offline states belong to v2, not here"
+        "Open, claimed, in progress, submitted, verified is gone with the lease",
+        "Sealed and amended are R2 states; the seam is kept",
+        "No conflict state: the revision check resolves writes"
       ]
     }
   ]

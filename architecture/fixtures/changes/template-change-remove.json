@@ -1,0 +1,11 @@
+{
+  "description": "Template-change case: removes one column (col_unit) and one item (013_TT-102) from frm_cx2_instrument. Applied via POST /reports/{id}/template/apply after the impact dry-run names them.",
+  "base_template_version": 1,
+  "impact_expected": {
+    "removed_columns": ["col_unit"],
+    "removed_items": ["itm_019300000002"],
+    "affected_items": ["itm_019300000001"],
+    "evidence_to_move": ["PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/_Removed/013_TT-102/"]
+  },
+  "payload_delta_note": "In a real call this is the full pending payload with the column and the item absent. The builder sends the whole payload; the Hub diffs it against the current version to compute the impact."
+}

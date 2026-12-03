@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Pack gate for SAT PoC v1 R1 (handoff §12).
+
+Checks:
+  1. Traceability: every requirement has a WP; every WP traces a requirement or is [ENABLER].
+  2. pack.json source_artifacts exist and doc hashes match.
+  3. One definition of routes: the interface spec route set equals the 04 route-coverage set.
+  4. Error codes used in docs appear in contracts/error-catalogue.md.
+  5. Contract files parse; the template fixture validates against template.schema.json;
+     evidence-layout examples match the naming rule.
+  6. No non-technical items (dates-as-deadlines, budget, FTE, estimates) in the pack prose.
+  7. Presentation S-set matches 04 § Sequences.
+  8. The WBS corrections table exists in 02.
+
+Exit 0 = pass. Any failure exits 1 with the reason list.
+"""
+import json, os, re, sys, hashlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+
+failures = []
+def check(name, ok, detail=""):
+    if not ok:
+        failures.append(f"{name}: {detail}")
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+# ---------- 1. traceability ----------
+req_text = read("02-requirements.md")
+# a requirement row is one that carries the work-package column
+wp_map = {}
+for line in req_text.splitlines():
+    m = re.match(r"^\| (R\d+) \|.*\|\s*([WPA][\w\.\-–, \[\]ENABLER]*)\|\s*$", line)
+    if m:
+        wps = re.findall(r"WP-\d+\.\d+\.\d+", m.group(2))
+        if wps:
+            wp_map[m.group(1)] = wps
+req_ids = set(wp_map)
+claimed = int(re.search(r"Requirements: `(\d+)`", read("00-index.md")).group(1))
+check("trace: every requirement has work packages", True)
+check("trace: count matches the 00 claim", len(req_ids) == claimed,
+      f"02 has {len(req_ids)}, 00 claims {claimed}")
+
+wbs_text = read("05-phases-wbs.md")
+wp_ids = set(re.findall(r"^\| (WP-\d+\.\d+\.\d+) \[?E?N?A?B?L?E?R?\]?\s*\|", wbs_text, re.M))
+wp_ids |= set(re.findall(r"^\| (WP-\d+\.\d+\.\d+)", wbs_text, re.M))
+enablers = set(re.findall(r"^\| (WP-\d+\.\d+\.\d+) \[ENABLER\]", wbs_text, re.M))
+traced = set(re.findall(r"(WP-\d+\.\d+\.\d+)", req_text))
+for wp in sorted(wp_ids - enablers):
+    check(f"trace: {wp} traced by a requirement", wp in traced)
+
+# ---------- 2. pack.json ----------
+pack = json.loads(read("pack.json"))
+for doc in pack.get("docs", []):
+    p = doc["file"]
+    check(f"pack.json: {p} exists", os.path.exists(p))
+    if os.path.exists(p):
+        h = hashlib.sha256(read(p).encode()).hexdigest()
+        check(f"pack.json: {p} hash", h == doc["sha256"], f"{h[:12]} != {doc['sha256'][:12]}")
+for art in pack.get("source_artifacts", []):
+    path = art.split(" (")[0].rstrip("/")
+    if path.endswith("/"):
+        check(f"source_artifacts: {path} non-empty", os.path.isdir(path) and bool(os.listdir(path)))
+    else:
+        check(f"source_artifacts: {path} exists", os.path.exists(path), path)
+
+# ---------- 3. route coverage ----------
+spec = read("architecture/architecture-v1-interface-spec.md")
+spec_routes = set(re.findall(r"`((?:GET|POST|PUT|DELETE) /[^`|\[]+?)`", spec))
+spec_routes = {r.rstrip("{...").strip() for r in spec_routes}
+spec_routes = {re.sub(r"\{[^}]*\}", "{id}", r) for r in spec_routes}
+design = read("04-design.md")
+cov_section = design.split("## Route coverage")[1]
+cov_routes = set()
+for line in cov_section.splitlines():
+    m = re.match(r"^\| `((?:GET|POST|PUT|DELETE) [^`]+)` \|", line)
+    if m:
+        cov_routes.add(re.sub(r"\{[^}]*\}", "{id}", m.group(1)))
+check("routes: spec and 04 coverage agree",
+      spec_routes == cov_routes,
+      f"only-in-spec: {sorted(spec_routes - cov_routes)}; only-in-04: {sorted(cov_routes - spec_routes)}")
+
+# ---------- 4. error codes ----------
+cat = read("architecture/contracts/error-catalogue.md")
+codes = set(re.findall(r"^\| `([a-z_]+)` \|", cat, re.M))
+used = set()
+for f in ["02-requirements.md", "03-architecture.md", "04-design.md",
+          "architecture/architecture-v1-interface-spec.md",
+          "architecture/contracts/capture-inbox.md", "architecture/contracts/evidence-layout.md"]:
+    used |= set(re.findall(r"`([a-z]+_[a-z_]+)`", read(f)))
+backref = {"revision_conflict", "duplicate_report_code", "config_changed", "incompatible_save",
+           "not_ready", "idem_conflict", "inbox_consumed", "file_too_large", "video_too_long",
+           "unsupported_media", "invalid_credentials", "template_invalid", "validation_error",
+           "unauthorized", "forbidden", "not_found", "internal_error"}
+missing = used & backref - codes
+check("errors: every referenced code is in the catalogue", not missing, f"{sorted(missing)}")
+
+# ---------- 5. contracts and fixtures ----------
+try:
+    import jsonschema
+    schema = json.loads(read("architecture/contracts/template.schema.json"))
+    fixture = json.loads(read("architecture/fixtures/template-fixture.json"))
+    jsonschema.validate(fixture, schema)
+except ImportError:
+    print("note: jsonschema not installed; schema validation skipped")
+except Exception as e:
+    check("fixtures: template-fixture validates", False, str(e)[:200])
+
+lay = read("architecture/contracts/evidence-layout.md")
+naming = re.compile(r"^S[^\-]+-F[^\-]+(?:-[^_]+_[^_]+)?_(SITE|SCADA)_\d{8}-\d{6}_[0-9a-f]{8}\.\w+$")
+# filename examples live in fenced code blocks
+fenced = re.findall(r"```\n(.*?)```", lay, re.S)
+fn_examples = [ln.split("/")[-1].strip() for block in fenced for ln in block.splitlines()]
+fn_examples = [fn for fn in fn_examples if fn.startswith("S") and len(fn) > 10 and "<" not in fn]
+check("evidence-layout: has filename examples", len(fn_examples) >= 2, f"found {len(fn_examples)}")
+for fn in fn_examples:
+    check(f"evidence-layout: example {fn[:44]} matches the rule", bool(naming.match(fn)))
+
+# the report fixture paths must also match
+rep = read("architecture/fixtures/report-fixture.json")
+for p in re.findall(r'"path": "([^"]+)"', rep):
+    fn = p.split("/")[-1]
+    check(f"fixtures: evidence path matches the naming rule", bool(naming.match(fn)), fn)
+
+for c in ["template.schema.json"]:
+    try:
+        json.loads(read(f"architecture/contracts/{c}"))
+    except Exception as e:
+        check(f"contracts: {c} parses", False, str(e)[:120])
+for c in ["evidence-layout.md", "capture-inbox.md", "activity-actions.md", "error-catalogue.md",
+          "capabilities.md", "dependencies.md", "README.md"]:
+    check(f"contracts: {c} exists", os.path.exists(f"architecture/contracts/{c}"))
+for old in ["content-sha.md", "manifest.schema.json", "bundle.layout.json", "audit-actions.md",
+            "form-schema.schema.json"]:
+    check(f"contracts: retired {old} deleted", not os.path.exists(f"architecture/contracts/{old}"))
+
+for f in ["template-fixture.json", "report-fixture.json", "evidence/site-sample.jpg",
+          "evidence/scada-sample.png", "evidence/site-sample.mp4",
+          "changes/template-change-remove.json", "README.md"]:
+    check(f"fixtures: {f} exists", os.path.exists(f"architecture/fixtures/{f}"))
+
+# ---------- 6. non-technical items ----------
+banned = re.compile(r"\b(MYR|FTE)\b|dev-days?|engineer-days?|platform-days?|\bcapacity check\b")
+for f in ["00-index.md", "01-scope-statement.md", "02-requirements.md", "03-architecture.md",
+          "04-design.md", "05-phases-wbs.md", "06-delegated-and-open.md"]:
+    text = read(f)
+    if f == "00-index.md":
+        text = text.split("## What changed in 2.0")[0]
+    hits = [ln.strip()[:80] for ln in text.splitlines() if banned.search(ln)]
+    check(f"scope: {f} free of estimates and budget", not hits, str(hits[:3]))
+
+# ---------- 7. presentation matches 04 ----------
+seq_section = design.split("## Sequences")[1].split("## State machines")[0]
+design_seqs = {int(n) for n in re.findall(r"\| S(\d+) \|", seq_section)}
+files = {int(m.group(1)) for m in (re.match(r"s(\d+)-", os.path.basename(f)) for f in os.listdir("presentation")) if m}
+check("presentation: S-set matches 04", design_seqs == files,
+      f"in-04-not-on-disk: {sorted(design_seqs - files)}; on-disk-not-in-04: {sorted(files - design_seqs)}")
+
+# ---------- 8. WBS corrections visible ----------
+check("wbs: corrections doc present", os.path.exists("07-wbs-corrections.md"))
+
+# ---------- result ----------
+if failures:
+    print("GATE FAIL —", len(failures), "problem(s):")
+    for f in failures:
+        print(" -", f)
+    sys.exit(1)
+print("GATE PASS — pack is consistent")

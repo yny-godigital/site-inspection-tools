@@ -1,0 +1,78 @@
+{
+  "description": "Sample report instantiated from template-fixture.json: three items in the Cx2 form, one item in the valve sub-form, one item directly under Cx3 (form-level evidence binding).",
+  "project": { "code": "PRJ01", "name": "Pilot Site Revamp" },
+  "report": { "code": "SAT-2026-001", "description": "Commissioning SAT for the pilot unit", "template": "Pilot sample SAT template", "template_version": 1 },
+  "items": [
+    {
+      "id": "itm_019300000001",
+      "form_id": "frm_cx2_instrument",
+      "item_no": "012",
+      "tag": "PT-101",
+      "name": "Pressure transmitter check",
+      "description": "5-point check against the calibrated reference",
+      "values": { "col_reading": 4.2, "col_unit": "bar", "col_result": "Pass" },
+      "remarks": "Reference gauge cert GA-118 carried on site.",
+      "status": "Ready"
+    },
+    {
+      "id": "itm_019300000002",
+      "form_id": "frm_cx2_instrument",
+      "item_no": "013",
+      "tag": "TT-102",
+      "name": "Temperature transmitter check",
+      "description": "Cross-check against the DCS indication",
+      "values": { "col_reading": null, "col_unit": null, "col_result": null },
+      "remarks": null,
+      "status": "Not started"
+    },
+    {
+      "id": "itm_019300000003",
+      "sub_form_id": "sbf_valve",
+      "item_no": "001",
+      "tag": "XV-201",
+      "name": "Valve full stroke",
+      "description": "Open and close stroke timing",
+      "values": { "col_sbf_travel": 100, "col_sbf_pass": true },
+      "remarks": null,
+      "status": "Ready"
+    },
+    {
+      "id": "itm_019300000004",
+      "form_id": "frm_cx3_functional",
+      "item_no": "002",
+      "tag": "ESD-1",
+      "name": "ESD level-1 trip test",
+      "description": "Verify shutdown sequence from the DCS",
+      "values": { "col_step": "Close ESD-1", "col_expected": "All wells ramp down", "col_observed": null, "col_status": null },
+      "remarks": null,
+      "status": "In progress"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evd_019300000001",
+      "item_id": "itm_019300000001",
+      "kind": "site",
+      "path": "PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/012_PT-101/Site/S03-F3.2-012_PT-101_SITE_20261202-143000_a1b2c3d4.jpg"
+    },
+    {
+      "id": "evd_019300000002",
+      "item_id": "itm_019300000001",
+      "kind": "scada",
+      "path": "PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/012_PT-101/SCADA/S03-F3.2-012_PT-101_SCADA_20261202-150500_9c8d7e6f.png"
+    },
+    {
+      "id": "evd_019300000003",
+      "form_id": "frm_cx3_functional",
+      "kind": "site",
+      "path": "PRJ01/SAT-2026-001/03_Commissioning/3.3_Cx3_Functional_Loop_Test/_FormEvidence/Site/S03-F3.3_SITE_20261202-160000_7f6e5d4c.jpg"
+    },
+    {
+      "id": "evd_019300000004",
+      "item_id": "itm_019300000002",
+      "kind": "site",
+      "removed": true,
+      "path": "PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/_Removed/013_TT-102/Site/S03-F3.2-013_TT-102_SITE_20261201-090000_b2c3d4e5.jpg"
+    }
+  ]
+}

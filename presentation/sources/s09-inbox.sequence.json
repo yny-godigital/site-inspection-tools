@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S9: capture inbox: the tool posts, the engineer attaches",
+    "subtitle": "R1.28, R70: multipart, idempotency, attach",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s09-inbox.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "tool",
+      "type": "external",
+      "label": "Capture tool",
+      "sublabel": "tracked elsewhere",
+      "icon": "external"
+    },
+    {
+      "id": "inbox",
+      "type": "backend",
+      "label": "Capture inbox",
+      "sublabel": "token + idempotency"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite, WAL",
+      "explanation": "Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."
+    },
+    {
+      "id": "tree",
+      "type": "database",
+      "label": "Evidence tree",
+      "sublabel": "filesystem",
+      "explanation": "Human-readable folders per contracts/evidence-layout.md. The one writer is the evidence service; _Removed/ keeps removed bytes."
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Browser app",
+      "sublabel": "served by the Hub"
+    },
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "on the site intranet",
+      "icon": "person"
+    }
+  ],
+  "segments": [
+    {
+      "label": "Tool posts",
+      "from": 156,
+      "to": 240
+    },
+    {
+      "label": "Inbox list",
+      "from": 240,
+      "to": 352
+    },
+    {
+      "label": "Attach",
+      "from": 352,
+      "to": 492
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "tool",
+      "to": "inbox",
+      "y": 170,
+      "label": "POST /inbox/capture (multipart)",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "capture_type": "screenshot",
+          "captured_at": "...",
+          "Idempotency-Key": "..."
+        }
+      }
+    },
+    {
+      "id": "m2",
+      "from": "inbox",
+      "to": "store",
+      "y": 198,
+      "label": "inbox row + staging file",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "inbox",
+      "to": "tool",
+      "y": 226,
+      "label": "201 inbox_id",
+      "variant": "return",
+      "note": "Same key twice returns the same id; different bytes returns 409"
+    },
+    {
+      "id": "m4",
+      "from": "engineer",
+      "to": "client",
+      "y": 254,
+      "label": "open the inbox panel",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "client",
+      "to": "api",
+      "y": 282,
+      "label": "GET /inbox",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "store",
+      "y": 310,
+      "label": "unconsumed items",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "api",
+      "to": "client",
+      "y": 338,
+      "label": "list with capture type, time, window title",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "engineer",
+      "to": "client",
+      "y": 366,
+      "label": "attach to an item",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m9",
+      "from": "client",
+      "to": "api",
+      "y": 394,
+      "label": "POST /inbox/{id}/attach",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "kind": "scada",
+          "scope": "item",
+          "item_id": "itm_..."
+        }
+      }
+    },
+    {
+      "id": "m10",
+      "from": "api",
+      "to": "tree",
+      "y": 422,
+      "label": "move the file into the evidence tree",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "api",
+      "to": "store",
+      "y": 450,
+      "label": "evidence row; inbox item consumed",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "api",
+      "to": "client",
+      "y": 478,
+      "label": "201 evidence_id",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "tool",
+      "from": 162,
+      "to": 234,
+      "type": "external"
+    },
+    {
+      "participant": "inbox",
+      "from": 162,
+      "to": 234,
+      "type": "backend"
+    },
+    {
+      "participant": "api",
+      "from": 274,
+      "to": 486,
+      "type": "backend"
+    },
+    {
+      "participant": "store",
+      "from": 190,
+      "to": 458,
+      "type": "database"
+    },
+    {
+      "participant": "tree",
+      "from": 414,
+      "to": 430,
+      "type": "database"
+    },
+    {
+      "participant": "client",
+      "from": 246,
+      "to": 486,
+      "type": "frontend"
+    },
+    {
+      "participant": "engineer",
+      "from": 246,
+      "to": 374,
+      "type": "external"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Decoupled",
+      "items": [
+        "The tool knows nothing about reports, forms or items",
+        "The engineer binds the file to the right place at attach time",
+        "Manual upload works the same way without the inbox"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Contract",
+      "items": [
+        "Bearer token stored hashed; never logged",
+        "Idempotency-Key makes retries safe",
+        "Discard keeps the bytes in _Discarded/"
+      ]
+    }
+  ]
+}

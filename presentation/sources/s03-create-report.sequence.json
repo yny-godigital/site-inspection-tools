@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S3: create a SAT report",
+    "subtitle": "R1.5-R1.9: info, validation, template select, cancel",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s03-create-report.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "on the site intranet",
+      "icon": "person"
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Browser app",
+      "sublabel": "served by the Hub"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite, WAL",
+      "explanation": "Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."
+    }
+  ],
+  "segments": [
+    {
+      "label": "Templates",
+      "from": 156,
+      "to": 212
+    },
+    {
+      "label": "Create",
+      "from": 212,
+      "to": 324
+    },
+    {
+      "label": "Cancel",
+      "from": 324,
+      "to": 380
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "engineer",
+      "to": "client",
+      "y": 170,
+      "label": "Create SAT",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "client",
+      "to": "api",
+      "y": 198,
+      "label": "GET /templates",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "client",
+      "y": 226,
+      "label": "saved templates",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "engineer",
+      "to": "client",
+      "y": 254,
+      "label": "enter Project Code, SAT Report Code, Description; pick a template or empty",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "client",
+      "to": "api",
+      "y": 282,
+      "label": "POST /reports",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "project_id": "prj_...",
+          "code": "SAT-2026-002",
+          "description": "...",
+          "template_id": "tpl_..."
+        }
+      }
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "store",
+      "y": 310,
+      "label": "duplicate-code check",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "api",
+      "to": "client",
+      "y": 338,
+      "label": "409 duplicate_report_code",
+      "variant": "return",
+      "note": "The engineer re-enters the code; nothing was created"
+    },
+    {
+      "id": "m8",
+      "from": "api",
+      "to": "store",
+      "y": 366,
+      "label": "insert report",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "client",
+      "y": 394,
+      "label": "201 report_id",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "engineer",
+      "to": "client",
+      "y": 422,
+      "label": "Cancel before saving",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "client",
+      "to": "api",
+      "y": 450,
+      "label": "no call",
+      "variant": "dashed",
+      "note": "Cancel closes the screen and creates nothing"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "engineer",
+      "from": 162,
+      "to": 430,
+      "type": "external"
+    },
+    {
+      "participant": "client",
+      "from": 162,
+      "to": 458,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 190,
+      "to": 458,
+      "type": "backend"
+    },
+    {
+      "participant": "store",
+      "from": 302,
+      "to": 374,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Creation inputs",
+      "items": [
+        "Project Code, SAT Report Code, Description, template choice",
+        "Empty structure is a valid choice; the builder opens blank",
+        "Entered values are retained when the engineer moves to configuration and back"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Validation",
+      "items": [
+        "Mandatory fields are checked client- and server-side",
+        "A duplicate code is refused with 409 and the field stays editable"
+      ]
+    }
+  ]
+}

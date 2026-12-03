@@ -4,155 +4,147 @@ Scope: contracts and boundaries. Internal structure is delegated — see `06`.
 
 ## Context
 
-One Hub on the site LAN, served to tablets over HTTP. A capture tool on the control room network is called over HTTP and answers over HTTP. The acceptance portal is reached by a person, not by the system. Nothing crosses the internet.
+One Hub on the site intranet, always connected, serving a browser app and a JSON API. An external Windows capture tool on the SCADA side posts screenshots and screen recordings to the Hub's capture inbox over REST; the tool itself is tracked elsewhere. Evidence bytes live in a human-readable tree on the Hub. The engineer generates the docx and bundles the evidence files by hand.
 
 ```
-  tablet browser (Chrome/Safari, no install)
-        |  HTTP, session cookie, 26 routes
+  engineer browser (tablet or desktop, no install)
+        |  HTTP, session cookie, ~30 routes
         v
-  +-----------------------------+        HTTP call           +------------------+
-  |  Hub  (Node 22, Windows)    |  ---- POST /capture ---->   |  capture tool    |
-  |  - web app + API            |  <--- POST PNG over HTTP --- |  (WinCC screen)  |
-  |  - record store (SQLite)    |                              +------------------+
-  |  - evidence store (files)   |
-  |  - compile + bundle         |
-  +-----------------------------+
+  +---------------------------------+   REST, bearer token, multipart   +----------------------+
+  |  SIT Hub  (Node 22, Windows)    | <------ POST /inbox/capture ----- |  external capture    |
+  |  - web app + API                |                                    |  tool (Windows)      |
+  |  - record store (SQLite)        |                                    |  tracked elsewhere   |
+  |  - evidence store (tree)        |                                    +----------------------+
+  |  - template store + versions    |
+  |  - docx generator               |
+  |  - capture inbox                |
+  +---------------------------------+
         |
-        |  one zip, downloaded by a person
+        |  docx download; evidence files copied by hand
         v
-  ACC portal  <--- uploaded by hand ---  signing engineer
+  engineer bundles the report and evidence outside the system
 ```
 
-Scope is one site, one SAT. The diagram carries no internet path and no client name.
+There is no cloud path, no tablet local store, no sync, no offline session. Scope is one site intranet, one project row, many SAT reports.
 
 ## Components
 
 | Component | Responsibility | Owns data | New or existing |
 |---|---|---|---|
-| Hub web service | Serves the browser app and the 26 API routes; enforces the one capability check | none directly | new |
-| Record store | Steps, evidence metadata, forms, editions, amendments, audit, jobs | `sat`, `steps`, `evidence`, `evidence_derivative`, `form`, `form_schema`, `edition`, `edition_step`, `amendment`, `audit`, `user`, `identity`, `session`, `service_principal`, `screenshot_request`, `daily_report`, `compile_job` | new |
-| Evidence store | Bytes named by their SHA-256, plus derived document copies | `evidence/<sha256>`, `derived/<sha256>` | new |
-| Repository module | The only place SQL exists; runs the claim, seal and amendment transitions in a transaction | none | new |
-| Template engine | Renders one workbook from a pinned schema version and the step list | none | new |
-| Bundle builder | Assembles the zip from `bundle.layout.json` and writes the manifest | the bundle and `bundle_sha` | new |
-| Browser client | Grid, step screen, camera hand-off, capture spool, screenshot polling | the spool in IndexedDB only, never the record | new |
-| Capture tool | Existing WinCC screen capture; adds `POST /capture` listener and an HTTP post | its own local image folder | existing, changed |
-| Setup command | Seeds accounts, issues the tool token, loads the schema and the instrument list | initial rows | new |
-| Instrument-list importer | Reads the project's instrument or IO list from a spreadsheet and creates one step per row through the setup path | `steps` | new |
+| Hub web service | Serves the browser app and the JSON API; enforces the one role check per route | none directly | new |
+| Record store | Reports, templates, versions, items, evidence metadata, inbox, activity, auth | the tables in §Data | new |
+| Evidence store | Bytes in the human-readable tree under the project code; sha256 kept per file; `_Removed/` for soft-removed items | the tree in `contracts/evidence-layout.md` | new |
+| Repository module | The only place SQL exists; runs multi-row transitions in a transaction | none | new |
+| Template store | Templates and immutable template versions; the payload JSON is the builder's stored output | `template`, `template_version` | new |
+| Docx generator | Renders an A4 docx from the latest template version and the saved data, on demand | none (streams) | new |
+| Capture inbox | Token-protected multipart endpoint for the external tool; inbox list and attach | `inbox_item` | new |
+| Setup command | Migrates the schema, seeds one project, local accounts, the inbox token, and the pilot sample fixture | initial rows | new |
+| External capture tool | Out of scope; posts screenshot/recording files to the inbox over REST | its own files | existing, elsewhere |
+| Browser client | Report list, builder screens, execution navigation, item screen, evidence areas, inbox attach, unsaved-changes guard | in-page state only, never the record | new |
+
+Removed from the previous architecture: queue worker, compile worker, ACC adapter, cloud service, tablet local database, instrument-list importer, CLI format import.
 
 ## External contracts
 
 | System | Direction | Operation and payload shape | Auth | Failure mode | Limits |
 |---|---|---|---|---|---|
-| Tablet browser | in | 26 routes; JSON bodies; evidence as multipart with `slot_id` and `revision`; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`, sliding 12 h | 401 on expired session; one error shape from the closed catalogue | 3000 px long edge, 8 MB after client encode |
-| Device camera | in | `<input type="file" capture>`; no video stream, no permission API | device OS | user cancels; no file returned | one photo per invocation |
-| Capture tool trigger | out | `POST /capture` with `request_id`, `tag`, `expires_at`, FIFO queue in Hub, single sender | bearer token Hub to tool, fixed LAN address and port | tool down: request stays pending then expired; queue full: 503 | one call per request; 5 s connect timeout; 90 s expiry |
-| Capture tool | in | `POST /evidence/screenshot` with `request_id`, `tool`, `tool_version`, PNG as base64 in JSON; the request row supplies `slot_id` and the step's current revision | service principal token in `Authorization` | 401 bad token, 404 unknown request, 409 request expired, 423 request sealed; a repeat post returns the existing hash | 10 MB PNG decoded; 14 MB base64 body |
-| ACC portal | out | a person uploads one zip; no API call from the system | client-side credentials, outside this system | a person sees the rejection and corrects by hand | not known, and not on the critical path |
-| Control room PC | called | the Hub calls the tool over HTTP, the tool posts the image back over HTTP | — | Hub log carries the send error, client sees pending then expired | — |
-
-The trigger goes out over HTTP through a simple FIFO queue in the Hub because that keeps ordering in one place and leaves the tool single shot. The image comes back over HTTP because that is the leg where a confirmation, a timestamp and an error are worth having. Both legs then take the same evidence path.
+| Engineer browser | in | ~30 routes; JSON bodies; evidence and inbox attach as multipart; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
+| External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`; `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked on the inbox routes only | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
+| Engineer bundling | out | a person downloads the docx and copies the evidence tree by hand; no API call from the system | — | a person corrects the bundle by hand | — |
 
 ## Data
 
-| Entity | Owner | Key fields | Retention | Personal data |
-|---|---|---|---|---|
-| `sat` | Hub | id, label, created_at. One row in v1; `/me` returns its id | life of the dataset | no |
-| `user` | Hub | id, username, display name, role, password hash, active | life of the dataset (R61) | yes — a person's name |
-| `identity` | Hub | provider, subject, user_id | life of the dataset | yes |
-| `session` | Hub | id, user_id, device_id, created_at, expires_at | 12 h, then dead on restart | yes, weakly |
-| `service_principal` | Hub | id, label, token hash, active | life of the dataset | no |
-| `form_schema` | Hub | id, form_id, version, payload (columns, sections, slots, layout) | immutable once pinned | no |
-| `form` | Hub | id, sat_id, level, title, pinned schema_id | life of the dataset | no |
-| `steps` | Hub | id, form_id, step_no, tag, section_id, status, revision, values_json, lease, device_id, client_seq | life of the dataset | no |
-| `evidence` | Hub | id, step_id, slot_id, kind, sha256, bytes, mime, dimensions, captured_at, revision | append-only; never deleted | possibly — a site photo may show a person |
-| `evidence_derivative` | Hub | evidence_id, purpose, sha256, bytes, dimensions | regenerable | same as its original |
-| `screenshot_request` | Hub | id, step_id, tag, expires_at, served_evidence_id | life of the dataset | no |
-| `edition` | Hub | id, form_id, number, schema_id, content_sha, sealed_at, sealed_by, superseded | never deleted, never edited | yes — who sealed |
-| `edition_step` | Hub | edition_id, step_id, revision, values_json, evidence_json | written once at seal; never edited | no |
-| `amendment` | Hub | id, form_id, edition_id, reason, step_ids, opened_at, closed_at | life of the dataset | yes — who opened |
-| `audit` | Hub | at (server time), actor, device_id, entity, action, detail_json | life of the dataset | yes — who did it |
-| `daily_report` | Hub | id, day, sat_id, body | life of the dataset | no |
-| `compile_job` | Hub | id, sat_id, idem_key, state, bundle_path, bundle_sha | life of the dataset | no |
+| Table | Key fields | Notes |
+|---|---|---|
+| `project` | id, code, name | one row seeded in R1; the schema is ready for more projects in R2 |
+| `sat_report` | id, project_id, code, description, template_id, status, created_by, updated_at | status derived (`Not started` / `In progress` / `Ready to complete` / `Complete`) |
+| `template` | id, project_id, name, description, current_version_id | created by the builder, never hand-authored |
+| `template_version` | id, template_id, version, payload (JSON), created_by, created_at | immutable once written |
+| `section` | id, report_id, section_no, name, sequence, properties | instantiated structure rows read from the payload; stable ids |
+| `form` | id, section_id, form_no, name, sequence, properties | same; `properties` carry headers/columns/remarks/evidence/signature references by `column_id` |
+| `sub_form` | id, form_id, sub_form_no, name, sequence | sub-forms are supported (R1.23, evidence paths) |
+| `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, values (JSON), status, active, removed_at, removed_by | values keyed by `column_id` |
+| `evidence` | id, item_id or form_id, kind (`site`/`scada`), path, filename, sha256, mime, bytes, captured_at, uploaded_by, removed_at, removed_by | metadata only; bytes never enter the database |
+| `inbox_item` | id, path, filename, sha256, capture_type, captured_at, tool_version, window_title, note, received_at, consumed_at, idem_key | consumed on attach |
+| `activity` | at, actor, entity, entity_id, action, detail | minimal vocabulary in `contracts/activity-actions.md` |
+| `user` | id, username, display_name, role, password_hash, active | local accounts, one role |
+| `session` | id, user_id, created_at | server-side; restart invalidates all |
+| `service_principal` | id, label, token_hash, active | the capture tool's bearer token |
 
-Bytes never enter these tables (R49). The step values are JSON keyed by schema column id, on purpose: a column per form would make a new schema a migration, and the generality claim is that a new form is a schema row.
+Rules:
 
-**Retention position.** v1 keeps everything, including superseded editions and evidence for replaced photos. Who takes the site dataset away and what is destroyed is the client's later decision (deferred register item 11). Nothing in this build deletes.
+- No per-field database columns. `column_id` is an opaque stable key inside the template payload.
+- Item values are stored as JSON keyed by `column_id`. This is the proposed default; the receiving team may normalise later without changing the external contract.
+- Template versions are immutable. A report follows the latest version of its template.
+- Evidence bytes never enter the database; the tree is the archive.
+- Nothing is physically deleted. Soft-deleted schema rows and `_Removed/` evidence stay.
 
-## Auth
+## Auth and activity
 
-Three identities matter: the engineer account, the device, and the service principal.
-
-- The engineer signs in against a local password provider (`argon2`) and receives a server-side session. The session row means a Hub restart logs everyone out, which is planned for rather than discovered during a multi-day test.
-- `device_id` is a browser-generated UUID in `localStorage`, sent on every write. `client_seq` is that device's counter. Together they make a v2 replay possible without a schema change.
-- The capture tool holds a service principal token, issued once by the setup command. The token is stored hashed, checked only on the tool route, and never logged.
-- One role, one capability map, one `requireCapability(user, cap)` call per route. No handler reads a role directly (R2).
-- The signer does not sign in. The signer signs in ACC or on paper, outside the app (D20).
-
-`identity(provider, subject, user_id)` exists so a person can hold both a local and an Entra identity later. No v1 code path depends on that.
+- Local accounts (`argon2`), one `engineer` role, server-side session cookie. A restart invalidates every session, which is planned behaviour.
+- The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on the inbox routes, never logged.
+- One capability check per route; no handler reads a role directly.
+- Minimal activity: one row per state change — create, save, remove, complete, reopen, attach, generate — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
 
 ## NFR numbers
 
 | Property | Target | Source |
 |---|---|---|
-| Grid read, 100 steps | under 200 ms p95 on the site laptop | R58, build plan B1 |
-| Concurrent devices | 3, up to 3 engineers, one lease holder per step | R59, scope interview Q9 |
-| Image caps | 3000 px long edge, 8 MB after encode, 20 MB pre-decode reject, 10 MB tool PNG | R60, interface spec |
-| Lease length | 12 hours | decision D8 |
-| Screenshot expiry | 90 seconds, poll every 2 seconds | interface spec |
-| Session length | 12 hours sliding, invalidated by restart | R3 |
-| Availability target | none stated. Single process; a restart is a planned interruption and logs everyone out | decision D18 |
-| Retention | keep everything in v1 | R61 |
-| Internet at run time | none required | R62, decision D5 |
+| Report list, item screen | p95 under 300 ms at 2,000 active items | R83 |
+| Concurrency | 10 engineers | R83 |
+| Image caps | 20 MB JPEG/PNG/HEIC; HEIC converted client-side | R82, D-19 |
+| Video caps | 500 MB, 10 minutes, MP4/MOV | R82, D-19 |
+| Inbox caps | same; screenshot PNG up to 20 MB | R82, D-19 |
+| Pixel cap | none | D-19, R84 |
+| Availability | single process on the site machine; a restart is a planned interruption and logs everyone out | D-02 |
+| Retention | nothing physically deleted | R34, D-09 |
 
 ## Environments
 
-| Environment | Purpose | Data | Who deploys |
-|---|---|---|---|
-| Developer machine | Build and unit tests | fixtures | each developer |
-| Rehearsal target | The full flow against a WinCC test target or a recorder, never the live control room PC | fixtures and sample forms | platform, with the developer who owns the tool change |
-| Site machine (Hub) | The pilot itself, fixed LAN address | real site data only, never removed by us | platform |
-| Tablet | The tested client device; phone is best effort | the spool only | the engineer on the day |
+| Environment | Purpose | Data |
+|---|---|---|
+| Developer machine | Build and tests | fixtures |
+| Site machine (Hub) | The pilot itself, fixed intranet address | real site data, seeded by setup |
 
-There is no staging environment and no cloud environment in this delivery. Both are v2.
+There is no staging environment and no cloud environment.
 
 ## Pinned decisions
 
-Pinned means expensive to reverse. Every row cites a source or it would be an assumption.
-
 | Decision | Source |
 |---|---|
-| A standalone product outside Project SCALE; no SSM identifiers, no SCALE component | architecture README D1, 25 November 2026 |
-| The Hub keeps a clean API edge: record store, evidence store, and a read API in front of both. No versions, lineage, permissions or publication status | architecture README D2 |
-| The workbook is generated from the master record using `exceljs` | architecture README D4; alignment 2026-11-26 |
-| The SAT format is a single standard, defined once and versioned. The instrument list supplies steps and tags; layout comes from the master record | alignment 2026-11-26, A11 |
-| Ingestion proposes and a person commits. No candidate writes to the record, calls the API, or creates a form | build plan F3 and F4; R64 |
-| Web-first: the client is a browser app served by the Hub. The tablet installs nothing and holds no local database | architecture README D5 |
-| Per-engineer accounts issued by YNY; a normal authenticated session; no directory service; the signer does not sign in | architecture README D6; decision D17 |
-| Screenshot path is two HTTP legs: Hub calls `POST /capture` through a FIFO queue, PNG back over HTTP to the Hub | decision 2026-11-26 HTTP flow, supersedes architecture README D7; interface spec, Screenshot |
-| The step claim is decided online by the Hub with a 12 hour lease; no offline claim in v1 | architecture README D8 |
-| The browser keeps an IndexedDB spool for in-flight capture only; it is never the record | architecture README D10 |
-| Evidence is content addressed: the file name is the SHA-256 of the bytes | architecture README D11 |
-| Bytes are files, never BLOBs in the database | architecture README D12 |
-| A form is immutable once sealed; corrections are amendments producing the next edition of that form; a compile never seals | architecture README D13; interface spec, seven rules |
-| The master record is the form schema, per project, versioned, immutable once any form pins it | architecture README D16; interface spec, Configuration shape |
-| SQLite behind a repository module; no SQL in route handlers; WAL and a busy timeout | architecture README D18; build plan A3, A4 |
-| The capture tool is silent: it posts the PNG and nothing else; request state is derived | architecture README D19 |
-| v1 ends at a sealed bundle; no e-signature and no in-app acceptance record | architecture README D20; scope interview Q8 |
-| One bundle per SAT, containing every form and its evidence, with a manifest that flags incomplete steps | scope interview Q15 and Q16 |
-| Compile runs on the Hub on site, with no internet, using a local xlsx writer | scope interview Q18 |
-| The step list is project data loaded into `steps` at setup, not schema | interface spec, Glossary; R63 |
-| One role, one capability map, no RBAC, one SAT per Hub, so form routes carry no SAT id | scope interview Q9; assumption A6 |
-| Runtime has no AI, no OCR and no model call; "AI application" is not the title of the deliverable | scope interview Q11 and Q12 |
-| The contract pack in `architecture/contracts/` is normative for shapes, errors, audit, capabilities and dependencies; the interface spec is normative for routes and payloads | plan 1.1, 26 November 2026 |
-| `content_sha` uses the canonical JSON envelope and SHA-256 in `contracts/content-sha.md`; three vectors are acceptance tests | plan 1.1; R20 |
-| A seal writes an `edition_step` snapshot, so a sealed edition re-renders exactly and does not depend on a later revision | plan 1.1; R17, R21 |
-| Ids are one format: a type prefix plus a UUIDv7, e.g. `st_0193…`, `ed_0193…`; steps and evidence are client-generated, editions, amendments, requests and jobs are server-generated | plan 1.1; interface spec, Conventions |
-| A screenshot request binds a `slot_id`; the tool posts PNG as base64 JSON; the evidence row uses the step's current revision | plan 1.1; R29, R30 |
-| The browser hashes with `hash-wasm`, not `crypto.subtle`, because v1 is HTTP and WebCrypto needs a secure context | plan 1.1; D14; `contracts/dependencies.md` |
-| The runtime and build set is pinned in `contracts/dependencies.md`, including native Windows builds of SQLite, argon2 and sharp | plan 1.1; WP-1.1.1, WP-1.1.7 |
-| A spec agent may decide only `D1`–`D8`; every other contract question is a plan change | plan 1.1, `00 § Specification handoff` |
+| R1 outputs a docx SAT report; the ACC bundle is R2 | D-01; Summary row 21 is wrong |
+| Hub-only, always connected on the site intranet; the Hub keeps the database and evidence files; no tablet local store, no sync, no cloud | D-02 |
+| No seal, edition or amendment in R1; deferred to R2 with a design seam so R2 adds tables and routes without a rewrite | D-03 |
+| The engineer defines the report format in the builder; the builder is R1 | D-04; WBS `R1.5–R1.21` |
+| The JSON template is the builder's stored output, never hand-authored | D-05 |
+| SCADA evidence is manual in R1; an external Windows tool posts to a Hub inbox over REST; the tool is tracked elsewhere | D-06 |
+| No claim or lease; shared contribution; independent save and merge; a revision check stops lost updates | D-07 |
+| One project row, multiple SAT reports; schema ready for more; R1 seeds one | D-08 |
+| Evidence is soft-removed; bytes are kept | D-09 |
+| Minimal activity log; per-record attribution; no 34-action audit vocabulary, no audit UI | D-10 |
+| No images or video embedded in the report; the evidence tree is the archive | D-11 |
+| Evidence hierarchy and naming per `contracts/evidence-layout.md`; `Site/` and `SCADA/` keep the types apart | D-12 |
+| Removed evidence moves to `_Removed/`; a removed item folder moves to `<Form>/_Removed/<ItemNo>_<Tag>/` | D-13 |
+| The report lists evidence filenames per item; the `S…-F…-item` prefix makes them globally unique; no evidence index | D-14 |
+| Form completion is explicit and gated by `Ready to complete`; item `Ready` is computed; an edit after `Complete` reopens the form | D-15 |
+| Signature is a layout placeholder only | D-16 |
+| One engineer role, local accounts, bearer token for the capture tool, no admin UI | D-17 |
+| Inbox uses multipart, metadata, bearer token, `Idempotency-Key`, and returns `201` with an inbox id | D-18 |
+| Limits per the NFR table | D-19 |
+| The report follows the latest template version; pinning is R2 | D-20 |
+| A template change soft-deactivates removed columns and items, keeps their data, moves removed item evidence to `_Removed/` | D-21 |
+| Progress counts Ready or Complete items; report status is the four-value set | D-22 |
+| The docx is generated on demand, not stored | assumption 3, O-04 |
+| Sub-forms are supported | assumption 1 |
+| Item values are JSON keyed by `column_id`; items and evidence are normalised rows | assumption 5, O-02 |
+| Form-level evidence uses `_FormEvidence` for both types | O-03 |
+| A report cannot be deleted or archived in R1 | O-05 |
+| The report includes every active form in the report | assumption 7 |
+| Test items are added through the builder; the pilot sample is seeded by setup | R1.35, R1.36, O-07 |
+| SQLite behind a repository module; no SQL in route handlers; WAL and a busy timeout | carried from v1.1, D-18 |
+| The contract pack in `architecture/contracts/` is normative for shapes, errors, activity, capabilities and dependencies; the interface spec is normative for routes and payloads | plan 1.1 convention |
+| Ids are one format: a type prefix plus a UUIDv7, e.g. `itm_0193…`, `evd_0193…` | carried from v1.1 |
 
 ## Delegated
 
-Module and file layout, internal interfaces, test strategy, CI wiring, logging, client component structure, sheet geometry constants and user-facing copy are handed to the receiving team. See `06` for the rows, their deciders and their phases. They are not restated here.
+Module and file layout, internal interfaces, test strategy, CI wiring, logging, client component structure, docx layout constants and user-facing copy are handed to the receiving team. See `06`. They are not restated here.

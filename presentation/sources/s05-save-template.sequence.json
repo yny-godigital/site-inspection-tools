@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S5: generate, save the template, modify with impact",
+    "subtitle": "R1.18-R1.20, R1.32: immutable versions, impact preview, soft-deactivate",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s05-save-template.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "on the site intranet",
+      "icon": "person"
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Browser app",
+      "sublabel": "served by the Hub"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite, WAL",
+      "explanation": "Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."
+    },
+    {
+      "id": "tree",
+      "type": "database",
+      "label": "Evidence tree",
+      "sublabel": "filesystem",
+      "explanation": "Human-readable folders per contracts/evidence-layout.md. The one writer is the evidence service; _Removed/ keeps removed bytes."
+    }
+  ],
+  "segments": [
+    {
+      "label": "Save",
+      "from": 156,
+      "to": 324
+    },
+    {
+      "label": "Modify with impact",
+      "from": 324,
+      "to": 576
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "engineer",
+      "to": "client",
+      "y": 170,
+      "label": "Save Configuration",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "client",
+      "to": "api",
+      "y": 198,
+      "label": "POST /templates",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "name": "...",
+          "payload": "..."
+        }
+      }
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "store",
+      "y": 226,
+      "label": "validate payload against template.schema.json",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "api",
+      "to": "store",
+      "y": 254,
+      "label": "insert immutable template_version",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "api",
+      "to": "client",
+      "y": 282,
+      "label": "201 template_id, version 1",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "client",
+      "y": 310,
+      "label": "report details with the generated structure",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "engineer",
+      "to": "client",
+      "y": 338,
+      "label": "later: Modify Template",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "engineer",
+      "to": "client",
+      "y": 366,
+      "label": "edit payload; request the impact",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "client",
+      "to": "api",
+      "y": 394,
+      "label": "POST /reports/{id}/template/impact",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m10",
+      "from": "api",
+      "to": "client",
+      "y": 422,
+      "label": "removed columns, removed items, evidence to move",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "engineer",
+      "to": "client",
+      "y": 450,
+      "label": "confirm destructive changes",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "client",
+      "to": "api",
+      "y": 478,
+      "label": "POST /reports/{id}/template/apply",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m13",
+      "from": "api",
+      "to": "store",
+      "y": 506,
+      "label": "new version; soft-deactivate removed columns and items",
+      "variant": "default"
+    },
+    {
+      "id": "m14",
+      "from": "api",
+      "to": "tree",
+      "y": 534,
+      "label": "move removed item folders to _Removed/",
+      "variant": "default",
+      "note": "Values and rows are kept; nothing is deleted"
+    },
+    {
+      "id": "m15",
+      "from": "api",
+      "to": "client",
+      "y": 562,
+      "label": "200 template_version 2",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "engineer",
+      "from": 162,
+      "to": 458,
+      "type": "external"
+    },
+    {
+      "participant": "client",
+      "from": 162,
+      "to": 570,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 190,
+      "to": 570,
+      "type": "backend"
+    },
+    {
+      "participant": "store",
+      "from": 218,
+      "to": 514,
+      "type": "database"
+    },
+    {
+      "participant": "tree",
+      "from": 526,
+      "to": 542,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Versions",
+      "items": [
+        "Every Save Configuration creates a new immutable template_version",
+        "The report follows the latest version; pinning is R2",
+        "A base-version mismatch returns 409 config_changed"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Destructive changes",
+      "items": [
+        "The impact dry-run names removed columns, items and evidence folders",
+        "Confirmation is required before apply",
+        "Removed item evidence moves under <Form>/_Removed/<ItemNo>_<Tag>/"
+      ]
+    }
+  ]
+}

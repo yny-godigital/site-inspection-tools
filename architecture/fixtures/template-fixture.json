@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "name": "Pilot sample SAT template",
+  "description": "Seeded pilot sample: two sections, one form with a sub-form, one form without. Editable by the engineer after seeding.",
+  "page": {
+    "default_orientation": "portrait",
+    "overrides": [
+      { "scope": "form", "scope_id": "frm_cx3_functional", "orientation": "landscape" }
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec_general",
+      "section_no": "1",
+      "name": "General Information",
+      "sequence": 1,
+      "fields": [
+        { "id": "fld_project", "name": "Project Name", "data_type": "text", "sequence": 1, "predefined": true, "predefined_value": "Pilot Site Revamp" },
+        { "id": "fld_date", "name": "Test Date", "data_type": "date", "sequence": 2, "predefined": false },
+        { "id": "fld_engineer", "name": "Test Engineer", "data_type": "text", "sequence": 3, "predefined": false }
+      ],
+      "narrative": {
+        "objectives": "Record the general information of the site acceptance test.",
+        "procedures": "Fill in the test date and the responsible engineer before execution starts.",
+        "acceptance_criteria": "All general fields are completed."
+      },
+      "forms": []
+    },
+    {
+      "id": "sec_commissioning",
+      "section_no": "3",
+      "name": "Commissioning",
+      "sequence": 2,
+      "fields": [],
+      "narrative": {
+        "objectives": "Demonstrate that the commissioned instruments and loops behave as specified.",
+        "procedures": "Execute each instrument check and loop test in sequence and record results with evidence.",
+        "acceptance_criteria": "Every instrument check passes or carries an approved remark."
+      },
+      "forms": [
+        {
+          "id": "frm_cx2_instrument",
+          "form_no": "3.2",
+          "name": "Cx2 Instrument Check",
+          "sequence": 1,
+          "headers": [
+            { "id": "hdr_unit", "name": "Unit", "data_type": "text", "sequence": 1, "predefined": true, "predefined_value": "Area 100" },
+            { "id": "hdr_loop", "name": "Loop Reference", "data_type": "text", "sequence": 2, "predefined": false }
+          ],
+          "columns": [
+            { "id": "col_tag", "name": "Instrument Tag", "data_type": "text", "sequence": 1, "role": "predefined", "editable": false, "required": false },
+            { "id": "col_desc", "name": "Description", "data_type": "text", "sequence": 2, "role": "predefined", "editable": false, "required": false },
+            { "id": "col_reading", "name": "Reading", "data_type": "number", "sequence": 3, "role": "result", "editable": true, "required": true },
+            { "id": "col_unit", "name": "Unit", "data_type": "select", "sequence": 4, "role": "result", "editable": true, "required": true, "options": ["bar", "degC", "m3/h"] },
+            { "id": "col_result", "name": "Result", "data_type": "select", "sequence": 5, "role": "result", "editable": true, "required": true, "options": ["Pass", "Fail"] }
+          ],
+          "remarks": { "enabled": true },
+          "evidence": {
+            "site": { "enabled": true, "level": "item", "required_for_ready": true },
+            "scada": { "enabled": true, "level": "item", "required_for_ready": false }
+          },
+          "signature": { "enabled": true, "label": "Engineer signature", "lines": 2 }
+        },
+        {
+          "id": "frm_cx3_functional",
+          "form_no": "3.3",
+          "name": "Cx3 Functional Loop Test",
+          "sequence": 2,
+          "headers": [
+            { "id": "hdr_system", "name": "System", "data_type": "text", "sequence": 1, "predefined": true, "predefined_value": "Wellhead Control" }
+          ],
+          "columns": [
+            { "id": "col_step", "name": "Step", "data_type": "text", "sequence": 1, "role": "predefined", "editable": false, "required": false },
+            { "id": "col_expected", "name": "Expected", "data_type": "text", "sequence": 2, "role": "predefined", "editable": false, "required": false },
+            { "id": "col_observed", "name": "Observed", "data_type": "text", "sequence": 3, "role": "result", "editable": true, "required": true },
+            { "id": "col_status", "name": "Status", "data_type": "select", "sequence": 4, "role": "result", "editable": true, "required": true, "options": ["OK", "Not OK"] }
+          ],
+          "remarks": { "enabled": true },
+          "evidence": {
+            "site": { "enabled": true, "level": "form", "required_for_ready": false },
+            "scada": { "enabled": true, "level": "form", "required_for_ready": false }
+          },
+          "signature": { "enabled": false },
+          "sub_forms": [
+            {
+              "id": "sbf_valve",
+              "form_no": "3.3.1",
+              "name": "Valve Stroking",
+              "sequence": 1,
+              "headers": [],
+              "columns": [
+                { "id": "col_sbf_travel", "name": "Travel %", "data_type": "number", "sequence": 1, "role": "result", "editable": true, "required": true },
+                { "id": "col_sbf_pass", "name": "Pass", "data_type": "boolean", "sequence": 2, "role": "result", "editable": true, "required": true }
+              ],
+              "remarks": { "enabled": false },
+              "evidence": {
+                "site": { "enabled": true, "level": "item", "required_for_ready": false },
+                "scada": { "enabled": false, "level": "item" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

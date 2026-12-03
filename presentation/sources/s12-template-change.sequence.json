@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S12: template change while working",
+    "subtitle": "R1.33: detect, sync or continue, compatibility at save",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s12-template-change.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "on the site intranet",
+      "icon": "person"
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Browser app",
+      "sublabel": "served by the Hub"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite, WAL",
+      "explanation": "Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."
+    }
+  ],
+  "segments": [
+    {
+      "label": "Detect",
+      "from": 156,
+      "to": 240
+    },
+    {
+      "label": "Continue",
+      "from": 240,
+      "to": 408
+    },
+    {
+      "label": "Sync",
+      "from": 408,
+      "to": 520
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "api",
+      "y": 170,
+      "label": "GET /reports/{id}/version (poller)",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "api",
+      "to": "client",
+      "y": 198,
+      "label": "template_version 2, config_changed_at",
+      "variant": "return"
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "client",
+      "y": 226,
+      "label": "notify: the change affects the current form",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m4",
+      "from": "engineer",
+      "to": "client",
+      "y": 254,
+      "label": "choose Continue Current Test",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "api",
+      "to": "client",
+      "y": 282,
+      "label": "banner stays visible",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "engineer",
+      "to": "client",
+      "y": 310,
+      "label": "Save against the removed column",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "client",
+      "to": "api",
+      "y": 338,
+      "label": "PUT /items/{itemId}/values",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "api",
+      "to": "store",
+      "y": 366,
+      "label": "compatibility check against the latest structure",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "client",
+      "y": 394,
+      "label": "409 incompatible_save + columns",
+      "variant": "return",
+      "note": "Nothing is overwritten or discarded"
+    },
+    {
+      "id": "m10",
+      "from": "engineer",
+      "to": "client",
+      "y": 422,
+      "label": "choose Sync Changes Now",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "client",
+      "to": "api",
+      "y": 450,
+      "label": "confirm: unsaved information will be discarded",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "client",
+      "to": "api",
+      "y": 478,
+      "label": "reload the affected screen",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "api",
+      "to": "client",
+      "y": 506,
+      "label": "latest structure",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "engineer",
+      "from": 246,
+      "to": 430,
+      "type": "external"
+    },
+    {
+      "participant": "client",
+      "from": 162,
+      "to": 514,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 162,
+      "to": 514,
+      "type": "backend"
+    },
+    {
+      "participant": "store",
+      "from": 358,
+      "to": 374,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The choice",
+      "items": [
+        "Sync Changes Now discards unsaved information, only after confirmation",
+        "Continue Current Test keeps working with a visible banner",
+        "Unsaved information is never auto-overwritten"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "At save time",
+      "items": [
+        "Compatible information saves before the refresh",
+        "Incompatible information is refused, naming the affected columns, items or evidence",
+        "A superseded form returns 409 config_changed and offers the choice"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Detection",
+      "items": [
+        "The client polls the cheap version route",
+        "Notification is scoped to what changed"
+      ]
+    }
+  ]
+}

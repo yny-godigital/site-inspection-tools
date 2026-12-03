@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S14: install, accounts and the inbox token",
+    "subtitle": "WP-1.1.6: migrate, seed, issue, fixture",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s14-setup.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "tool",
+      "type": "external",
+      "label": "Capture tool",
+      "sublabel": "tracked elsewhere",
+      "icon": "external"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite, WAL",
+      "explanation": "Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."
+    }
+  ],
+  "segments": [
+    {
+      "label": "Setup",
+      "from": 156,
+      "to": 324
+    },
+    {
+      "label": "Idempotency",
+      "from": 324,
+      "to": 380
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "tool",
+      "to": "api",
+      "y": 170,
+      "label": "run the setup command",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "api",
+      "to": "store",
+      "y": 198,
+      "label": "run migrations on an empty database",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "api",
+      "to": "store",
+      "y": 226,
+      "label": "seed one project, engineer accounts",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "api",
+      "to": "store",
+      "y": 254,
+      "label": "issue the inbox bearer token (stored hashed)",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "api",
+      "to": "store",
+      "y": 282,
+      "label": "load the pilot sample template and items as a fixture",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "api",
+      "to": "tool",
+      "y": 310,
+      "label": "setup report: accounts + token",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "tool",
+      "to": "api",
+      "y": 338,
+      "label": "run setup again",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "api",
+      "to": "tool",
+      "y": 366,
+      "label": "idempotent: one project, same accounts, same fixture",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "tool",
+      "from": 162,
+      "to": 374,
+      "type": "external"
+    },
+    {
+      "participant": "api",
+      "from": 162,
+      "to": 374,
+      "type": "backend"
+    },
+    {
+      "participant": "store",
+      "from": 190,
+      "to": 290,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What setup seeds",
+      "items": [
+        "One project row (the schema is ready for more)",
+        "Local engineer accounts; the inbox token for the tool",
+        "The pilot sample template and test items"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Install",
+      "items": [
+        "Minimal install/run package; no backup or restore command",
+        "Runs on a clean Windows machine with no internet",
+        "The docx follows the latest template version, so seeding is enough"
+      ]
+    }
+  ]
+}

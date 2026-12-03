@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "S8: site evidence: upload, place, remove",
+    "subtitle": "R1.27, R1.29: multiple files, preview, tree naming, soft remove",
+    "locale": "en",
+    "output": "plan-2026-11-25-sat-poc-v1/presentation/s08-site-evidence.html",
+    "parentHref": "index.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "engineer",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "on the site intranet",
+      "icon": "person"
+    },
+    {
+      "id": "client",
+      "type": "frontend",
+      "label": "Browser app",
+      "sublabel": "served by the Hub"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Hub API",
+      "sublabel": "one capability check"
+    },
+    {
+      "id": "tree",
+      "type": "database",
+      "label": "Evidence tree",
+      "sublabel": "filesystem",
+      "explanation": "Human-readable folders per contracts/evidence-layout.md. The one writer is the evidence service; _Removed/ keeps removed bytes."
+    }
+  ],
+  "segments": [
+    {
+      "label": "Capture",
+      "from": 156,
+      "to": 296
+    },
+    {
+      "label": "Multiple",
+      "from": 296,
+      "to": 408
+    },
+    {
+      "label": "Remove",
+      "from": 408,
+      "to": 520
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "engineer",
+      "to": "client",
+      "y": 170,
+      "label": "Camera or Upload in the Site area",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "engineer",
+      "to": "client",
+      "y": 198,
+      "label": "preview, then OK",
+      "variant": "default",
+      "note": "Cancel discards the pending capture only"
+    },
+    {
+      "id": "m3",
+      "from": "client",
+      "to": "api",
+      "y": 226,
+      "label": "POST /evidence (multipart)",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "kind": "site",
+          "scope": "item",
+          "item_id": "itm_..."
+        }
+      }
+    },
+    {
+      "id": "m4",
+      "from": "api",
+      "to": "tree",
+      "y": 254,
+      "label": "create folders, write bytes, keep sha256",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "api",
+      "to": "client",
+      "y": 282,
+      "label": "201 evidence_id, path, filename",
+      "variant": "return",
+      "note": "S03-F3.2-012_PT-101_SITE_20261202-143000_a1b2c3d4.jpg"
+    },
+    {
+      "id": "m6",
+      "from": "engineer",
+      "to": "client",
+      "y": 310,
+      "label": "upload a second photo",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "client",
+      "to": "api",
+      "y": 338,
+      "label": "POST /evidence",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "api",
+      "to": "tree",
+      "y": 366,
+      "label": "reuse the folder",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "api",
+      "to": "client",
+      "y": 394,
+      "label": "201 second file",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "engineer",
+      "to": "client",
+      "y": 422,
+      "label": "remove one file",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "client",
+      "to": "api",
+      "y": 450,
+      "label": "DELETE /evidence/{id}",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m12",
+      "from": "api",
+      "to": "tree",
+      "y": 478,
+      "label": "move bytes to the nearest _Removed/",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "api",
+      "to": "client",
+      "y": 506,
+      "label": "200, row marked removed",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "engineer",
+      "from": 162,
+      "to": 430,
+      "type": "external"
+    },
+    {
+      "participant": "client",
+      "from": 162,
+      "to": 514,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 218,
+      "to": 514,
+      "type": "backend"
+    },
+    {
+      "participant": "tree",
+      "from": 246,
+      "to": 486,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The tree is the archive",
+      "items": [
+        "<Project>/<Report>/<Section>_<Name>/<Form>_<Name>/<Item>_<Tag>/Site/",
+        "The S...-F...-item prefix makes filenames globally unique",
+        "The 8-char hash stops overwrites; metadata lives in the row"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Removal",
+      "items": [
+        "Bytes move to _Removed/, never deleted",
+        "The other files and their metadata are untouched",
+        "Evidence can be saved without any test results"
+      ]
+    }
+  ]
+}

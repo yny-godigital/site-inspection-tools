@@ -8,3 +8,7 @@ architecture/*.finalize.json
 architecture/*.finalize-summary.json
 architecture/*.browser-check.json
 
+presentation/s*.delivery.json
+presentation/s*.finalize.json
+presentation/s*.finalize-summary.json
+presentation/s*.browser-check.json

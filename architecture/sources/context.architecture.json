@@ -2,239 +2,121 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SAT PoC v1: who touches it",
-    "subtitle": "Standalone product, unnamed client, one site, no internet",
+    "title": "SAT PoC v1 R1: who touches it",
+    "subtitle": "One site-local Hub, always connected on the site intranet, no cloud",
     "output": "architecture/context.html",
     "locale": "en",
     "quality_profile": "showcase"
   },
   "components": [
     {
-      "id": "engineer",
+      "id": "engineers",
       "type": "external",
-      "label": "Engineer",
-      "sublabel": "2 or 3 on site",
+      "label": "Engineers",
+      "sublabel": "up to 10 concurrent",
       "icon": "person",
-      "pos": [
-        40,
-        180
-      ],
-      "size": [
-        120,
-        60
-      ]
+      "pos": [40, 160],
+      "size": [130, 60]
     },
     {
       "id": "tablet",
       "type": "frontend",
-      "label": "Browser client",
-      "sublabel": "served by the Hub",
-      "pos": [
-        230,
-        180
-      ],
-      "size": [
-        150,
-        64
-      ]
+      "label": "Browser app",
+      "sublabel": "tablet or desktop, no install",
+      "pos": [220, 180],
+      "size": [160, 64]
     },
     {
       "id": "hub",
       "type": "backend",
-      "label": "Hub",
-      "sublabel": "consolidate, compile",
-      "pos": [
-        440,
-        180
-      ],
-      "size": [
-        150,
-        64
-      ]
+      "label": "SIT Hub",
+      "sublabel": "web app + API + docx",
+      "pos": [420, 120],
+      "size": [150, 64]
     },
     {
-      "id": "bundle",
+      "id": "evidence",
       "type": "database",
-      "label": "SAT bundle",
-      "sublabel": "xlsx + evidence",
-      "pos": [
-        640,
-        180
-      ],
-      "size": [
-        150,
-        64
-      ]
+      "label": "Evidence tree",
+      "sublabel": "human-readable, on the Hub",
+      "pos": [420, 240],
+      "size": [150, 64]
     },
     {
-      "id": "acc",
-      "type": "external",
-      "label": "ACC",
-      "sublabel": "acceptance portal",
-      "pos": [
-        840,
-        180
-      ],
-      "size": [
-        130,
-        64
-      ]
-    },
-    {
-      "id": "signer",
-      "type": "external",
-      "label": "Signer",
-      "sublabel": "accepts the SAT",
-      "icon": "person",
-      "pos": [
-        1020,
-        180
-      ],
-      "size": [
-        120,
-        60
-      ]
+      "id": "records",
+      "type": "database",
+      "label": "Record store",
+      "sublabel": "SQLite",
+      "pos": [600, 120],
+      "size": [150, 60]
     },
     {
       "id": "captool",
       "type": "external",
-      "label": "SCADA capture tool",
-      "sublabel": "Jien Ming's app",
-      "pos": [
-        440,
-        60
-      ],
-      "size": [
-        150,
-        60
-      ]
+      "label": "External capture tool",
+      "sublabel": "Windows, SCADA side, tracked elsewhere",
+      "pos": [800, 120],
+      "size": [170, 64]
     },
     {
-      "id": "whatsapp",
-      "type": "external",
-      "label": "WhatsApp",
-      "sublabel": "share action",
-      "pos": [
-        440,
-        300
-      ],
-      "size": [
-        150,
-        56
-      ]
+      "id": "inbox",
+      "type": "database",
+      "label": "Capture inbox",
+      "sublabel": "staging, consumed on attach",
+      "pos": [600, 240],
+      "size": [150, 64]
     },
     {
-      "id": "customer",
+      "id": "bundles",
       "type": "external",
-      "label": "Customer",
-      "sublabel": "daily summary",
-      "icon": "person",
-      "pos": [
-        640,
-        300
-      ],
-      "size": [
-        140,
-        60
-      ]
+      "label": "Report + evidence bundle",
+      "sublabel": "assembled by hand",
+      "pos": [1010, 180],
+      "size": [180, 64]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "SAT PoC v1",
-      "wraps": [
-        "tablet",
-        "hub",
-        "bundle"
-      ]
+      "label": "R1 scope — the Hub keeps everything",
+      "wraps": ["hub", "records", "evidence", "inbox"]
     }
   ],
   "connections": [
-    {
-      "id": "operates",
-      "from": "engineer",
-      "to": "tablet",
-      "label": "operates",
-      "variant": "emphasis"
-    },
-    {
-      "id": "sync",
-      "from": "tablet",
-      "to": "hub",
-      "label": "sync"
-    },
-    {
-      "id": "compile",
-      "from": "hub",
-      "to": "bundle",
-      "label": "compile"
-    },
-    {
-      "id": "upload",
-      "from": "bundle",
-      "to": "acc",
-      "label": "upload",
-      "variant": "emphasis"
-    },
-    {
-      "id": "accepts",
-      "from": "acc",
-      "to": "signer",
-      "label": "signs"
-    },
-    {
-      "id": "trigger",
-      "from": "hub",
-      "to": "captool",
-      "label": "trigger",
-      "fromSide": "top",
-      "toSide": "bottom",
-      "variant": "dashed"
-    },
-    {
-      "id": "summary",
-      "from": "hub",
-      "to": "whatsapp",
-      "label": "summary",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "variant": "dashed"
-    },
-    {
-      "id": "shared",
-      "from": "whatsapp",
-      "to": "customer",
-      "label": "shared",
-      "variant": "dashed"
-    }
+    { "id": "operates", "from": "engineers", "to": "tablet", "label": "operate", "variant": "emphasis" },
+    { "id": "http", "from": "tablet", "to": "hub", "label": "~30 routes, session cookie", "variant": "emphasis" },
+    { "id": "rec", "from": "hub", "to": "records", "label": "reports, items, activity" },
+    { "id": "ev", "from": "hub", "to": "evidence", "label": "site + SCADA files" },
+    { "id": "post", "from": "captool", "to": "inbox", "label": "POST /inbox/capture", "variant": "emphasis" },
+    { "id": "attach", "from": "inbox", "to": "hub", "label": "attach", "variant": "default" },
+    { "id": "download", "from": "hub", "to": "bundles", "label": "docx download; files copied by hand", "variant": "dashed" }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "What the PoC proves",
+      "title": "What R1 proves",
       "items": [
-        "One real SAT captured offline on a real site",
-        "Consolidated across two or three engineers",
-        "Compiled into an upload-ready bundle, put into ACC by a person, accepted by the signer"
+        "Define the SAT format in the app and execute it on tablets",
+        "Results and evidence save independently and merge",
+        "Governed evidence tree; A4 docx with filenames, no embedded images"
       ]
     },
     {
       "dot": "amber",
-      "title": "What it deliberately is not",
+      "title": "What R1 is not",
       "items": [
-        "Not an AI application: no model, no vision, no inference cost",
-        "Not connected to SCALE: the platform does not exist yet",
-        "Not offline: site Wi-Fi is assumed for December; no Wi-Fi is v2"
+        "No seal, edition, amendment, ACC bundle, cloud, sync or offline session",
+        "No claim or lease: shared contribution with a revision check",
+        "No AI, no OCR, no model call at run time"
       ]
     },
     {
-      "dot": "rose",
-      "title": "Where the date comes from",
+      "dot": "emerald",
+      "title": "The external tool boundary",
       "items": [
-        "Site access and the signer's availability are outside CTI's control",
-        "The sample SAT form gates the template engine",
-        "Platform capacity, not developer capacity, is the binding constraint today"
+        "The capture tool posts screenshots and recordings to the inbox over REST",
+        "The tool is tracked elsewhere; only the Hub side is specified here",
+        "The engineer attaches inbox files in the app; manual upload also works"
       ]
     }
   ]
