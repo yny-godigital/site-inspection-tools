@@ -4,7 +4,7 @@ Normative for the REST leg from the Hub to the external Windows capture tool. So
 
 ## Direction
 
-The engineer triggers from the browser through the Hub. The Hub never auto-triggers: there is no unattended EPO capture, no polling and no request expiry in R1. A request that never receives a file stays `sent` and is visible in the request history; the tool's recording cap is the only automatic bound.
+The engineer triggers from the browser through the Hub. The Hub never auto-triggers: there is no unattended EPO capture, no polling and no request expiry in R1. A request that never receives a file stays `sent` for a screenshot and `recording` for a started recording and is visible in the request history; the tool's recording cap is the only automatic bound.
 
 ## Endpoint (on the tool)
 

@@ -91,7 +91,7 @@ In-tool SCADA screenshot and screen recording capture runs in the browser and up
 |---|---|---|---|---|
 | `POST /capture-requests` | trigger the external capture tool: screenshot, or start/stop a recording | `{capture_kind}` (`screenshot`/`recording_start`/`recording_stop`), `scope` (`form`/`item`), `form_id` or `item_id`, `request_id` (required for `recording_stop`: the id the start returned) | `201 {"request_id","capture_kind","state"}` — `sent` for a screenshot, `recording` for a start | 404 `not_found`, 422 `validation_error`, 502 `capture_tool_unavailable` (details name the cause: unreachable, bad token, already recording, no active recording, capture source unavailable, tool error) |
 
-The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed in `contracts/capture-trigger.md`. The tool posts the finished file back through `POST /inbox/capture` with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` in the request history.
+The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed in `contracts/capture-trigger.md`. The tool posts the finished file back through `POST /inbox/capture` with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history.
 
 ### Form completion
 
@@ -106,8 +106,8 @@ An edit (values save or evidence change) to any item of a Complete form reopens 
 
 | Route | Purpose | Request | Success | Errors |
 |---|---|---|---|---|
-| `POST /inbox/capture` | external tool posts a file | multipart: `file`; fields `capture_type` (`screenshot`/`screen_recording`), `captured_at`, `tool_version`, `window_title`, `note`; header `Idempotency-Key` | `201 {"inbox_id"}`; same key returns the same id | 401 `unauthorized`, 409 `idem_conflict`, 413, 415 |
-| `GET /inbox` | unconsumed inbox items | — | `200 [{"inbox_id","filename","capture_type","captured_at","tool_version","window_title","note","received_at"}]` | — |
+| `POST /inbox/capture` | external tool posts a file | multipart: `file`; fields `capture_type` (`screenshot`/`screen_recording`), `captured_at`, `tool_version`, `window_title`, `note`, `request_id` (when triggered); header `Idempotency-Key` | `201 {"inbox_id"}`; same key returns the same id | 401 `unauthorized`, 409 `idem_conflict`, 413, 415 |
+| `GET /inbox` | unconsumed inbox items | — | `200 [{"inbox_id","filename","capture_type","captured_at","tool_version","window_title","note","request_id","received_at"}]` | — |
 | `POST /inbox/{inboxItemId}/attach` | attach an inbox file as evidence | `{"kind","scope","form_id" or "item_id","captured_at"?}` | `201 {"evidence_id","path","filename"}` — item marked consumed | 409 `inbox_consumed`, 404 |
 | `DELETE /inbox/{inboxItemId}` | discard an inbox file (bytes kept in a `_Discarded/` folder) | — | `204` | 409 `inbox_consumed` |
 

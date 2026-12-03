@@ -34,7 +34,7 @@ Not delegated, because reversing costs more or crosses a boundary: the API contr
 | O-07 | How the pilot sample is seeded | setup loads a template and one sample report with items; the engineer can edit | hub developer | nothing |
 | O-08 | Which docx library | `docx` (npm) unless the build finds a blocker; see `contracts/dependencies.md` | hub developer | WP-1.5.1 start |
 | O-09 | HEIC conversion library on the client | `heic2any` or equivalent; one dependency pin | client developer | WP-1.3.4 |
-| O-10 | Inbox `_Discarded/` folder location | sibling of the inbox staging root | hub developer | nothing |
+| O-10 | Inbox `_Discarded/` folder location | `<EvidenceRoot>/_Inbox/_Discarded/`, under the inbox staging folder | hub developer | nothing |
 | O-11 | Transport for in-tool screen recording | HTTPS with a site certificate on the site intranet; HTTP on the developer machine. The browser capture API needs a secure context | platform | WP-1.3.8 start; confirm before P3 ends |
 
 None of these blocks P1. O-08, O-09 and O-11 are one-way doors only if the chosen path cannot handle the pilot's real files or devices; test with one real HEIC photo, one real SCADA screen recording and one real screenshot before P3 ends.

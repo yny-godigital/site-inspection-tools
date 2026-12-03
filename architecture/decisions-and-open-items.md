@@ -36,7 +36,7 @@ Carried from the plan's `06 § Open questions`. None blocks P1.
 | O-07 | Pilot sample seeding | setup loads a fixture; engineer can edit | WP-1.1.6 |
 | O-08 | docx library | `docx` (npm) unless blocked | WP-1.5.1 |
 | O-09 | HEIC conversion library | `heic2any` or equivalent; test with one real HEIC before P3 ends | WP-1.3.4 |
-| O-10 | Inbox `_Discarded/` location | sibling of the inbox staging root | WP-1.4.2 |
+| O-10 | Inbox `_Discarded/` location | `<EvidenceRoot>/_Inbox/_Discarded/`, under the inbox staging folder | WP-1.4.2 |
 | O-11 | Transport for in-tool screen recording | HTTPS with a site certificate on the site intranet; HTTP on the developer machine. The browser capture API needs a secure context | WP-1.3.8 |
 
 ## WBS corrections open with the BA

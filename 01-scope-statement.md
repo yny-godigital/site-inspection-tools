@@ -30,19 +30,19 @@ After R1, an engineer can:
 
 | Not doing | Reason |
 |---|---|
-| ACC bundle, manifest, compile, upload | R2 (D-01) |
-| Seal, edition, amendment, content hashing, report version pinning | R2 (D-03, D-20); the design seam stays so R2 adds tables and routes without a rewrite |
-| Cloud, SIT Cloud, sync, offline sessions, tablet local database | Always connected on the site intranet (D-02) |
-| Claim, lease, 12-hour expiry | Not in the WBS; shared contribution with a revision check instead (D-07) |
-| Unattended EPO-triggered capture; streamed/chunked upload; auto-attach of triggered captures; request expiry or retry automation; joint conformance test with the real tool | Capture is manual or engineer-triggered; the Hub triggers the external tool over REST and the tool posts results to the inbox for manual attach; conformance testing with the real tool stays with the tool team (D-06, revised) |
+| ACC bundle, manifest, compile, upload | R2 (D-02) |
+| Seal, edition, amendment, content hashing, report version pinning | R2 (D-04, D-20); the design seam stays so R2 adds tables and routes without a rewrite |
+| Cloud, SIT Cloud, sync, offline sessions, tablet local database | Always connected on the site intranet (D-03) |
+| Claim, lease, 12-hour expiry | Not in the WBS; shared contribution with a revision check instead (D-08) |
+| Unattended EPO-triggered capture; streamed/chunked upload; auto-attach of triggered captures; request expiry or retry automation; joint conformance test with the real tool | Capture is manual or engineer-triggered; the Hub triggers the external tool over REST and the tool posts results to the inbox for manual attach; conformance testing with the real tool stays with the tool team (D-07, revised) |
 | AI/OCR extraction, AI-assisted setup, model calls | R3 / R2 (Summary sheet) |
 | Admin, RBAC, project membership, WhatsApp, share progress | R2 / future |
 | Report deletion or archiving | R2 (O-05) |
 | Backup and restore | Cut (D-26) |
-| Images or video embedded in the report | The evidence tree is the archive (D-11) |
+| Images or video embedded in the report | The evidence tree is the archive (D-12) |
 | Signature capture or e-signature | Layout placeholder only (D-16) |
-| Instrument-list importer, CLI standard-format import | Items are configured in the builder or seeded (D-04, A6) |
-| Multi-project hosting (more than the one seeded project row) | R2; schema ready, data not (D-08) |
+| Instrument-list importer, CLI standard-format import | Items are configured in the builder or seeded (D-05, A6) |
+| Multi-project hosting (more than the one seeded project row) | R2; schema ready, data not (D-09) |
 | Dates, budget, capacity, site logistics, sign-off | Non-technical (D-24) |
 
 ## Deferred

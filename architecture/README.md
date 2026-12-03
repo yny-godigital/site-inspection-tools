@@ -4,7 +4,7 @@
 
 One folder: five diagrams (context, deployment, components, logical, item/form states) plus the interface spec, the build plan, the decisions register, the contract pack and the fixtures.
 
-Built 24 November 2026 from the architecture alignment interview; revised 25–26 November 2026 (web-first, HTTP screenshot flow, contract pack); **rescoped 2 December 2026 to the R1 pilot scope** — the claim/lease/seal/bundle architecture is retired and the engineer-defined template builder, the capture inbox and the docx generator replace it.
+Built 24 November 2026 from the architecture alignment interview; revised 25–26 November 2026 (web-first, HTTP screenshot flow, contract pack); rescoped 2 December 2026 to the R1 pilot scope; tightened 3 December 2026 (2.1: report rows, base version, template-scoped preview, in-tool recording, narrative, prefill flag, API-only log); extended 3 December 2026 (2.2: capture-trigger integration) — the claim/lease/seal/bundle architecture is retired and the engineer-defined template builder, the capture inbox with trigger client, and the docx generator replace it.
 
 Scope is the R1 pilot: one site intranet, one project row, many SAT reports, always connected, no AI in the loop.
 

@@ -60,7 +60,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | D2 | Attach and discard | attach creates evidence and consumes; second attach → 409; discard keeps bytes |
 | D3 | Unsaved-changes guard | prompt on navigate-away; Stay/Discard; failed save keeps protection |
 | D4 | Connection-loss handling | Hub down: banner, retained screen, refused save, retained edit; Hub back: save succeeds |
-| D5 | Capture trigger client and request store | against the mock capture tool: trigger returns 201 with the request row `sent` (the tool leg answers 202), the tool's inbox POST carries the `request_id` and the request becomes `arrived`; unreachable tool → 502 `capture_tool_unavailable` with the cause, request stays `sent` |
+| D5 | Capture trigger client and request store | against the mock capture tool: trigger returns 201 with the request row `sent` for a screenshot and `recording` for a start (the tool leg answers 202), the tool's inbox POST carries the `request_id` and the request becomes `arrived`; unreachable tool → 502 `capture_tool_unavailable` with the cause, request stays `sent` or `recording` |
 | D6 | SCADA trigger controls | Trigger Screenshot and Start/Stop Recording drive the mock tool; recording indicator; cause messages with in-app capture and upload available |
 
 ## Phase E — Report output (P5)

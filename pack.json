@@ -19,27 +19,27 @@
     },
     {
       "file": "01-scope-statement.md",
-      "sha256": "bf3170a73844ac7fbe3569131e7de1b572d25c93d6ac8d8e7085f84c3bea932b"
+      "sha256": "ca6cc25c94d35ac5569eca3512379867589e08c7bc210c27209ef053595d82d4"
     },
     {
       "file": "02-requirements.md",
-      "sha256": "f319d1c622572ede60b3d4d66f52649ebbc4de5abf63f946e2cd9d50e433ee90"
+      "sha256": "9dfea57db6b122c54a92ae717aff08b96112d03d5708b49c95db066667555805"
     },
     {
       "file": "03-architecture.md",
-      "sha256": "7976249864bbc8b2012763d9ffadecb73fcef04484493bb313314a874221fda4"
+      "sha256": "df78d017421fd80835dd5cffa17830a9eb7abfbae9798e2c0e265966b46e9ec1"
     },
     {
       "file": "04-design.md",
-      "sha256": "fbb9e93e858e992f900bdda686e23c6c32f7384dfafb338ea352e58eb9aa2893"
+      "sha256": "388d57f8e2aeae198b189fb4b16b47766635f559e2309f7bd76b39549cda211a"
     },
     {
       "file": "05-phases-wbs.md",
-      "sha256": "815e30cf37a8f428e23c308963cfc2584aef6bf035c1d0e36f2a36003879c1dc"
+      "sha256": "6a5dd5e2833f505dd06096b911b9521402f7c40c87d0435071a5f0a7c7459a91"
     },
     {
       "file": "06-delegated-and-open.md",
-      "sha256": "825633ddd2a514faed3c8ced66c7293011b41597973e800448ccd1738a1214b0"
+      "sha256": "ad9ed44c4410ef0b17240e9a81be333a73d228e5f9e00055d8dce8bfbc44f45e"
     }
   ],
   "non_functional": [
@@ -59,7 +59,7 @@
       "id": "R34",
       "kind": "retention",
       "target": "nothing physically deleted; soft delete + _Removed/",
-      "source": "D-09, D-21"
+      "source": "D-10, D-21"
     },
     {
       "id": "R4",

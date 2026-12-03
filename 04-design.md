@@ -189,7 +189,7 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | 16 | Test items are report rows, not template content; a template apply deactivates items under removed forms/sub-forms and never creates or removes rows directly. |
 | 17 | A column with `prefill_required` flags an item that lacks a source value; `required` is a separate Ready rule. |
 | 18 | In-tool SCADA screenshot and screen recording use the browser capture API and require a secure context; when capture is unavailable, upload and inbox remain. |
-| 19 | Triggered captures return through the inbox and attach manually; the Hub never auto-attaches, never retries a trigger and runs no request expiry — a request with no file stays `sent` in the request history. |
+| 19 | Triggered captures return through the inbox and attach manually; the Hub never auto-attaches, never retries a trigger and runs no request expiry — a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history. |
 
 ## Failure states
 
@@ -211,7 +211,7 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | Template apply | payload invalid | 422 `template_invalid` with the schema path |
 | Inbox capture | same key, different bytes | 409 `idem_conflict` |
 | Inbox attach | already consumed | 409 `inbox_consumed` |
-| Trigger | tool unreachable, bad token or tool rejection | 502 `capture_tool_unavailable` with the cause; the request stays `sent`; in-app capture and upload remain |
+| Trigger | tool unreachable, bad token or tool rejection | 502 `capture_tool_unavailable` with the cause; the request stays `sent` or `recording`; in-app capture and upload remain |
 | Trigger | recording start while the tool already records | 502 `capture_tool_unavailable` with cause `already_recording` at press time |
 | Trigger | stop without an active recording | 502 `capture_tool_unavailable` with cause `no_active_recording` |
 | Any | unexpected exception | the one error shape, `internal_error`, no stack trace |
@@ -234,7 +234,7 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | `POST /reports/{reportId}/template/impact` | SC5, SC13 | S5 |
 | `POST /reports/{reportId}/template/apply` | SC13 | S5, S12 |
 | `GET /reports/{reportId}/version` | SC14 (poller) | S12 |
-| `GET /reports/{reportId}/activity` | — (API only) | S7 |
+| `GET /reports/{reportId}/activity` | — (API only) | — |
 | `GET /reports/{reportId}/sections/{sectionId}` | SC7 | S7 |
 | `GET /forms/{formId}` | SC8 | S7, S10 |
 | `GET /subforms/{subFormId}` | SC8 | S7 |

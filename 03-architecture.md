@@ -68,7 +68,7 @@ Removed from the previous architecture: queue worker, compile worker, ACC adapte
 | `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, values (JSON), status, active, removed_at, removed_by | values keyed by `column_id` |
 | `evidence` | id, item_id or form_id, kind (`site`/`scada`), path, filename, sha256, mime, bytes, captured_at, uploaded_by, removed_at, removed_by | metadata only; bytes never enter the database |
 | `inbox_item` | id, path, filename, sha256, capture_type, captured_at, tool_version, window_title, note, request_id, received_at, consumed_at, idem_key | consumed on attach; `request_id` links a triggered capture |
-| `capture_request` | id (`crq_`), report_id, form_id or item_id, capture_kind, state (`sent`/`arrived`), requested_at, stopped_at, inbox_id | `sent` has no timeout; `arrived` links the inbox item |
+| `capture_request` | id (`crq_`), report_id, form_id or item_id, capture_kind, state (`sent`/`recording` → `arrived`), requested_at, stopped_at, inbox_id | `sent` (screenshot) or `recording` (started recording) has no timeout; `arrived` links the inbox item |
 | `activity` | at, actor, entity, entity_id, action, detail | minimal vocabulary in `contracts/activity-actions.md` |
 | `user` | id, username, display_name, role, password_hash, active | local accounts, one role |
 | `session` | id, user_id, created_at | server-side; restart invalidates all |
@@ -101,8 +101,8 @@ Rules:
 | Pixel cap | none | D-19, R82 |
 | Screen capture | browser screen-capture API and MediaRecorder; secure context required (O-11) | D-30 |
 | Recording caps | same as video caps (500 MB, 10 minutes, MP4/MOV) | R82, D-19 |
-| Availability | single process on the site machine; a restart is a planned interruption and logs everyone out | D-02 |
-| Retention | nothing physically deleted | R34, D-09 |
+| Availability | single process on the site machine; a restart is a planned interruption and logs everyone out | D-03 |
+| Retention | nothing physically deleted | R34, D-10 |
 
 ## Environments
 
@@ -117,19 +117,19 @@ There is no staging environment and no cloud environment.
 
 | Decision | Source |
 |---|---|
-| R1 outputs a docx SAT report; the ACC bundle is R2 | D-01; Summary row 21 is wrong |
-| Hub-only, always connected on the site intranet; the Hub keeps the database and evidence files; no tablet local store, no sync, no cloud | D-02 |
-| No seal, edition or amendment in R1; deferred to R2 with a design seam so R2 adds tables and routes without a rewrite | D-03 |
-| The engineer defines the report format in the builder; the builder is R1 | D-04; WBS `R1.5–R1.21` |
-| The JSON template is the builder's stored output, never hand-authored | D-05 |
-| SCADA capture is manual or engineer-triggered in R1; the Hub triggers the external Windows tool over REST and the tool posts results to a Hub inbox; the tool itself is tracked elsewhere | D-06 (revised 2.2) |
-| No claim or lease; shared contribution; independent save and merge; a revision check stops lost updates | D-07 |
-| One project row, multiple SAT reports; schema ready for more; R1 seeds one | D-08 |
-| Evidence is soft-removed; bytes are kept | D-09 |
-| Minimal activity log; per-record attribution; no 34-action audit vocabulary, no audit UI | D-10 |
-| No images or video embedded in the report; the evidence tree is the archive | D-11 |
-| Evidence hierarchy and naming per `contracts/evidence-layout.md`; `Site/` and `SCADA/` keep the types apart | D-12 |
-| Removed evidence moves to `_Removed/`; a removed item folder moves to `<Form>/_Removed/<ItemNo>_<Tag>/` | D-13 |
+| Standalone product, outside Project SCALE; no SSM identifiers | D-01 |
+| R1 outputs a docx SAT report; the ACC bundle is R2 | D-02; Summary row 21 is wrong |
+| Hub-only, always connected on the site intranet; the Hub keeps the database and evidence files; no tablet local store, no sync, no cloud | D-03 |
+| No seal, edition or amendment in R1; deferred to R2 with a design seam so R2 adds tables and routes without a rewrite | D-04 |
+| The engineer defines the report format in the builder; the builder is R1 | D-05; WBS `R1.5–R1.21` |
+| The JSON template is the builder's stored output, never hand-authored | D-06 |
+| SCADA capture is manual or engineer-triggered in R1; the Hub triggers the external Windows tool over REST and the tool posts results to a Hub inbox; the tool itself is tracked elsewhere | D-07 (revised 2.2) |
+| No claim or lease; shared contribution; independent save and merge; a revision check stops lost updates | D-08 |
+| One project row, multiple SAT reports; schema ready for more; R1 seeds one | D-09 |
+| Evidence is soft-removed; bytes are kept in `_Removed/`; a removed item folder moves to `<Form>/_Removed/<ItemNo>_<Tag>/` | D-10 |
+| Minimal activity log; per-record attribution; no 34-action audit vocabulary, no audit UI | D-11 |
+| No images or video embedded in the report; the evidence tree is the archive | D-12 |
+| Evidence hierarchy and naming per `contracts/evidence-layout.md`; `Site/` and `SCADA/` keep the types apart | D-13 |
 | The report lists evidence filenames per item; the `S…-F…-item` prefix makes them globally unique; no evidence index | D-14 |
 | Form completion is explicit and gated by `Ready to complete`; item `Ready` is computed; an edit after `Complete` reopens the form | D-15 |
 | Signature is a layout placeholder only | D-16 |
@@ -139,6 +139,10 @@ There is no staging environment and no cloud environment.
 | The report follows the latest template version; pinning is R2 | D-20 |
 | A template change soft-deactivates removed columns and schema elements, keeps their data, deactivates items under removed forms/sub-forms and moves their evidence to `_Removed/` | D-21 |
 | Progress counts Ready or Complete items; report status is the four-value set | D-22 |
+| The pilot has a demo target; it is not a full delivery; dates, team size and capacity stay out of the plan documents | D-23 |
+| The plan is technical only; dates, budget, capacity, site logistics and sign-off are removed | D-24 |
+| No effort bands, estimate summaries or capacity tables; estimation is developer work | D-25 |
+| Minimal install/run package; backup and restore cut | D-26 |
 | The docx is generated on demand, not stored | A5 |
 | Sub-forms are supported | A3 |
 | Item values are JSON keyed by `column_id`; items and evidence are normalised rows | A4, O-02 |

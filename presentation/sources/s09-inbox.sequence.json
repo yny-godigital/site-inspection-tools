@@ -207,7 +207,7 @@
       "from": "api",
       "to": "store",
       "y": 478,
-      "label": "request row, state sent",
+      "label": "request row, state sent/recording",
       "variant": "default"
     },
     {
