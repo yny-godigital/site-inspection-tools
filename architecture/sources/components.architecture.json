@@ -13,91 +13,202 @@
       "id": "client",
       "type": "frontend",
       "label": "Browser client",
-      "sublabel": "list, builder, execution, inbox",
-      "pos": [40, 160],
-      "size": [170, 70]
+      "sublabel": "list, builder, execution, capture, inbox",
+      "pos": [
+        40,
+        160
+      ],
+      "size": [
+        170,
+        70
+      ]
     },
     {
       "id": "api",
       "type": "backend",
       "label": "Hub API",
       "sublabel": "~34 routes, one capability check",
-      "pos": [270, 160],
-      "size": [150, 70]
+      "pos": [
+        270,
+        160
+      ],
+      "size": [
+        150,
+        70
+      ]
     },
     {
       "id": "repo",
       "type": "backend",
       "label": "Repository module",
       "sublabel": "the only SQL; transactions",
-      "pos": [480, 260],
-      "size": [150, 60]
+      "pos": [
+        480,
+        260
+      ],
+      "size": [
+        150,
+        60
+      ]
     },
     {
       "id": "db",
       "type": "database",
       "label": "Record store",
       "sublabel": "SQLite",
-      "pos": [480, 380],
-      "size": [140, 60]
+      "pos": [
+        480,
+        380
+      ],
+      "size": [
+        140,
+        60
+      ]
     },
     {
       "id": "evstore",
       "type": "database",
       "label": "Evidence store",
       "sublabel": "tree writer, sha256, _Removed",
-      "pos": [480, 30],
-      "size": [150, 64]
+      "pos": [
+        480,
+        30
+      ],
+      "size": [
+        150,
+        64
+      ]
     },
     {
       "id": "tplstore",
       "type": "database",
       "label": "Template store",
       "sublabel": "immutable versions",
-      "pos": [270, 380],
-      "size": [140, 60]
+      "pos": [
+        270,
+        380
+      ],
+      "size": [
+        140,
+        60
+      ]
     },
     {
       "id": "docx",
       "type": "backend",
       "label": "Docx generator",
       "sublabel": "A4, on demand, streamed",
-      "pos": [270, 30],
-      "size": [140, 60]
+      "pos": [
+        270,
+        30
+      ],
+      "size": [
+        140,
+        60
+      ]
     },
     {
       "id": "inbox",
       "type": "backend",
       "label": "Capture inbox",
       "sublabel": "token + idempotency staging",
-      "pos": [480, 160],
-      "size": [150, 60]
+      "pos": [
+        480,
+        160
+      ],
+      "size": [
+        150,
+        60
+      ]
     },
     {
       "id": "captool",
       "type": "external",
       "label": "External capture tool",
       "sublabel": "tracked elsewhere",
-      "pos": [680, 160],
-      "size": [160, 60]
+      "pos": [
+        680,
+        160
+      ],
+      "size": [
+        160,
+        60
+      ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
       "label": "Hub process",
-      "wraps": ["api", "repo", "db", "evstore", "tplstore", "docx", "inbox"]
+      "wraps": [
+        "api",
+        "repo",
+        "db",
+        "evstore",
+        "tplstore",
+        "docx",
+        "inbox"
+      ]
     }
   ],
   "connections": [
-    { "id": "routes", "from": "client", "to": "api", "label": "JSON + multipart", "variant": "emphasis" },
-    { "id": "sql", "from": "api", "to": "repo", "label": "all writes and reads", "fromSide": "bottom", "toSide": "top" },
-    { "id": "tables", "from": "repo", "to": "db", "label": "records, activity, auth" },
-    { "id": "tpl", "from": "repo", "to": "tplstore", "label": "versions" },
-    { "id": "files", "from": "api", "to": "evstore", "label": "bytes + rows", "fromSide": "top", "toSide": "left" },
-    { "id": "inboxfiles", "from": "inbox", "to": "evstore", "label": "move on attach", "variant": "dashed" },
-    { "id": "gen", "from": "api", "to": "docx", "label": "latest version + saved data", "fromSide": "top", "toSide": "bottom" },
-    { "id": "tool", "from": "captool", "to": "inbox", "label": "POST /inbox/capture", "variant": "emphasis" }
+    {
+      "id": "routes",
+      "from": "client",
+      "to": "api",
+      "label": "JSON + multipart",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sql",
+      "from": "api",
+      "to": "repo",
+      "label": "all writes and reads",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "tables",
+      "from": "repo",
+      "to": "db",
+      "label": "records, activity, auth"
+    },
+    {
+      "id": "tpl",
+      "from": "repo",
+      "to": "tplstore",
+      "label": "versions"
+    },
+    {
+      "id": "files",
+      "from": "api",
+      "to": "evstore",
+      "label": "bytes + rows",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "inboxfiles",
+      "from": "inbox",
+      "to": "evstore",
+      "label": "move on attach",
+      "variant": "dashed"
+    },
+    {
+      "id": "gen",
+      "from": "api",
+      "to": "docx",
+      "label": "latest version + saved data",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "tool",
+      "from": "captool",
+      "to": "inbox",
+      "label": "POST /inbox/capture",
+      "variant": "emphasis"
+    }
   ],
   "cards": [
     {

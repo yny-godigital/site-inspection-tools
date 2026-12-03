@@ -1,41 +1,49 @@
 {
   "pack": "sat-poc-v1",
   "title": "SAT PoC v1 \u2014 R1 pilot, site-local SIT Hub",
-  "version": "2.0",
+  "version": "2.1",
   "status": "ready",
-  "date": "2026-12-02",
+  "date": "2026-12-03",
+  "source_artifacts": [
+    "architecture/README.md (decisions, structure)",
+    "architecture/architecture-v1-interface-spec.md (routes, payloads, states, build order)",
+    "architecture/build-plan.md (task-level done-when checks)",
+    "architecture/decisions-and-open-items.md (decisions and open items register)",
+    "architecture/contracts/ (template schema, evidence layout, capture inbox, activity actions, error catalogue, capabilities, dependencies)",
+    "architecture/fixtures/ (template fixture, sample report, sample evidence, change case)"
+  ],
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "ea7e043fa482dac2b65534d424570a3a1a5dbbb0a29619a3b70f183618a0121c"
+      "sha256": "5523c39652882055613d1a9640a33e93f25e7114e7e02cb40f468eeadad38d9a"
     },
     {
       "file": "01-scope-statement.md",
-      "sha256": "c195419ddc3bbb6756daef6699358e2ac2200d7273052b839adfca43cbd09d2f"
+      "sha256": "649359712faf3fc6d70c615fe21bf67a350085ddeb4b790c1a165a9b6fe7a472"
     },
     {
       "file": "02-requirements.md",
-      "sha256": "fa7836108f3e7c31e2b61aab0876a4ce93c8c0c4c06c77a6057e049d3708216c"
+      "sha256": "9a815eb8bd7c7c6cc0bc1059e2fdf7e41b0639e9b5f122dca1b4c1dff10c79ec"
     },
     {
       "file": "03-architecture.md",
-      "sha256": "b42b623a8e489ffccc3f97cd84cb10007135a0863b7aadacbc296ce0d48ec5a4"
+      "sha256": "9f3d0e52b93b9d9f43d9eb5d15f712369ce4375be4c345670055e723bed7fe77"
     },
     {
       "file": "04-design.md",
-      "sha256": "0c884b64920481ed7e5fcd213daa5e006b3f4fbf013096ac2955ea63701aedb9"
+      "sha256": "bd260c5ab0c0c1f93605f98e041e4f595de14bc52e3ee1279cb86bc06ff76bec"
     },
     {
       "file": "05-phases-wbs.md",
-      "sha256": "99862d2e0043d0bab5f4ab206e5298e85ce9712c38c2ca28c4148f673a02e58a"
+      "sha256": "0b722eeaa87444f6054b48c25868c28dfb60f8d6f02229eaba4b10206c1cf500"
     },
     {
       "file": "06-delegated-and-open.md",
-      "sha256": "6eab97f390c84ee497ef63168b810c71c5e3329281819b3bad250cd7da764d70"
+      "sha256": "6dbd490c2b02508564135f6dd23ea1783368c50fad427c8faa161ac939088124"
     },
     {
       "file": "07-wbs-corrections.md",
-      "sha256": "b197abadf78a92cae577ef3f65ee3a41f24d1a4a3ce595239742cd7cf4ca485a"
+      "sha256": "01582ef4e24746236d49d942bfa1f215de1789ec39b2af11c0e44946959e7d76"
     }
   ],
   "non_functional": [
@@ -47,14 +55,8 @@
     },
     {
       "id": "R83",
-      "kind": "latency",
-      "target": "p95 under 300 ms for report list and item screen at 2,000 active items",
-      "source": "D-19, 02 NFR table"
-    },
-    {
-      "id": "R83",
-      "kind": "concurrency",
-      "target": "10 engineers",
+      "kind": "performance",
+      "target": "p95 under 300 ms for report list and item screen at 2,000 active items; 10 concurrent engineers",
       "source": "D-19, 02 NFR table"
     },
     {
@@ -81,7 +83,7 @@
     },
     {
       "id": "P3",
-      "outcome": "Execution: navigation, search, item save with revision conflict, site evidence with the tree, form completion and progress"
+      "outcome": "Execution: navigation, search, item save with revision conflict, site evidence with the tree, SCADA screenshot and screen recording, form completion and progress"
     },
     {
       "id": "P4",

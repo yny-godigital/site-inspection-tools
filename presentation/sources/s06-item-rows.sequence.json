@@ -204,7 +204,8 @@
       "title": "Soft delete",
       "items": [
         "Deleted items vanish from lists, searches and progress",
-        "Their values and evidence rows stay in the database"
+        "Their values and evidence rows stay in the database",
+        "Removing an item moves its evidence folder to _Removed/"
       ]
     }
   ]

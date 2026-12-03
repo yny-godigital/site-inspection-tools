@@ -16,8 +16,8 @@ One capability check per route; no handler reads a role directly. The token neve
 | Route | engineer | capture |
 |---|---|---|
 | `POST /auth/login`, `POST /auth/logout`, `GET /me` | login/logout open; `/me` needs a session | — |
-| `GET /templates`, `POST /templates`, `GET /templates/{id}`, `GET /templates/{id}/versions` | yes | — |
-| `GET /reports`, `POST /reports`, `GET /reports/{id}`, `POST /reports/{id}/structure/preview`, `POST /reports/{id}/template/impact`, `POST /reports/{id}/template/apply`, `GET /reports/{id}/version`, `GET /reports/{id}/activity`, `GET /reports/{id}/docx` | yes | — |
+| `GET /templates`, `POST /templates`, `GET /templates/{id}`, `GET /templates/{id}/versions`, `POST /templates/preview` | yes | — |
+| `GET /reports`, `POST /reports`, `GET /reports/{id}`, `POST /reports/{id}/template/impact`, `POST /reports/{id}/template/apply`, `GET /reports/{id}/version`, `GET /reports/{id}/activity`, `GET /reports/{id}/docx` | yes | — |
 | `GET /reports/{id}/sections/{sectionId}`, `GET /forms/{formId}`, `GET /subforms/{subFormId}`, `GET /items/{itemId}`, `GET /reports/{id}/items/search` | yes | — |
 | `PUT /items/{itemId}/values`, `PUT /items/{itemId}`, `POST /forms/{formId}/items`, `DELETE /items/{itemId}` | yes | — |
 | `POST /evidence`, `GET /evidence/{id}/file`, `DELETE /evidence/{id}` | yes | — |

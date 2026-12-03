@@ -2,7 +2,7 @@
 
 ## Decisions (this package)
 
-The decision table lives in `README.md § Decisions` (D1–D26, rescoped 2026-12-02). This file is the register: what each decision replaced, and what stays open.
+The decision table lives in `README.md § Decisions` (D1–D33, rescoped 2026-12-02 and tightened 2026-12-03). This file is the register: what each decision replaced, and what stays open.
 
 | Decision | Replaces (from v1.1) | Status |
 |---|---|---|
@@ -18,6 +18,8 @@ The decision table lives in `README.md § Decisions` (D1–D26, rescoped 2026-12
 | D15 Ready-to-complete / Complete / reopen | claim → submit → form ready | decided |
 | D20 follow latest template version | schema pinning at form creation | decided |
 | D25 no estimates in the plan | effort bands, capacity check, calendar | decided |
+
+Decisions added in 2.1 (no v1.1 predecessor): D27 items are report rows; D28 template apply carries `base_version`; D29 preview is template-scoped and the report is created after Save Configuration; D30 in-tool SCADA recording is R1; D31 narrative and page orientation are builder configuration; D32 columns carry `prefill_required`; D33 activity log is API-only with 11 pairs / 9 actions.
 
 ## Open items
 
@@ -35,7 +37,8 @@ Carried from the plan's `06 § Open questions`. None blocks P1.
 | O8 | docx library | `docx` (npm) unless blocked | WP-1.5.1 |
 | O9 | HEIC conversion library | `heic2any` or equivalent; test with one real HEIC before P3 ends | WP-1.3.4 |
 | O10 | Inbox `_Discarded/` location | sibling of the inbox staging root | WP-1.4.2 |
+| O11 | Transport for in-tool screen recording | HTTPS with a site certificate on the site intranet; HTTP on the developer machine. The browser capture API needs a secure context | WP-1.3.8 |
 
 ## WBS corrections open with the BA
 
-Tracked in `02 § Trace to WBS corrections` (10 items: wrong release on report generation, EPO release, four duplicate id pairs, R2 year, blank releases, offline contradiction, R2 overlap, missing acceptance criteria, missing NFRs, signature without a requirement). The plan traces nothing to the uncorrected rows.
+Tracked in `07-wbs-corrections.md` (10 items: Summary row 21, EPO release, R2 year, offline clauses, R2 template overlap, missing acceptance criteria, missing NFRs, signature without a requirement, `RXXXX` placeholder, and the recording scope now closed with the BA). The plan traces nothing to the uncorrected rows.

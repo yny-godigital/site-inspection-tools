@@ -14,115 +14,286 @@
       "type": "backend",
       "label": "Auth module",
       "sublabel": "accounts, sessions, capability check",
-      "pos": [60, 40],
-      "size": [170, 60]
+      "pos": [
+        60,
+        40
+      ],
+      "size": [
+        170,
+        60
+      ]
     },
     {
       "id": "routes",
       "type": "backend",
       "label": "Route layer",
       "sublabel": "~34 routes, error shape, activity hook",
-      "pos": [60, 160],
-      "size": [170, 64]
+      "pos": [
+        60,
+        160
+      ],
+      "size": [
+        170,
+        64
+      ]
     },
     {
       "id": "reportsvc",
       "type": "backend",
       "label": "Report service",
       "sublabel": "list, create, details, progress",
-      "pos": [300, 40],
-      "size": [150, 60]
+      "pos": [
+        300,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
     },
     {
       "id": "buildersvc",
       "type": "backend",
       "label": "Builder service",
       "sublabel": "payload validate, impact, apply",
-      "pos": [300, 160],
-      "size": [150, 64]
+      "pos": [
+        300,
+        160
+      ],
+      "size": [
+        150,
+        64
+      ]
     },
     {
       "id": "execsvc",
       "type": "backend",
       "label": "Execution service",
       "sublabel": "save, merge, revision, ready, complete",
-      "pos": [300, 280],
-      "size": [160, 64]
+      "pos": [
+        300,
+        280
+      ],
+      "size": [
+        160,
+        64
+      ]
     },
     {
       "id": "evidsvc",
       "type": "backend",
       "label": "Evidence service",
-      "sublabel": "upload, tree naming, soft remove",
-      "pos": [530, 280],
-      "size": [160, 64]
+      "sublabel": "upload, capture, tree, soft remove",
+      "pos": [
+        530,
+        280
+      ],
+      "size": [
+        160,
+        64
+      ]
     },
     {
       "id": "inboxsvc",
       "type": "backend",
       "label": "Inbox service",
       "sublabel": "idempotency, attach, discard",
-      "pos": [530, 160],
-      "size": [150, 64]
+      "pos": [
+        530,
+        160
+      ],
+      "size": [
+        150,
+        64
+      ]
     },
     {
       "id": "docxsvc",
       "type": "backend",
       "label": "Docx service",
       "sublabel": "latest version + saved data",
-      "pos": [530, 40],
-      "size": [150, 60]
+      "pos": [
+        530,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
     },
     {
       "id": "repo",
       "type": "backend",
       "label": "Repository",
       "sublabel": "the only SQL, transactions",
-      "pos": [300, 400],
-      "size": [160, 56]
+      "pos": [
+        300,
+        400
+      ],
+      "size": [
+        160,
+        56
+      ]
     },
     {
       "id": "db",
       "type": "database",
       "label": "SQLite",
       "sublabel": "all tables",
-      "pos": [300, 500],
-      "size": [140, 52]
+      "pos": [
+        300,
+        500
+      ],
+      "size": [
+        140,
+        52
+      ]
     },
     {
       "id": "tree",
       "type": "database",
       "label": "Evidence tree",
       "sublabel": "filesystem",
-      "pos": [530, 400],
-      "size": [140, 56]
+      "pos": [
+        530,
+        400
+      ],
+      "size": [
+        140,
+        56
+      ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
       "label": "Hub internals: services call the repository; only the evidence service writes files",
-      "wraps": ["auth", "routes", "reportsvc", "buildersvc", "execsvc", "evidsvc", "inboxsvc", "docxsvc", "repo", "tree"]
+      "wraps": [
+        "auth",
+        "routes",
+        "reportsvc",
+        "buildersvc",
+        "execsvc",
+        "evidsvc",
+        "inboxsvc",
+        "docxsvc",
+        "repo",
+        "tree"
+      ]
     }
   ],
   "connections": [
-    { "id": "login", "from": "auth", "to": "routes", "label": "guards every route", "variant": "emphasis" },
-    { "id": "r1", "from": "routes", "to": "reportsvc", "label": "list, details" },
-    { "id": "r2", "from": "routes", "to": "buildersvc", "label": "builder" },
-    { "id": "r3", "from": "routes", "to": "execsvc", "label": "save" },
-    { "id": "r4", "from": "routes", "to": "evidsvc", "label": "upload" },
-    { "id": "r5", "from": "routes", "to": "inboxsvc", "label": "inbox" },
-    { "id": "r6", "from": "routes", "to": "docxsvc", "label": "generate" },
-    { "id": "e1", "from": "execsvc", "to": "evidsvc", "label": "evidence rules for Ready", "fromSide": "left", "toSide": "left", "variant": "dashed" },
-    { "id": "i1", "from": "inboxsvc", "to": "evidsvc", "label": "attach moves file", "variant": "dashed", "fromSide": "top", "toSide": "top" },
-    { "id": "w1", "from": "reportsvc", "to": "repo", "label": "" },
-    { "id": "w2", "from": "buildersvc", "to": "repo", "label": "" },
-    { "id": "w3", "from": "execsvc", "to": "repo", "label": "" },
-    { "id": "w4", "from": "evidsvc", "to": "repo", "label": "metadata rows" },
-    { "id": "w5", "from": "inboxsvc", "to": "repo", "label": "inbox rows" },
-    { "id": "w6", "from": "docxsvc", "to": "repo", "label": "read-only" },
-    { "id": "sql", "from": "repo", "to": "db", "label": "WAL", "variant": "emphasis" },
-    { "id": "f1", "from": "evidsvc", "to": "tree", "label": "the one writer", "variant": "emphasis" }
+    {
+      "id": "login",
+      "from": "auth",
+      "to": "routes",
+      "label": "guards every route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "r1",
+      "from": "routes",
+      "to": "reportsvc",
+      "label": "list, details"
+    },
+    {
+      "id": "r2",
+      "from": "routes",
+      "to": "buildersvc",
+      "label": "builder"
+    },
+    {
+      "id": "r3",
+      "from": "routes",
+      "to": "execsvc",
+      "label": "save"
+    },
+    {
+      "id": "r4",
+      "from": "routes",
+      "to": "evidsvc",
+      "label": "upload"
+    },
+    {
+      "id": "r5",
+      "from": "routes",
+      "to": "inboxsvc",
+      "label": "inbox"
+    },
+    {
+      "id": "r6",
+      "from": "routes",
+      "to": "docxsvc",
+      "label": "generate"
+    },
+    {
+      "id": "e1",
+      "from": "execsvc",
+      "to": "evidsvc",
+      "label": "evidence rules for Ready",
+      "fromSide": "left",
+      "toSide": "left",
+      "variant": "dashed"
+    },
+    {
+      "id": "i1",
+      "from": "inboxsvc",
+      "to": "evidsvc",
+      "label": "attach moves file",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "id": "w1",
+      "from": "reportsvc",
+      "to": "repo",
+      "label": ""
+    },
+    {
+      "id": "w2",
+      "from": "buildersvc",
+      "to": "repo",
+      "label": ""
+    },
+    {
+      "id": "w3",
+      "from": "execsvc",
+      "to": "repo",
+      "label": ""
+    },
+    {
+      "id": "w4",
+      "from": "evidsvc",
+      "to": "repo",
+      "label": "metadata rows"
+    },
+    {
+      "id": "w5",
+      "from": "inboxsvc",
+      "to": "repo",
+      "label": "inbox rows"
+    },
+    {
+      "id": "w6",
+      "from": "docxsvc",
+      "to": "repo",
+      "label": "read-only"
+    },
+    {
+      "id": "sql",
+      "from": "repo",
+      "to": "db",
+      "label": "WAL",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f1",
+      "from": "evidsvc",
+      "to": "tree",
+      "label": "the one writer",
+      "variant": "emphasis"
+    }
   ],
   "cards": [
     {

@@ -8,7 +8,7 @@ Normative files. A contract file changes only by plan amendment; a fixture chang
 | `evidence-layout.md` | the evidence tree, filename rule, sanitisation, `_Removed/` |
 | `capture-inbox.md` | the external tool's multipart POST, metadata, idempotency, errors |
 | `activity-actions.md` | the minimal activity vocabulary (11 pairs) |
-| `error-catalogue.md` | every error code, HTTP status and `details` shape (15 codes) |
+| `error-catalogue.md` | every error code, HTTP status and `details` shape (17 codes) |
 | `capabilities.md` | the engineer role, the capture token and the route map |
 | `dependencies.md` | the pinned runtime, client and build set |
 

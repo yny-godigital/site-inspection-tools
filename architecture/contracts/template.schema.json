@@ -77,6 +77,7 @@
         "role": { "enum": ["predefined", "result"], "description": "predefined = source/read-only content; result = execution input" },
         "editable": { "type": "boolean", "default": true, "description": "Applies to result columns during execution" },
         "required": { "type": "boolean", "default": false, "description": "Required for the item to reach Ready" },
+        "prefill_required": { "type": "boolean", "default": false, "description": "A source value must exist for this column before execution; the item-rows editor flags items that lack it" },
         "default_value": { "type": ["string", "number", "boolean", "null"] },
         "options": { "type": "array", "items": { "type": "string" } }
       },

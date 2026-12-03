@@ -8,7 +8,7 @@ One Hub on the site intranet, always connected, serving a browser app and a JSON
 
 ```
   engineer browser (tablet or desktop, no install)
-        |  HTTP, session cookie, ~30 routes
+        |  HTTP, session cookie, 34 routes
         v
   +---------------------------------+   REST, bearer token, multipart   +----------------------+
   |  SIT Hub  (Node 22, Windows)    | <------ POST /inbox/capture ----- |  external capture    |
@@ -40,7 +40,7 @@ There is no cloud path, no tablet local store, no sync, no offline session. Scop
 | Capture inbox | Token-protected multipart endpoint for the external tool; inbox list and attach | `inbox_item` | new |
 | Setup command | Migrates the schema, seeds one project, local accounts, the inbox token, and the pilot sample fixture | initial rows | new |
 | External capture tool | Out of scope; posts screenshot/recording files to the inbox over REST | its own files | existing, elsewhere |
-| Browser client | Report list, builder screens, execution navigation, item screen, evidence areas, inbox attach, unsaved-changes guard | in-page state only, never the record | new |
+| Browser client | Report list, builder screens (including narrative and page orientation), execution navigation, item screen, evidence areas, SCADA Start/Stop recording, inbox attach, unsaved-changes guard | in-page state only, never the record | new |
 
 Removed from the previous architecture: queue worker, compile worker, ACC adapter, cloud service, tablet local database, instrument-list importer, CLI format import.
 
@@ -48,8 +48,8 @@ Removed from the previous architecture: queue worker, compile worker, ACC adapte
 
 | System | Direction | Operation and payload shape | Auth | Failure mode | Limits |
 |---|---|---|---|---|---|
-| Engineer browser | in | ~30 routes; JSON bodies; evidence and inbox attach as multipart; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
-| External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`; `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked on the inbox routes only | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
+| Engineer browser | in | 34 routes; JSON bodies; evidence and inbox attach as multipart; SCADA screen capture and recording in the browser; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
+| External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`; `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked only on `POST /inbox/capture` | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
 | Engineer bundling | out | a person downloads the docx and copies the evidence tree by hand; no API call from the system | — | a person corrects the bundle by hand | — |
 
 ## Data
@@ -82,9 +82,9 @@ Rules:
 ## Auth and activity
 
 - Local accounts (`argon2`), one `engineer` role, server-side session cookie. A restart invalidates every session, which is planned behaviour.
-- The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on the inbox routes, never logged.
+- The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on `POST /inbox/capture`, never logged.
 - One capability check per route; no handler reads a role directly.
-- Minimal activity: one row per state change — create, save, remove, complete, reopen, attach, generate — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
+- Minimal activity: one row per state change using the closed vocabulary in `contracts/activity-actions.md` (11 pairs, 9 actions) — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
 
 ## NFR numbers
 
@@ -95,7 +95,9 @@ Rules:
 | Image caps | 20 MB JPEG/PNG/HEIC; HEIC converted client-side | R82, D-19 |
 | Video caps | 500 MB, 10 minutes, MP4/MOV | R82, D-19 |
 | Inbox caps | same; screenshot PNG up to 20 MB | R82, D-19 |
-| Pixel cap | none | D-19, R84 |
+| Pixel cap | none | D-19, R82 |
+| Screen capture | browser screen-capture API and MediaRecorder; secure context required (O-11) | D-30 |
+| Recording caps | same as video caps (500 MB, 10 minutes, MP4/MOV) | R82, D-19 |
 | Availability | single process on the site machine; a restart is a planned interruption and logs everyone out | D-02 |
 | Retention | nothing physically deleted | R34, D-09 |
 
@@ -132,16 +134,23 @@ There is no staging environment and no cloud environment.
 | Inbox uses multipart, metadata, bearer token, `Idempotency-Key`, and returns `201` with an inbox id | D-18 |
 | Limits per the NFR table | D-19 |
 | The report follows the latest template version; pinning is R2 | D-20 |
-| A template change soft-deactivates removed columns and items, keeps their data, moves removed item evidence to `_Removed/` | D-21 |
+| A template change soft-deactivates removed columns and schema elements, keeps their data, deactivates items under removed forms/sub-forms and moves their evidence to `_Removed/` | D-21 |
 | Progress counts Ready or Complete items; report status is the four-value set | D-22 |
-| The docx is generated on demand, not stored | assumption 3, O-04 |
-| Sub-forms are supported | assumption 1 |
-| Item values are JSON keyed by `column_id`; items and evidence are normalised rows | assumption 5, O-02 |
+| The docx is generated on demand, not stored | A5 |
+| Sub-forms are supported | A3 |
+| Item values are JSON keyed by `column_id`; items and evidence are normalised rows | A4, O-02 |
 | Form-level evidence uses `_FormEvidence` for both types | O-03 |
 | A report cannot be deleted or archived in R1 | O-05 |
-| The report includes every active form in the report | assumption 7 |
-| Test items are added through the builder; the pilot sample is seeded by setup | R1.35, R1.36, O-07 |
-| SQLite behind a repository module; no SQL in route handlers; WAL and a busy timeout | carried from v1.1, D-18 |
+| The report includes every active form in the report | A9 |
+| Test items are report rows; the template payload holds the format only | D-27 |
+| Template apply carries `base_version`; a stale base returns 409 `config_changed` | D-28 |
+| Structure preview is template-scoped (`POST /templates/preview`); `POST /reports` creates the report after Save Configuration | D-29 |
+| In-tool SCADA screenshot and Start/Stop screen recording are R1; the external tool remains for automated/other capture | D-30 |
+| Section narrative and page orientation are builder configuration, stored in the payload | D-31 |
+| Columns carry `prefill_required`; the item-rows editor flags missing source values | D-32 |
+| Activity log is API-only, with no audit UI; vocabulary is 11 pairs / 9 actions | D-33 |
+| Test items are configured on the report (SC12); the pilot sample is seeded by setup | R1.35, R1.36, O-07 |
+| SQLite behind a repository module; no SQL in route handlers; WAL and a busy timeout | carried from v1.1 |
 | The contract pack in `architecture/contracts/` is normative for shapes, errors, activity, capabilities and dependencies; the interface spec is normative for routes and payloads | plan 1.1 convention |
 | Ids are one format: a type prefix plus a UUIDv7, e.g. `itm_0193…`, `evd_0193…` | carried from v1.1 |
 

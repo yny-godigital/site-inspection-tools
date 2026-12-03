@@ -3,7 +3,7 @@
   "diagram_type": "sequence",
   "meta": {
     "title": "S5: generate, save the template, modify with impact",
-    "subtitle": "R1.18-R1.20, R1.32: immutable versions, impact preview, soft-deactivate",
+    "subtitle": "R1.18-R1.20, R1.34: immutable versions, impact preview, soft-deactivate",
     "locale": "en",
     "output": "plan-2026-11-25-sat-poc-v1/presentation/s05-save-template.html",
     "parentHref": "index.html",
@@ -48,12 +48,17 @@
     {
       "label": "Save",
       "from": 156,
-      "to": 324
+      "to": 296
+    },
+    {
+      "label": "Create report",
+      "from": 296,
+      "to": 464
     },
     {
       "label": "Modify with impact",
-      "from": 324,
-      "to": 576
+      "from": 464,
+      "to": 716
     }
   ],
   "messages": [
@@ -106,82 +111,138 @@
     },
     {
       "id": "m6",
-      "from": "api",
-      "to": "client",
+      "from": "client",
+      "to": "api",
       "y": 310,
-      "label": "report details with the generated structure",
-      "variant": "return"
+      "label": "POST /reports",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "project_id": "prj_...",
+          "code": "SAT-2026-002",
+          "description": "...",
+          "template_id": "tpl_..."
+        }
+      }
     },
     {
       "id": "m7",
-      "from": "engineer",
-      "to": "client",
+      "from": "api",
+      "to": "store",
       "y": 338,
-      "label": "later: Modify Template",
+      "label": "insert report; link the version",
       "variant": "default"
     },
     {
       "id": "m8",
-      "from": "engineer",
+      "from": "api",
       "to": "client",
       "y": 366,
+      "label": "201 report_id",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "engineer",
+      "to": "client",
+      "y": 394,
+      "label": "open the report details",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "client",
+      "to": "api",
+      "y": 422,
+      "label": "GET /reports/{id}",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "api",
+      "to": "client",
+      "y": 450,
+      "label": "details + generated structure",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "engineer",
+      "to": "client",
+      "y": 478,
+      "label": "later: Modify Template",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "engineer",
+      "to": "client",
+      "y": 506,
       "label": "edit payload; request the impact",
       "variant": "default"
     },
     {
-      "id": "m9",
+      "id": "m14",
       "from": "client",
       "to": "api",
-      "y": 394,
+      "y": 534,
       "label": "POST /reports/{id}/template/impact",
       "variant": "emphasis"
-    },
-    {
-      "id": "m10",
-      "from": "api",
-      "to": "client",
-      "y": 422,
-      "label": "removed columns, removed items, evidence to move",
-      "variant": "return"
-    },
-    {
-      "id": "m11",
-      "from": "engineer",
-      "to": "client",
-      "y": 450,
-      "label": "confirm destructive changes",
-      "variant": "default"
-    },
-    {
-      "id": "m12",
-      "from": "client",
-      "to": "api",
-      "y": 478,
-      "label": "POST /reports/{id}/template/apply",
-      "variant": "emphasis"
-    },
-    {
-      "id": "m13",
-      "from": "api",
-      "to": "store",
-      "y": 506,
-      "label": "new version; soft-deactivate removed columns and items",
-      "variant": "default"
-    },
-    {
-      "id": "m14",
-      "from": "api",
-      "to": "tree",
-      "y": 534,
-      "label": "move removed item folders to _Removed/",
-      "variant": "default",
-      "note": "Values and rows are kept; nothing is deleted"
     },
     {
       "id": "m15",
       "from": "api",
       "to": "client",
       "y": 562,
+      "label": "removed columns, deactivated items, affected items, evidence to move",
+      "variant": "return"
+    },
+    {
+      "id": "m16",
+      "from": "engineer",
+      "to": "client",
+      "y": 590,
+      "label": "confirm destructive changes",
+      "variant": "default"
+    },
+    {
+      "id": "m17",
+      "from": "client",
+      "to": "api",
+      "y": 618,
+      "label": "POST /reports/{id}/template/apply",
+      "variant": "emphasis",
+      "payload": {
+        "contentType": "application/json",
+        "sample": {
+          "base_version": 1,
+          "payload": "..."
+        }
+      }
+    },
+    {
+      "id": "m18",
+      "from": "api",
+      "to": "store",
+      "y": 646,
+      "label": "new version; soft-deactivate columns; deactivate items under removed sub-forms",
+      "variant": "default"
+    },
+    {
+      "id": "m19",
+      "from": "api",
+      "to": "tree",
+      "y": 674,
+      "label": "move deactivated item folders to _Removed/",
+      "variant": "default",
+      "note": "Values and rows are kept; nothing is deleted"
+    },
+    {
+      "id": "m20",
+      "from": "api",
+      "to": "client",
+      "y": 702,
       "label": "200 template_version 2",
       "variant": "return"
     }
@@ -190,31 +251,31 @@
     {
       "participant": "engineer",
       "from": 162,
-      "to": 458,
+      "to": 598,
       "type": "external"
     },
     {
       "participant": "client",
       "from": 162,
-      "to": 570,
+      "to": 710,
       "type": "frontend"
     },
     {
       "participant": "api",
       "from": 190,
-      "to": 570,
+      "to": 710,
       "type": "backend"
     },
     {
       "participant": "store",
       "from": 218,
-      "to": 514,
+      "to": 654,
       "type": "database"
     },
     {
       "participant": "tree",
-      "from": 526,
-      "to": 542,
+      "from": 666,
+      "to": 682,
       "type": "database"
     }
   ],
@@ -225,16 +286,17 @@
       "items": [
         "Every Save Configuration creates a new immutable template_version",
         "The report follows the latest version; pinning is R2",
-        "A base-version mismatch returns 409 config_changed"
+        "Apply sends base_version; a stale base returns 409 config_changed"
       ]
     },
     {
       "dot": "rose",
       "title": "Destructive changes",
       "items": [
-        "The impact dry-run names removed columns, items and evidence folders",
+        "The impact dry-run names removed columns, deactivated items, affected items and evidence folders",
         "Confirmation is required before apply",
-        "Removed item evidence moves under <Form>/_Removed/<ItemNo>_<Tag>/"
+        "Deactivated item evidence moves under <Form>/_Removed/<ItemNo>_<Tag>/",
+        "Items are report rows; template apply never removes rows directly"
       ]
     }
   ]

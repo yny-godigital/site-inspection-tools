@@ -58,12 +58,19 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 | D18 | Capture inbox: multipart, metadata, bearer token, `Idempotency-Key`, `201` with an inbox id. | Idempotent, inspectable, and decoupled from the report structure. |
 | D19 | Limits: image 20 MB JPEG/PNG/HEIC; video 500 MB / 10 min MP4/MOV; inbox same; p95 300 ms for 2,000 active items; 10 concurrent engineers; no pixel cap. | Non-functional targets the WBS lacked. |
 | D20 | The report follows the latest template version. Pinning is R2. | On-demand generation from the latest version needs no edition bookkeeping in R1. |
-| D21 | A template change soft-deactivates removed columns and items, keeps their data, and moves removed item evidence to `_Removed/`. | R1.34 requires logical deletion; data loss on a template edit is unacceptable. |
+| D21 | A template change soft-deactivates removed columns and schema elements, keeps their data, deactivates items under removed forms/sub-forms, and moves their evidence to `_Removed/`. | R1.34 requires logical deletion; data loss on a template edit is unacceptable. |
 | D22 | Progress counts `Ready` or `Complete` items. Report status is `Not started` / `In progress` / `Ready to complete` / `Complete`. | The agreed progress calculation. |
-| D23 | 14 December 2026 is a demo target, not a full delivery. Two developers, agentic delivery. | Recorded for context; dates stay out of the plan documents. |
+| D23 | The pilot has a demo target; it is not a full delivery. Delivery dates, team size and capacity stay out of the plan documents. | Recorded for context; dates stay out of the plan documents. |
 | D24 | The plan is technical only. Dates, budget, capacity, site logistics and sign-off are removed. | Separates engineering truth from commercial planning. |
 | D25 | No effort bands, estimate summaries or capacity tables. Estimation is developer work. | Estimates were repeatedly wrong in v1.1; the WBS has none either. |
 | D26 | Minimal install/run package. Backup and restore cut. | The pilot has no retention or recovery commitment; the evidence tree is itself the artefact. |
+| D27 | Test items are report rows; the template payload holds the format only. A template apply deactivates items under removed forms/sub-forms and never creates or removes rows directly. | Template reuse requires per-report item data; the report fixture and `R1.21` already put items on the report. |
+| D28 | Template apply carries `base_version`; a stale base returns `409 config_changed`. | The client already reads the report's `template_version`; optimistic concurrency matches `expected_revision`. |
+| D29 | Structure preview is `POST /templates/preview`; `POST /reports` creates the report after Save Configuration. | A report-scoped preview cannot run before the report exists, and a draft report has no delete path. |
+| D30 | In-tool SCADA screenshot and Start/Stop screen recording are R1 (browser capture API). The external tool remains for automated or other capture. | The BA confirmed the recording controls stay in R1; the browser capture path needs a secure context (O-11). |
+| D31 | Section narrative and page orientation are builder configuration, stored in the payload. | `R71` and the docx fixture already require them; the schema has the fields. |
+| D32 | Columns carry `prefill_required`; the item-rows editor flags missing source values. | `R33` and WBS `R1.21` item 6 require the flag; `required` is a separate Ready rule. |
+| D33 | The activity log is API-only, with no audit UI; vocabulary is 11 pairs / 9 actions. | `R73` and the contract both say no audit UI; the contract's delete and discard pairs are the closed set. |
 
 ## Contract pack
 
@@ -71,7 +78,7 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 - [`contracts/evidence-layout.md`](contracts/evidence-layout.md) — tree, naming, sanitisation, `_Removed/`.
 - [`contracts/capture-inbox.md`](contracts/capture-inbox.md) — the external tool's POST contract.
 - [`contracts/activity-actions.md`](contracts/activity-actions.md) — 11 entity/action pairs.
-- [`contracts/error-catalogue.md`](contracts/error-catalogue.md) — 15 codes with status and `details`.
+- [`contracts/error-catalogue.md`](contracts/error-catalogue.md) — 17 codes with status and `details`.
 - [`contracts/capabilities.md`](contracts/capabilities.md) — engineer role, capture token, route map.
 - [`contracts/dependencies.md`](contracts/dependencies.md) — the pinned runtime, client and build set.
 - [`fixtures/`](fixtures/) — the template fixture, sample report, sample evidence, change case.

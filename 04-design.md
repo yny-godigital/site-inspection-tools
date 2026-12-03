@@ -8,17 +8,17 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 |---|---|---|---|
 | SC1 | Login | Sign in; validation message on failure | `POST /auth/login` |
 | SC2 | Report list | List with filters, status, progress; entry to create and open | `GET /reports` |
-| SC3 | Create report | Report info + template select (existing or empty) | `POST /reports`, `GET /templates` |
-| SC4 | Schema configuration (builder) | Hierarchy tree; section editor (number, name, sequence, fields); form editor (number, name, sequence, headers, columns, remarks, evidence, signature); pending changes retained while navigating | pending client state; saves via template routes |
-| SC5 | Structure preview | Computed structure before generation; impact dialog on modify | `POST /reports/{id}/structure/preview`, `POST /reports/{id}/template/impact` |
+| SC3 | Create report | Report info + template select (existing or empty); the report row is created after Save Configuration | `GET /templates` |
+| SC4 | Schema configuration (builder) | Hierarchy tree; section editor (number, name, sequence, fields, narrative: objectives/procedures/acceptance criteria); form editor (number, name, sequence, headers, columns, remarks, evidence, signature); page setup (default orientation, per-section or per-form landscape override); pending changes retained while navigating | pending client state; saves via template routes |
+| SC5 | Structure preview | Computed structure before generation; save the template and create the report; impact dialog on modify | `POST /templates`, `POST /reports`, `POST /templates/preview`, `POST /reports/{id}/template/impact` |
 | SC6 | Report details | Code, description, status, progress; sections in sequence; entry to Modify Template, Modify Items, Generate | `GET /reports/{id}` |
 | SC7 | Section page | Forms in sequence with status and progress | `GET /reports/{id}/sections/{sectionId}` |
 | SC8 | Form page | Sub-form list (if any) or item list; completion controls | `GET /forms/{formId}`, `POST /forms/{formId}/complete`, `POST /forms/{formId}/reopen` |
-| SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{id}`, `GET /evidence/{id}/file` |
+| SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, SCADA Start/Stop Recording controls, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{id}`, `GET /evidence/{id}/file` |
 | SC10 | Inbox panel | Unconsumed capture-tool files; attach or discard | `GET /inbox`, `POST /inbox/{id}/attach`, `DELETE /inbox/{id}` |
 | SC11 | Item search | Consolidated search and filter; returns to retained position | `GET /reports/{id}/items/search` |
-| SC12 | Test item rows editor | Add, modify, remove, sequence items; missing pre-fill flags | `POST /forms/{formId}/items`, `PUT /items/{itemId}`, `DELETE /items/{itemId}` |
-| SC13 | Modify Template | Builder reopened on the current structure; impact preview; confirm; apply | `POST /reports/{id}/template/apply` |
+| SC12 | Test item rows editor | Add, modify, remove, sequence items; `prefill_required` flags | `POST /forms/{formId}/items`, `PUT /items/{itemId}`, `DELETE /items/{itemId}` |
+| SC13 | Modify Template | Builder reopened on the current structure; impact preview; confirm; apply with `base_version` | `GET /templates/{templateId}`, `GET /templates/{templateId}/versions`, `POST /reports/{id}/template/impact`, `POST /reports/{id}/template/apply` |
 | SC14 | Menu bar | Engineer name, Logout, connection status, config-change banner | `GET /me`, `POST /auth/logout`, `GET /reports/{id}/version` |
 
 ## Flows
@@ -26,29 +26,29 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 ### F1 — Create a SAT report (S3)
 
 1. From SC2, the engineer opens SC3 and enters Project Code, SAT Report Code, SAT Report Description.
-2. Mandatory validation runs first (client) and is re-checked on the server; a duplicate code returns 409 `duplicate_report_code` and the field stays editable.
+2. Mandatory validation runs first (client) and is re-checked on the server; a duplicate code is refused at create time, after Save Configuration, with 409 `duplicate_report_code`, and the field stays editable.
 3. The engineer selects a template (its structure loads into the builder for review) or chooses an empty structure.
-4. Proceed to SC4 with the entered values retained; Cancel returns to SC2 and creates nothing.
-5. On template save at the end of F2, the report is created (if new) and linked to the template version.
+4. Proceed to SC4 with the entered values retained; Cancel before Save Configuration returns to SC2 and creates nothing.
+5. Save Configuration creates the template version (`POST /templates`); then `POST /reports` creates the report and links it to that version. A new report is created only after Save Configuration.
 
-### F2 — Build the schema and save the template (S4, S5, S6)
+### F2 — Build the schema and save the template (S4, S5)
 
-1. SC4 shows the hierarchy: sections → forms → (headers, columns, remarks, evidence, signature). The engineer adds, modifies, removes and sequences elements; removals with children show the affected child configurations and ask for confirmation.
-2. Data types are `text`, `number`, `date`, `boolean`, `select`. A `select` column requires its permitted values. A column or field is marked predefined (fixed value, rendered read-only) or result (execution input), and optionally editable or read-only.
+1. SC4 shows the hierarchy: sections → forms → (headers, columns, remarks, evidence, signature) plus section narrative and page setup. The engineer adds, modifies, removes and sequences elements; removals with children show the affected child configurations and ask for confirmation.
+2. Data types are `text`, `number`, `date`, `boolean`, `select`. A `select` column requires its permitted values. A column or field is marked predefined (fixed value, rendered read-only) or result (execution input), and optionally editable or read-only. Each column carries `required` (needed for Ready) and `prefill_required` (a source value must exist before execution). Section narrative collects objectives, procedures and acceptance criteria; page setup sets portrait by default with an optional landscape override per section or form.
 3. Evidence rules are set per form: enabled/disabled for Site and for SCADA, each bound to `form` or `item` level.
 4. The signature placeholder is set per form: enabled/disabled with a label. It is layout only.
 5. Remarks are set per form: enabled/disabled.
 6. Sub-forms may be added under a form when needed; they carry their own item lists.
-7. Test item rows are configured in SC12 against the form's columns; a column marked as requiring pre-filled values flags items that lack it; each item gets a stable id; removing an item with saved results or evidence asks for confirmation.
-8. Preview (SC5) computes the structure from the pending payload before generation.
-9. Save Configuration validates the payload against `contracts/template.schema.json`, creates a new immutable `template_version`, and returns to SC6 with the structure generated (SC4→SC6 via `POST /templates` for a new template, or `POST /reports/{id}/template/apply` for a change to an existing report's structure).
+7. Test item rows are report rows, configured after generation in SC12 against the form's columns (F9). A `prefill_required` column flags items that lack it.
+8. Preview (SC5) computes the structure from the pending payload before generation, through `POST /templates/preview`.
+9. Save Configuration validates the payload against `contracts/template.schema.json` and creates a new immutable `template_version` (`POST /templates`). For a new report, `POST /reports` then creates the report and links the version; for an existing report, `POST /reports/{id}/template/apply` applies the change.
 
 ### F3 — Modify a template that a report uses (S5)
 
 1. From SC6, Modify Template reopens SC4 on the current version's payload.
 2. Changes stay pending until Save Configuration.
-3. Before applying, the impact dry-run names removed columns, removed items, affected items and evidence folders that will move to `_Removed/`.
-4. The engineer confirms destructive changes; the apply creates the next version, soft-deactivates removed columns and items, keeps their data, and moves removed item evidence folders to `<Form>/_Removed/<ItemNo>_<Tag>/`.
+3. Before applying, the impact dry-run names removed columns, the items deactivated under removed forms/sub-forms, the affected items and the evidence folders that will move to `_Removed/`.
+4. The engineer confirms destructive changes; the apply sends `base_version` and the payload, creates the next version, soft-deactivates removed columns and the items under removed forms/sub-forms, keeps their data, and moves deactivated item evidence folders to `<Form>/_Removed/<ItemNo>_<Tag>/`. A stale base returns 409 `config_changed`.
 5. Other engineers working on the report see the version change through the poller (F8 of execution = S12).
 
 ### F4 — Execute: navigate and save results (S7)
@@ -73,10 +73,12 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 ### F6 — SCADA evidence and the capture inbox (S9)
 
 1. The SCADA evidence area appears at the configured level, independently of the Site area.
-2. The engineer captures the SCADA screen manually in a supported desktop or remote-desktop environment, or receives it from the external capture tool, and either uploads the file directly (`POST /evidence`) or attaches it from the inbox (SC10).
-3. The inbox lists unconsumed files posted by the external tool, each with capture type, captured time, tool version, window title and note.
-4. Attach binds the file as SCADA evidence to the configured level and marks the inbox item consumed. Discard moves the bytes to `_Discarded/`.
-5. Multiple SCADA files are allowed per form or item; individual files can be removed like site evidence.
+2. Capture Screenshot takes a still of the selected screen or window; Start Recording begins a screen recording and shows a recording indicator; Stop Recording ends it. The recording and the screenshot are previewed with OK/Cancel before upload, then sent through `POST /evidence` with `kind=scada`. The browser capture API requires a secure context (O-11).
+3. Where the browser or environment cannot capture the screen, the area says so and keeps Upload and the inbox available; in a remote-desktop session the engineer may capture the SCADA screen externally and upload the file.
+4. The engineer may also receive a file from the external capture tool and attach it from the inbox (SC10).
+5. The inbox lists unconsumed files posted by the external tool, each with capture type, captured time, tool version, window title and note.
+6. Attach binds the file as SCADA evidence to the configured level and marks the inbox item consumed. Discard moves the bytes to `_Discarded/`.
+7. Multiple SCADA files are allowed per form or item; individual files can be removed like site evidence.
 
 ### F7 — Form completion (S10)
 
@@ -94,6 +96,14 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 4. On Save, the server checks compatibility: compatible information saves before the refresh; incompatible information returns 409 `incompatible_save` naming the affected columns, items or evidence, and nothing is overwritten or discarded.
 5. A save whose item's form was superseded returns 409 `config_changed`; the client then offers the F8 choice.
 
+### F9 — Configure test-item rows (S6)
+
+1. From SC6, Modify Items opens SC12 on the report's form; items are report rows, not template content.
+2. The editor shows the form's columns and the current items. The engineer adds, modifies, removes and sequences rows; each row gets a stable id and its configured evidence areas.
+3. A column with `prefill_required` flags an item that lacks a source value; the engineer fills it or accepts the flag.
+4. Removing an item with saved results or evidence asks for confirmation; the item is soft-deactivated, its evidence folder moves to `<Form>/_Removed/<ItemNo>_<Tag>/`, and its rows stay in the database.
+5. Changes save to the report; they do not create a template version.
+
 ## Sequences
 
 The full payload-level sequences live in `presentation/` (S01–S14 HTML), generated from `presentation/sources/`. This table is the map; where a presentation file disagrees with this table, the table wins until the source is fixed.
@@ -103,12 +113,12 @@ The full payload-level sequences live in `presentation/` (S01–S14 HTML), gener
 | S1 | Sign in and sign out | auth, one role, session restart | SC1, SC14 |
 | S2 | Open the report list and resume | `R1.3`, `R1.4`, `R1.22` | SC2 |
 | S3 | Create a SAT report from a template or from empty | `R1.5–R1.8`, `R1.9` | SC3, SC4 |
-| S4 | Build the schema: sections, fields, forms, headers, columns, remarks, evidence, signature | `R1.10–R1.17`, `R1.28` | SC4 |
-| S5 | Generate the structure, save the template, modify with impact | `R1.18–R1.20`, `R1.32` | SC5, SC6, SC13 |
+| S4 | Build the schema: sections, narrative, fields, forms, headers, columns, remarks, evidence, signature, page orientation | `R1.8`, `R1.10–R1.17` | SC4 |
+| S5 | Generate the structure, save the template, modify with impact | `R1.18–R1.20`, `R1.34` | SC5, SC6, SC13 |
 | S6 | Configure test-item rows | `R1.21` | SC12 |
 | S7 | Execute: navigate, enter results, save and merge | `R1.22–R1.26`, `R1.30` | SC6–SC9 |
 | S8 | Site evidence: upload, tree placement, remove | `R1.27`, `R1.29` | SC9 |
-| S9 | Capture inbox: the tool posts, the engineer attaches | `R1.28` | SC10 |
+| S9 | SCADA capture: record in the app, or attach a file from the capture inbox | `R1.28` | SC9, SC10 |
 | S10 | Form `Ready to complete`, `Complete`, reopen | the state model | SC8, SC9 |
 | S11 | Generate the A4 docx and download | the report output | SC6 |
 | S12 | Template change while working: detect, sync or continue, compatibility | `R1.33` | SC9, SC14 |
@@ -175,6 +185,9 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | 13 | HEIC converts to JPEG client-side; the server accepts JPEG/PNG/HEIC images and MP4/MOV video only. |
 | 14 | The docx is generated on demand and streamed; it is never stored as an artefact. |
 | 15 | The report includes every active form in the report; inactive (soft-deleted) content is excluded from the docx, lists, searches and progress. |
+| 16 | Test items are report rows, not template content; a template apply deactivates items under removed forms/sub-forms and never creates or removes rows directly. |
+| 17 | A column with `prefill_required` flags an item that lacks a source value; `required` is a separate Ready rule. |
+| 18 | In-tool SCADA screenshot and screen recording use the browser capture API and require a secure context; when capture is unavailable, upload and inbox remain. |
 
 ## Failure states
 
@@ -189,6 +202,8 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | Evidence upload | wrong media | 415 `unsupported_media` |
 | Evidence upload | too-long video | 413 `video_too_long` |
 | Evidence upload | unknown form/item | 404 `not_found`; nothing stored |
+| Screen recording | capture unsupported or permission denied | message; the area keeps Upload and the inbox available |
+| Screen recording | secure context missing | message naming the deployment cause; upload and inbox remain |
 | Form complete | an item lost Ready state | 409 `not_ready` with `blocking_items` |
 | Template apply | base version older | 409 `config_changed`; re-run the impact dry-run on the current version |
 | Template apply | payload invalid | 422 `template_invalid` with the schema path |
@@ -204,17 +219,17 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | `POST /auth/logout` | SC14 | S1 |
 | `GET /me` | SC14 | S1 |
 | `GET /templates` | SC3 | S3 |
-| `POST /templates` | SC4 | S4, S5 |
+| `POST /templates` | SC4, SC5 | S4, S5 |
 | `GET /templates/{templateId}` | SC4, SC13 | S4, S5 |
 | `GET /templates/{templateId}/versions` | SC13 | S5 |
 | `GET /reports` | SC2 | S2 |
-| `POST /reports` | SC3 | S3 |
+| `POST /reports` | SC5 | S5 |
 | `GET /reports/{reportId}` | SC6, SC14 | S2, S7 |
-| `POST /reports/{reportId}/structure/preview` | SC5 | S4, S5 |
+| `POST /templates/preview` | SC5 | S4, S5 |
 | `POST /reports/{reportId}/template/impact` | SC5, SC13 | S5 |
 | `POST /reports/{reportId}/template/apply` | SC13 | S5, S12 |
 | `GET /reports/{reportId}/version` | SC14 (poller) | S12 |
-| `GET /reports/{reportId}/activity` | SC6 (activity panel) | S7 |
+| `GET /reports/{reportId}/activity` | — (API only) | S7 |
 | `GET /reports/{reportId}/sections/{sectionId}` | SC7 | S7 |
 | `GET /forms/{formId}` | SC8 | S7, S10 |
 | `GET /subforms/{subFormId}` | SC8 | S7 |
@@ -235,4 +250,4 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | `DELETE /inbox/{inboxItemId}` | SC10 | S9 |
 | `GET /reports/{reportId}/docx` | SC6 | S11 |
 
-All 34 routes are covered by a screen and a sequence. `GET /reports/{reportId}/activity` is read-only and appears in S7's response trace.
+All 34 routes are covered by a screen and a sequence except `GET /reports/{reportId}/activity`, which is read-only API with no screen. It does not appear in the S7 sequence.

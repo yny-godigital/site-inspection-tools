@@ -38,6 +38,7 @@ Status: R1 rescope, 2026-12-02.
 | `POST /templates` | save a template from the builder (new template) | `{name, description, payload}` | `201 {"template_id","version":1}` | 422 `template_invalid` |
 | `GET /templates/{templateId}` | latest version payload + metadata | — | `200 {"template_id","name","description","version","payload","created_by","created_at"}` | 404 `not_found` |
 | `GET /templates/{templateId}/versions` | version history | — | `200 [{"version","created_by","created_at"}]` | 404 |
+| `POST /templates/preview` | preview the configured structure before generation (O-06); no report exists yet | `{payload}` (pending builder state) | `200 {"sections":[... computed structure ...]}` | 422 `template_invalid` |
 
 The payload validates against `contracts/template.schema.json` on every save. A save always creates a new immutable version; nothing edits a version.
 
@@ -46,11 +47,10 @@ The payload validates against `contracts/template.schema.json` on every save. A 
 | Route | Purpose | Request | Success | Errors |
 |---|---|---|---|---|
 | `GET /reports` | report list | query `project_code`, `code`, `description`, `status` | `200 [{"report_id","project_code","code","description","status","progress"}]` | — |
-| `POST /reports` | create a report | `{project_id, code, description, template_id?}` (`template_id` omitted = empty structure) | `201 {"report_id"}` | 409 `duplicate_report_code`, 404 `not_found`, 422 |
+| `POST /reports` | create a report from a saved template (the create flow calls this after `POST /templates`) | `{project_id, code, description, template_id?}` (`template_id` omitted = empty structure) | `201 {"report_id"}` | 409 `duplicate_report_code`, 404 `not_found`, 422 |
 | `GET /reports/{reportId}` | report details | — | `200 {"report_id","project_code","code","description","status","progress","template_id","template_version","sections":[{"section_id","section_no","name","progress"}],"config_changed_at"}` | 404 |
-| `POST /reports/{reportId}/structure/preview` | preview the configured structure before generation (O-06) | `{payload}` (pending builder state) | `200 {"sections":[... computed structure ...]}` | 422 `template_invalid` |
-| `POST /reports/{reportId}/template/impact` | impact dry-run of a proposed change | `{payload}` | `200 {"removed_columns":[column_ids],"removed_items":[item_ids],"affected_items":[item_ids],"evidence_to_move":[paths]}` | 422 |
-| `POST /reports/{reportId}/template/apply` | apply confirmed changes: new version, soft-deactivate removed columns/items, move removed item evidence to `_Removed/` | `{payload}` | `200 {"template_version","removed_columns","removed_items"}` | 409 `config_changed` (payload base version older than current), 422 |
+| `POST /reports/{reportId}/template/impact` | impact dry-run of a proposed change | `{payload}` | `200 {"removed_columns":[column_ids],"deactivated_items":[item_ids],"affected_items":[item_ids],"evidence_to_move":[paths]}` | 422 |
+| `POST /reports/{reportId}/template/apply` | apply confirmed changes: new version, soft-deactivate removed columns and the items under removed forms/sub-forms, move deactivated item evidence to `_Removed/` | `{base_version, payload}` | `200 {"template_version","removed_columns","deactivated_items"}` | 409 `config_changed` (base version older than current), 422 |
 | `GET /reports/{reportId}/version` | cheap change probe for the client poller | — | `200 {"template_version","config_changed_at"}` | 404 |
 | `GET /reports/{reportId}/activity` | activity rows for the report | query `limit` | `200 [{"at","actor","entity","entity_id","action","detail"}]` | — |
 
@@ -73,6 +73,8 @@ The payload validates against `contracts/template.schema.json` on every save. A 
 | `PUT /items/{itemId}` | modify an item (sequence, source fields, values) | `{"tag"?,"name"?,"description"?,"sequence"?}` | `200 {"item_id"}` | 404, 422 |
 | `DELETE /items/{itemId}` | soft delete an item (confirmation is a client duty) | — | `200` — item inactive, data kept | 404 |
 
+Test items are report rows, not template content. Columns carry `prefill_required`; the item-rows editor flags an item that lacks a source value for such a column.
+
 ### Evidence
 
 | Route | Purpose | Request | Success | Errors |
@@ -80,6 +82,8 @@ The payload validates against `contracts/template.schema.json` on every save. A 
 | `POST /evidence` | upload site or SCADA evidence | multipart: `file`, `kind` (`site`/`scada`), `scope` (`form`/`item`), `form_id` or `item_id`, `captured_at` | `201 {"evidence_id","path","filename"}` | 413 `file_too_large`, 413 `video_too_long`, 415 `unsupported_media`, 404 `not_found` |
 | `GET /evidence/{evidenceId}/file` | preview or download the stored bytes | — | `200` file stream | 404 |
 | `DELETE /evidence/{evidenceId}` | soft remove: metadata marked, bytes moved to the nearest `_Removed/` | — | `200` | 404 |
+
+In-tool SCADA screenshot and screen recording capture runs in the browser and uploads through `POST /evidence` with `kind=scada`; no separate recording route exists. The capture API requires a secure context; see the open item in `06`.
 
 ### Form completion
 
@@ -130,7 +134,7 @@ An edit (values save or evidence change) to any item of a Complete form reopens 
 
 ### Template versioning
 
-Every save creates a new immutable `template_version`. The report follows the latest version. The client polls `GET /reports/{reportId}/version`; a newer version triggers the R62 choice. A save whose `expected` template version is older than current returns 409 `config_changed` before touching data; a save that passes the compatibility check is applied, then the client refreshes.
+Every save creates a new immutable `template_version`. The report follows the latest version. The client polls `GET /reports/{reportId}/version`; a newer version triggers the R62 choice. An apply whose `base_version` is older than current returns 409 `config_changed` before touching data; a save that passes the compatibility check is applied, then the client refreshes. Test items are report rows, not template content: a template apply never adds or removes item rows directly; it deactivates the rows under a removed form or sub-form.
 
 ## Caps and validation
 

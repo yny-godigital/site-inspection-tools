@@ -12,3 +12,6 @@ presentation/s*.delivery.json
 presentation/s*.finalize.json
 presentation/s*.finalize-summary.json
 presentation/s*.browser-check.json
+
+# Agent harness state
+.pi/

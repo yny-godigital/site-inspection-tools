@@ -11,11 +11,11 @@
   },
   "participants": [
     {
-      "id": "tool",
+      "id": "operator",
       "type": "external",
-      "label": "Capture tool",
-      "sublabel": "tracked elsewhere",
-      "icon": "external"
+      "label": "Solution team",
+      "sublabel": "setup operator",
+      "icon": "person"
     },
     {
       "id": "api",
@@ -46,7 +46,7 @@
   "messages": [
     {
       "id": "m1",
-      "from": "tool",
+      "from": "operator",
       "to": "api",
       "y": 170,
       "label": "run the setup command",
@@ -81,20 +81,20 @@
       "from": "api",
       "to": "store",
       "y": 282,
-      "label": "load the pilot sample template and items as a fixture",
+      "label": "load the pilot sample template and one sample report with items",
       "variant": "default"
     },
     {
       "id": "m6",
       "from": "api",
-      "to": "tool",
+      "to": "operator",
       "y": 310,
       "label": "setup report: accounts + token",
       "variant": "return"
     },
     {
       "id": "m7",
-      "from": "tool",
+      "from": "operator",
       "to": "api",
       "y": 338,
       "label": "run setup again",
@@ -103,7 +103,7 @@
     {
       "id": "m8",
       "from": "api",
-      "to": "tool",
+      "to": "operator",
       "y": 366,
       "label": "idempotent: one project, same accounts, same fixture",
       "variant": "return"
@@ -111,7 +111,7 @@
   ],
   "activations": [
     {
-      "participant": "tool",
+      "participant": "operator",
       "from": 162,
       "to": 374,
       "type": "external"
@@ -136,7 +136,7 @@
       "items": [
         "One project row (the schema is ready for more)",
         "Local engineer accounts; the inbox token for the tool",
-        "The pilot sample template and test items"
+        "The pilot sample template and one sample report with items"
       ]
     },
     {

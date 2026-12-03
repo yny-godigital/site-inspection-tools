@@ -14,71 +14,149 @@
       "type": "backend",
       "label": "Hub machine (Windows)",
       "sublabel": "Node 22, fixed intranet address",
-      "pos": [160, 140],
-      "size": [200, 70]
+      "pos": [
+        160,
+        140
+      ],
+      "size": [
+        200,
+        70
+      ]
     },
     {
       "id": "svc",
       "type": "backend",
       "label": "Hub service",
       "sublabel": "web app + API, single process",
-      "pos": [180, 260],
-      "size": [170, 60]
+      "pos": [
+        180,
+        260
+      ],
+      "size": [
+        170,
+        60
+      ]
     },
     {
       "id": "db",
       "type": "database",
       "label": "SQLite",
       "sublabel": "WAL, behind the repository",
-      "pos": [400, 260],
-      "size": [130, 60]
+      "pos": [
+        400,
+        260
+      ],
+      "size": [
+        130,
+        60
+      ]
     },
     {
       "id": "evtree",
       "type": "database",
       "label": "Evidence tree",
       "sublabel": "Project/Report tree + _Removed",
-      "pos": [400, 140],
-      "size": [170, 70]
+      "pos": [
+        400,
+        140
+      ],
+      "size": [
+        170,
+        70
+      ]
     },
     {
       "id": "tablets",
       "type": "frontend",
       "label": "Tablets",
-      "sublabel": "browser, no install",
-      "pos": [20, 140],
-      "size": [130, 70]
+      "sublabel": "browser, no install, capture",
+      "pos": [
+        20,
+        140
+      ],
+      "size": [
+        130,
+        70
+      ]
     },
     {
       "id": "captool",
       "type": "external",
       "label": "Capture tool PC",
       "sublabel": "SCADA side, Windows",
-      "pos": [620, 140],
-      "size": [150, 70]
+      "pos": [
+        620,
+        140
+      ],
+      "size": [
+        150,
+        70
+      ]
     },
     {
       "id": "intranet",
       "type": "external",
       "label": "Site intranet",
       "sublabel": "always connected; no internet path",
-      "pos": [320, 20],
-      "size": [150, 56]
+      "pos": [
+        320,
+        20
+      ],
+      "size": [
+        150,
+        56
+      ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
       "label": "One machine holds both stores",
-      "wraps": ["hubmachine", "svc", "db", "evtree"]
+      "wraps": [
+        "hubmachine",
+        "svc",
+        "db",
+        "evtree"
+      ]
     }
   ],
   "connections": [
-    { "id": "serve", "from": "tablets", "to": "hubmachine", "label": "HTTP, session cookie", "variant": "emphasis" },
-    { "id": "net", "from": "hubmachine", "to": "intranet", "label": "reaches tablets and tool", "fromSide": "top", "toSide": "bottom" },
-    { "id": "sql", "from": "svc", "to": "db", "label": "the only SQL" },
-    { "id": "files", "from": "svc", "to": "evtree", "label": "evidence + inbox staging" },
-    { "id": "toolpost", "from": "captool", "to": "hubmachine", "label": "multipart POST, bearer token", "fromSide": "top", "toSide": "top", "variant": "emphasis" }
+    {
+      "id": "serve",
+      "from": "tablets",
+      "to": "hubmachine",
+      "label": "HTTP, session cookie",
+      "variant": "emphasis"
+    },
+    {
+      "id": "net",
+      "from": "hubmachine",
+      "to": "intranet",
+      "label": "reaches tablets and tool",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "sql",
+      "from": "svc",
+      "to": "db",
+      "label": "the only SQL"
+    },
+    {
+      "id": "files",
+      "from": "svc",
+      "to": "evtree",
+      "label": "evidence + inbox staging"
+    },
+    {
+      "id": "toolpost",
+      "from": "captool",
+      "to": "hubmachine",
+      "label": "multipart POST, bearer token",
+      "fromSide": "top",
+      "toSide": "top",
+      "variant": "emphasis"
+    }
   ],
   "cards": [
     {

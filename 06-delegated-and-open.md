@@ -1,6 +1,6 @@
 # Delegated decisions and open questions
 
-Technical only. Authority, change control and handoff acceptance are out of this plan (D-24).
+Technical only. Commercial authority, change control and handoff acceptance are out of this plan (D-24).
 
 ## Delegated
 
@@ -23,20 +23,21 @@ Not delegated, because reversing costs more or crosses a boundary: the API contr
 
 ## Open questions
 
-| ID | Question | Default applied in this plan | Blocks |
-|---|---|---|---|
-| O1 | Exact template JSON Schema field names beyond what `contracts/template.schema.json` fixes | derived from the WBS builder clauses; stable ids | nothing; P2 may refine names without a contract change if the schema file is the only change |
-| O2 | Values as JSON or normalised rows | JSON keyed by `column_id` (assumption 5) | nothing; internal only |
-| O3 | Form-level evidence folder naming | `_FormEvidence/` for both types | nothing |
-| O4 | Report filename pattern | `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx` | nothing |
-| O5 | Report delete/archive in R1 | no; R2 | nothing |
-| O6 | Structure preview before generation | in scope (R14, WP-1.2.7) | nothing |
-| O7 | How the pilot sample is seeded | setup loads a fixture; the engineer can edit | nothing |
-| O8 | Which docx library | `docx` (npm) unless the build finds a blocker; see `contracts/dependencies.md` | WP-1.5.1 start |
-| O9 | HEIC conversion library on the client | `heic2any` or equivalent; one dependency pin | WP-1.3.4 |
-| O10 | Inbox `_Discarded/` folder location | sibling of the report's evidence root | nothing |
+| ID | Question | Default applied in this plan | Owner | Blocks |
+|---|---|---|---|---|
+| O1 | Exact template JSON Schema field names beyond what `contracts/template.schema.json` fixes | derived from the WBS builder clauses; stable ids | spec agent | nothing; P2 may refine names without a contract change if the schema file is the only change |
+| O2 | Values as JSON or normalised rows | JSON keyed by `column_id` (A4) | hub developer | nothing; internal only |
+| O3 | Form-level evidence folder naming | `_FormEvidence/` for both types | hub developer | nothing |
+| O4 | Report filename pattern | `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx` | hub developer | nothing |
+| O5 | Report delete/archive in R1 | no; R2 | BA / product owner | nothing |
+| O6 | Structure preview before generation | in scope (R14, WP-1.2.7) | client developer | nothing |
+| O7 | How the pilot sample is seeded | setup loads a template and one sample report with items; the engineer can edit | hub developer | nothing |
+| O8 | Which docx library | `docx` (npm) unless the build finds a blocker; see `contracts/dependencies.md` | hub developer | WP-1.5.1 start |
+| O9 | HEIC conversion library on the client | `heic2any` or equivalent; one dependency pin | client developer | WP-1.3.4 |
+| O10 | Inbox `_Discarded/` folder location | sibling of the inbox staging root | hub developer | nothing |
+| O11 | Transport for in-tool screen recording | HTTPS with a site certificate on the site intranet; HTTP on the developer machine. The browser capture API needs a secure context | platform | WP-1.3.8 start; confirm before P3 ends |
 
-None of these blocks P1. O8 and O9 are one-way doors only if the chosen library cannot decode the pilot's real files; test with one real HEIC photo and one real SCADA screenshot before P3 ends.
+None of these blocks P1. O8, O9 and O11 are one-way doors only if the chosen path cannot handle the pilot's real files or devices; test with one real HEIC photo, one real SCADA screen recording and one real screenshot before P3 ends.
 
 ## Spec handoff and gate
 

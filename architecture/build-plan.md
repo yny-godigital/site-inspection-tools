@@ -20,7 +20,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | A3 | Schema and migrations | migration run on an empty DB creates every table in `03 § Data` |
 | A4 | Repository module and transactions | grep test passes; forced mid-transition failure leaves no partial row |
 | A5 | Auth: accounts, sessions, role check, restart invalidation | wrong password → 401 `invalid_credentials`; correct → 200 + `GET /me` returns the name; restart → 401 |
-| A6 | Setup and seed command | two runs → one project, same accounts, fixture template in `GET /templates`, token works on `POST /inbox/capture` |
+| A6 | Setup and seed command | two runs → one project, same accounts, fixture template in `GET /templates`, sample report with items in `GET /reports`, token works on `POST /inbox/capture` |
 | A7 | Install and run package | install script on a clean Windows machine serves the app; no backup command exists |
 
 ## Phase B — Report management (P2)
@@ -31,11 +31,11 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | B2 | Report list and filters | seeded report shows all five columns; filter + clear behave |
 | B3 | Create report | missing field → 422; duplicate → 409 `duplicate_report_code`; retention + Cancel behave |
 | B4 | Template store | two saves → two versions; earlier payload unchanged; invalid payload → 422 `template_invalid` |
-| B5 | Builder API + payload contract | fixture validates against `template.schema.json`; payload round-trip preserves ids and sequences |
-| B6 | Builder screens | pending changes survive navigation; removal confirmation lists affected children |
+| B5 | Builder API + payload contract | fixture validates against `template.schema.json`; payload round-trip preserves ids, sequences, narrative and page orientation |
+| B6 | Builder screens | pending changes survive navigation; narrative and page setup save; removal confirmation lists affected children |
 | B7 | Structure generation and preview | preview lists sections/forms/columns in sequence; generated report details match; item controls match data types |
 | B8 | Template modify with impact | impact names removed columns/items/evidence moves; apply soft-deactivates and moves folders; base-version mismatch → 409 `config_changed` |
-| B9 | Test item rows | stable ids; pre-fill flags; removal confirmation |
+| B9 | Test item rows | stable ids; `prefill_required` flags; removal confirmation; evidence folder moves to `_Removed/` |
 | B10 | Soft delete | deleted item excluded from lists/progress; rows retained; cached screen refreshes |
 | B11 | Activity log | end-to-end item run yields the ordered rows |
 
@@ -50,6 +50,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | C5 | Evidence store and tree | path matches `contracts/evidence-layout.md`; folder reuse; remove moves bytes to `_Removed/` |
 | C6 | Form completion and reopen | `not_ready` names blockers; edit after Complete reopens in-transaction |
 | C7 | Progress computation | status derivation test; p95 < 300 ms at 2,000 active items; 10 concurrent saves green |
+| C8 | SCADA screenshot and screen recording | Start/Stop produces SCADA evidence; unsupported capture leaves upload and inbox available; video caps enforced |
 
 ## Phase D — Inbox and guards (P4)
 
@@ -64,7 +65,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 
 | Order | Task | Done when (check) |
 |---|---|---|
-| E1 | Docx generator | fixture report generates; opens in Word and LibreOffice without repair; content matches `04 § F` requirements; landscape override renders |
+| E1 | Docx generator | fixture report generates; opens in Word and LibreOffice without repair; content matches R71; landscape override renders |
 | E2 | Download and streaming | filename pattern; two requests succeed; no stored artefact |
 
 ## Phase F — Concurrency and change hardening (P6)

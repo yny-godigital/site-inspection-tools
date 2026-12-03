@@ -3,7 +3,7 @@
   "diagram_type": "sequence",
   "meta": {
     "title": "S3: create a SAT report",
-    "subtitle": "R1.5-R1.9: info, validation, template select, cancel",
+    "subtitle": "R1.5-R1.9: info, template select, cancel; creation follows Save Configuration",
     "locale": "en",
     "output": "plan-2026-11-25-sat-poc-v1/presentation/s03-create-report.html",
     "parentHref": "index.html",
@@ -46,12 +46,12 @@
     {
       "label": "Create",
       "from": 212,
-      "to": 324
+      "to": 296
     },
     {
       "label": "Cancel",
-      "from": 324,
-      "to": 380
+      "from": 296,
+      "to": 352
     }
   ],
   "messages": [
@@ -89,67 +89,25 @@
     },
     {
       "id": "m5",
-      "from": "client",
-      "to": "api",
+      "from": "engineer",
+      "to": "client",
       "y": 282,
-      "label": "POST /reports",
-      "variant": "emphasis",
-      "payload": {
-        "contentType": "application/json",
-        "sample": {
-          "project_id": "prj_...",
-          "code": "SAT-2026-002",
-          "description": "...",
-          "template_id": "tpl_..."
-        }
-      }
+      "label": "proceed to Schema Configuration",
+      "variant": "default"
     },
     {
       "id": "m6",
-      "from": "api",
-      "to": "store",
+      "from": "engineer",
+      "to": "client",
       "y": 310,
-      "label": "duplicate-code check",
+      "label": "Cancel before Save Configuration",
       "variant": "default"
     },
     {
       "id": "m7",
-      "from": "api",
-      "to": "client",
-      "y": 338,
-      "label": "409 duplicate_report_code",
-      "variant": "return",
-      "note": "The engineer re-enters the code; nothing was created"
-    },
-    {
-      "id": "m8",
-      "from": "api",
-      "to": "store",
-      "y": 366,
-      "label": "insert report",
-      "variant": "default"
-    },
-    {
-      "id": "m9",
-      "from": "api",
-      "to": "client",
-      "y": 394,
-      "label": "201 report_id",
-      "variant": "return"
-    },
-    {
-      "id": "m10",
-      "from": "engineer",
-      "to": "client",
-      "y": 422,
-      "label": "Cancel before saving",
-      "variant": "default"
-    },
-    {
-      "id": "m11",
       "from": "client",
       "to": "api",
-      "y": 450,
+      "y": 338,
       "label": "no call",
       "variant": "dashed",
       "note": "Cancel closes the screen and creates nothing"
@@ -159,26 +117,20 @@
     {
       "participant": "engineer",
       "from": 162,
-      "to": 430,
+      "to": 318,
       "type": "external"
     },
     {
       "participant": "client",
       "from": 162,
-      "to": 458,
+      "to": 346,
       "type": "frontend"
     },
     {
       "participant": "api",
       "from": 190,
-      "to": 458,
+      "to": 346,
       "type": "backend"
-    },
-    {
-      "participant": "store",
-      "from": 302,
-      "to": 374,
-      "type": "database"
     }
   ],
   "cards": [
@@ -188,7 +140,8 @@
       "items": [
         "Project Code, SAT Report Code, Description, template choice",
         "Empty structure is a valid choice; the builder opens blank",
-        "Entered values are retained when the engineer moves to configuration and back"
+        "Entered values are retained when the engineer moves to configuration and back",
+        "The report row is created after Save Configuration"
       ]
     },
     {
@@ -196,7 +149,7 @@
       "title": "Validation",
       "items": [
         "Mandatory fields are checked client- and server-side",
-        "A duplicate code is refused with 409 and the field stays editable"
+        "A duplicate code is refused with 409 when the report is created; the field stays editable"
       ]
     }
   ]

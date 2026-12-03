@@ -3,7 +3,7 @@
   "diagram_type": "sequence",
   "meta": {
     "title": "S4: build the schema",
-    "subtitle": "R1.10-R1.17: sections, fields, forms, headers, columns, remarks, evidence, signature",
+    "subtitle": "R1.8, R1.10-R1.17: sections, narrative, fields, forms, headers, columns, remarks, evidence, signature, page orientation",
     "locale": "en",
     "output": "plan-2026-11-25-sat-poc-v1/presentation/s04-build-schema.html",
     "parentHref": "index.html",
@@ -92,7 +92,7 @@
       "from": "engineer",
       "to": "client",
       "y": 282,
-      "label": "configure headers, columns, remarks, evidence rules, signature",
+      "label": "configure narrative, headers, columns, evidence, orientation",
       "variant": "default"
     },
     {
@@ -108,7 +108,7 @@
       "from": "client",
       "to": "api",
       "y": 338,
-      "label": "POST /reports/{id}/structure/preview",
+      "label": "POST /templates/preview",
       "variant": "emphasis",
       "payload": {
         "contentType": "application/json",
@@ -160,6 +160,7 @@
       "title": "What the payload holds",
       "items": [
         "Sections with number, name, sequence, fields, narrative",
+        "Page setup: portrait default, landscape override per section or form",
         "Forms with headers, columns, remarks, evidence rules, signature placeholder, sub-forms",
         "Data types: text, number, date, boolean, select",
         "Pending changes stay client-side until Save Configuration",

@@ -22,7 +22,7 @@ Normative. One shape, closed at these codes. A code used anywhere in the docs or
 | `validation_error` | 422 | `{fields: [names]}` or `{column_ids: [...]}` or `{schema_path: "..."}` | request body, item values, template payload, evidence path sanitisation |
 | `duplicate_report_code` | 409 | `{code}` | report creation with an existing code |
 | `revision_conflict` | 409 | `{current: number}` | stale `expected_revision` on an item save |
-| `config_changed` | 409 | `{template_version, current_template_version}` | save or apply against a superseded configuration |
+| `config_changed` | 409 | `{expected, current}` | save or apply against a superseded configuration |
 | `incompatible_save` | 409 | `{columns: [column_id], items: [item_id], evidence: [evidence_id]}` | save incompatible with the latest structure |
 | `not_ready` | 409 | `{blocking_items: [item_id]}` | `POST /forms/{formId}/complete` with a failing gate |
 | `idem_conflict` | 409 | `{inbox_id}` | same `Idempotency-Key`, different bytes |

@@ -6170,7 +6170,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="pulse-dot"></div>
         <h1>S4: build the schema</h1>
       </div>
-      <p class="subtitle">R1.10-R1.17: sections, fields, forms, headers, columns, remarks, evidence, signature</p>
+      <p class="subtitle">R1.8, R1.10-R1.17: sections, narrative, fields, forms, headers, columns, remarks, evidence, signature, page orientation</p>
     </div>
 
     <script id="archify-explanations-data" type="application/json">{"store":"Reports, templates and immutable versions, items, evidence metadata, inbox, activity, auth. All SQL sits behind one repository module."}</script>
@@ -6182,7 +6182,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
       <svg viewBox="0 0 920 506" data-sequence-column-fit="spread" data-reader-fit="width-first" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="index.html" data-quality-profile="showcase" data-motion-choreography="sequence">
         <title id="archify-diagram-title">S4: build the schema</title>
-        <desc id="archify-diagram-description">R1.10-R1.17: sections, fields, forms, headers, columns, remarks, evidence, signature</desc>
+        <desc id="archify-diagram-description">R1.8, R1.10-R1.17: sections, narrative, fields, forms, headers, columns, remarks, evidence, signature, page orientation</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -6259,11 +6259,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
         </g>
 
-        <g data-edge-from="engineer" data-edge-to="client" data-edge-label="configure headers, columns, remarks, evidence rules, signature" data-edge-key="4" data-edge-id="m5">
+        <g data-edge-from="engineer" data-edge-to="client" data-edge-label="configure narrative, headers, columns, evidence, orientation" data-edge-key="4" data-edge-id="m5">
           <path data-composition-edge-from="engineer" data-composition-edge-to="client" data-composition-edge-id="m5" data-composition-points="156.5,282;356.83333333333337,282" d="M 156.5 282 L 356.83333333333337 282" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <g data-detail="context">
-          <rect x="46.06666666666669" y="262" width="421.2" height="18" rx="3" class="c-mask"/>
-          <text x="256.6666666666667" y="272" class="t-muted" font-size="11" text-anchor="middle">configure headers, columns, remarks, evidence rules, signature</text>
+          <rect x="52.666666666666686" y="262" width="408" height="18" rx="3" class="c-mask"/>
+          <text x="256.6666666666667" y="272" class="t-muted" font-size="11" text-anchor="middle">configure narrative, headers, columns, evidence, orientation</text>
         </g>
         </g>
 
@@ -6275,11 +6275,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
         </g>
 
-        <g data-edge-from="client" data-edge-to="api" data-edge-label="POST /reports/{id}/structure/preview" data-edge-key="6" data-edge-id="m7">
+        <g data-edge-from="client" data-edge-to="api" data-edge-label="POST /templates/preview" data-edge-key="6" data-edge-id="m7">
           <path data-composition-edge-from="client" data-composition-edge-to="api" data-composition-edge-id="m7" data-composition-points="370.83333333333337,338;571.1666666666667,338" d="M 370.83333333333337 338 L 571.1666666666667 338" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <g data-detail="context">
-          <rect x="346.20000000000005" y="318" width="249.6" height="18" rx="3" class="c-mask"/>
-          <text x="471.00000000000006" y="328" class="t-edge-emphasis" font-size="11" text-anchor="middle">POST /reports/{id}/structure/preview</text>
+          <rect x="389.1000000000001" y="318" width="163.79999999999998" height="18" rx="3" class="c-mask"/>
+          <text x="471.00000000000006" y="328" class="t-edge-emphasis" font-size="11" text-anchor="middle">POST /templates/preview</text>
         </g>
         </g>
 
@@ -6584,6 +6584,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <ul>
           <li>Sections with number, name, sequence, fields, narrative</li>
+          <li>Page setup: portrait default, landscape override per section or form</li>
           <li>Forms with headers, columns, remarks, evidence rules, signature placeholder, sub-forms</li>
           <li>Data types: text, number, date, boolean, select</li>
           <li>Pending changes stay client-side until Save Configuration</li>
