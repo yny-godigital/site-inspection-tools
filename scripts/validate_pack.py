@@ -273,7 +273,26 @@ def self_test():
     _test_check_refs()
     _test_registries_and_ids()
     _test_check_counts()
+    _test_check_terms()
     print("self-test OK")
+
+
+def _test_check_terms():
+    root = _ft({
+        "00-index.md": "The tool is issued by CTI accounts. Not a file share.\n"
+                       "Old layout: `bundle.layout.json`.\n",
+        "03-architecture.md": "YNY issues the accounts; SSM identifiers are out of scope.\n",
+        "04-design.md": "clean; no retired terms here\n",
+    })
+    fails = []
+    check_terms(pack_md_files(root), root, fails)
+    assert sorted(fails) == sorted([
+        'terms: 00-index.md:1: retired term "CTI" (replaced by YNY, 2026-11-26)',
+        'terms: 00-index.md:1: retired term "file share" (capture trigger is HTTP, not a share)',
+        'terms: 00-index.md:2: retired term "bundle.layout.json" (retired contract file)',
+        'terms: 03-architecture.md:1: retired term "SSM identifiers" '
+        '(no SSM identifiers, decision D-01)',
+    ]), fails
 
 
 def _test_check_counts():
@@ -661,6 +680,51 @@ def check_counts(files, registries, root, failures):
                         failures.append(
                             f"counts: {rel}:{line_no}: says {label} {said}, "
                             f"recount is {actual} ({RECOUNT_SOURCES[key]})")
+
+# ---------- retired-term blocklist ----------
+
+# Retired terms. Extend this list when a decision retires a name; never delete
+# an entry silently — the reason documents why the term is wrong. A term that
+# is legitimate only inside a historical note gets a (family, doc) exclusion
+# entry, with the reason, in TERM_EXCLUDES below — never a deleted entry.
+RETIRED_TERMS = [
+    (r"\bCTI\b", "CTI", "replaced by YNY, 2026-11-26"),
+    # negation-aware: the decision text itself says "no SSM identifiers" (D-01)
+    (r"(?i)(?<!no )\bSSM identifiers\b", "SSM identifiers", "no SSM identifiers, decision D-01"),
+    (r"\bfile share\b", "file share", "capture trigger is HTTP, not a share"),
+    (r"\bshared drive\b", "shared drive", "capture trigger is HTTP, not a share"),
+    (r"06-delegated-and-open-items\.md", "06-delegated-and-open-items.md",
+     "wrong filename; the real file is 06-delegated-and-open.md"),
+    (r"\bcontent-sha\.md\b", "content-sha.md", "retired contract file"),
+    (r"\bmanifest\.schema\.json\b", "manifest.schema.json", "retired contract file"),
+    (r"\bbundle\.layout\.json\b", "bundle.layout.json", "retired contract file"),
+    (r"\baudit-actions\.md\b", "audit-actions.md", "retired contract file"),
+    (r"\bform-schema\.schema\.json\b", "form-schema.schema.json", "retired contract file"),
+]
+
+# (term, file) pairs where the term is legitimate history the pack must keep:
+# architecture/contracts/README.md "Retired with the 2.0 rescope" line and
+# activity-actions.md's retirement note name the retired files themselves.
+TERM_EXCLUDES = [
+    ("content-sha.md", "architecture/contracts/README.md"),
+    ("manifest.schema.json", "architecture/contracts/README.md"),
+    ("bundle.layout.json", "architecture/contracts/README.md"),
+    ("audit-actions.md", "architecture/contracts/README.md"),
+    ("form-schema.schema.json", "architecture/contracts/README.md"),
+    ("audit-actions.md", "architecture/contracts/activity-actions.md"),
+]
+
+
+def check_terms(files, root, failures):
+    for rel in files:
+        text = read(os.path.join(root, rel))
+        for line_no, line in _lines_outside_fences(text):
+            for pattern, term, reason in RETIRED_TERMS:
+                if (term, rel) in TERM_EXCLUDES:
+                    continue
+                if re.search(pattern, line):
+                    failures.append(
+                        f'terms: {rel}:{line_no}: retired term "{term}" ({reason})')
 
 # ---------- result ----------
 if failures:
