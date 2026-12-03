@@ -8,7 +8,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 - No SQL outside the repository module (grep test).
 - No numeric literal above 60 outside the configuration module (grep test).
 - No role read outside the auth module (grep test).
-- Every error path returns the one shape from `contracts/error-catalogue.md`.
+- Every error path returns the one shape from `architecture/contracts/error-catalogue.md`.
 - Every state-changing route writes its activity row.
 
 ## Phase A — Platform (P1)
@@ -31,7 +31,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | B2 | Report list and filters | seeded report shows all five columns; filter + clear behave |
 | B3 | Create report | missing field → 422; duplicate → 409 `duplicate_report_code`; retention + Cancel behave |
 | B4 | Template store | two saves → two versions; earlier payload unchanged; invalid payload → 422 `template_invalid` |
-| B5 | Builder API + payload contract | fixture validates against `template.schema.json`; payload round-trip preserves ids, sequences, narrative and page orientation |
+| B5 | Builder API + payload contract | fixture validates against `architecture/contracts/template.schema.json`; payload round-trip preserves ids, sequences, narrative and page orientation |
 | B6 | Builder screens | pending changes survive navigation; narrative and page setup save; removal confirmation lists affected children |
 | B7 | Structure generation and preview | preview lists sections/forms/columns in sequence; generated report details match; item controls match data types |
 | B8 | Template modify with impact | impact names removed columns/items/evidence moves; apply soft-deactivates and moves folders; base-version mismatch → 409 `config_changed` |
@@ -46,8 +46,8 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 | C1 | Navigation read models | sub-form list vs item list routing; back retains position |
 | C2 | Search and filters | tag search returns location+status; state retained; Clear All |
 | C3 | Item screen and save | values-only save preserves evidence and vice versa; 422 names columns; failed save retains state |
-| C4 | Site evidence upload | two files persist; Cancel discards only the new; limits per `contracts/error-catalogue.md` |
-| C5 | Evidence store and tree | path matches `contracts/evidence-layout.md`; folder reuse; remove moves bytes to `_Removed/` |
+| C4 | Site evidence upload | two files persist; Cancel discards only the new; limits per `architecture/contracts/error-catalogue.md` |
+| C5 | Evidence store and tree | path matches `architecture/contracts/evidence-layout.md`; folder reuse; remove moves bytes to `_Removed/` |
 | C6 | Form completion and reopen | `not_ready` names blockers; edit after Complete reopens in-transaction |
 | C7 | Progress computation | status derivation test; p95 < 300 ms at 2,000 active items; 10 concurrent saves green |
 | C8 | SCADA screenshot and screen recording | Start/Stop produces SCADA evidence; unsupported capture leaves upload and inbox available; video caps enforced |
@@ -56,7 +56,7 @@ Task-level done-when checks. Every check is runnable by an agent: a command, an 
 
 | Order | Task | Done when (check) |
 |---|---|---|
-| D1 | Inbox endpoint | idempotent POST; 401/409/413/415 paths per `contracts/capture-inbox.md` |
+| D1 | Inbox endpoint | idempotent POST; 401/409/413/415 paths per `architecture/contracts/capture-inbox.md` |
 | D2 | Attach and discard | attach creates evidence and consumes; second attach → 409; discard keeps bytes |
 | D3 | Unsaved-changes guard | prompt on navigate-away; Stay/Discard; failed save keeps protection |
 | D4 | Connection-loss handling | Hub down: banner, retained screen, refused save, retained edit; Hub back: save succeeds |

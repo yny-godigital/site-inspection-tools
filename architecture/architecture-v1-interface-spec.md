@@ -1,14 +1,14 @@
 # Interface specification — SAT PoC v1 R1
 
-Normative for routes and payloads. The plan is normative for scope; `contracts/` is normative for shapes, errors, activity vocabulary, capabilities and dependencies.
+Normative for routes and payloads. The plan is normative for scope; `architecture/contracts/` is normative for shapes, errors, activity vocabulary, capabilities and dependencies.
 
 Status: R1 rescope, 2026-12-02.
 
 ## Conventions
 
 - Ids are a type prefix plus a UUIDv7: `prj_`, `rpt_`, `tpl_`, `tpv_`, `sec_`, `frm_`, `sbf_`, `itm_`, `evd_`, `ibx_`, `crq_`, `act_`, `usr_`. Server-generated except where noted.
-- Every error response is `{"error":{"code","message","details"}}` with a code from `contracts/error-catalogue.md`. No other shape, no stack trace.
-- Times are ISO 8601 UTC. Evidence filenames use `yyyyMMdd-HHmmss` local site time (`contracts/evidence-layout.md`); the docx download filename uses `yyyyMMdd-HHmm`.
+- Every error response is `{"error":{"code","message","details"}}` with a code from `architecture/contracts/error-catalogue.md`. No other shape, no stack trace.
+- Times are ISO 8601 UTC. Evidence filenames use `yyyyMMdd-HHmmss` local site time (`architecture/contracts/evidence-layout.md`); the docx download filename uses `yyyyMMdd-HHmm`.
 - `column_id` is an opaque stable string inside the template payload. It is never renumbered; a removed column is deactivated, not deleted.
 - All state-changing routes write one activity row.
 
@@ -40,7 +40,7 @@ Status: R1 rescope, 2026-12-02.
 | `GET /templates/{templateId}/versions` | version history | — | `200 [{"version","created_by","created_at"}]` | 404 |
 | `POST /templates/preview` | preview the configured structure before generation (O-06); no report exists yet | `{payload}` (pending builder state) | `200 {"sections":[... computed structure ...]}` | 422 `template_invalid` |
 
-The payload validates against `contracts/template.schema.json` on every save. A save always creates a new immutable version; nothing edits a version.
+The payload validates against `architecture/contracts/template.schema.json` on every save. A save always creates a new immutable version; nothing edits a version.
 
 ### Reports
 
@@ -91,7 +91,7 @@ In-tool SCADA screenshot and screen recording capture runs in the browser and up
 |---|---|---|---|---|
 | `POST /capture-requests` | trigger the external capture tool: screenshot, or start/stop a recording | `{capture_kind}` (`screenshot`/`recording_start`/`recording_stop`), `scope` (`form`/`item`), `form_id` or `item_id`, `request_id` (required for `recording_stop`: the id the start returned) | `201 {"request_id","capture_kind","state"}` — `sent` for a screenshot, `recording` for a start | 404 `not_found`, 422 `validation_error`, 502 `capture_tool_unavailable` (details name the cause: unreachable, bad token, already recording, no active recording, capture source unavailable, tool error) |
 
-The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed in `contracts/capture-trigger.md`. The tool posts the finished file back through `POST /inbox/capture` with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history.
+The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed in `architecture/contracts/capture-trigger.md`. The tool posts the finished file back through `POST /inbox/capture` with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history.
 
 ### Form completion
 
@@ -127,6 +127,7 @@ An edit (values save or evidence change) to any item of a Complete form reopens 
 | `In progress` | saved values exist, not yet Ready | computed |
 | `Ready` | required editable columns valid AND configured evidence rules satisfied (min one active file where the item level requires evidence) | computed |
 | `Complete` | set when the form is marked Complete; cleared when the form reopens | set/cleared |
+| `Deleted` | soft-deleted with actor and time; the row and its data stay, excluded from lists, searches, progress and evidence | set |
 
 ### Form status
 

@@ -1,6 +1,6 @@
 # Capture inbox contract
 
-Normative for the REST leg between the external Windows capture tool and the Hub inbox. Source: D-06, D-18, R70. The tool itself is tracked elsewhere; this file fixes only the Hub side.
+Normative for the REST leg between the external Windows capture tool and the Hub inbox. Source: D-07, D-18, R70. The tool itself is tracked elsewhere; this file fixes only the Hub side.
 
 ## Endpoint
 
@@ -21,7 +21,7 @@ Content-Type: multipart/form-data
 | `tool_version` | yes | free string, e.g. `1.4.2` |
 | `window_title` | no | the captured window, for the engineer's context |
 | `note` | no | free text from the tool operator |
-| `request_id` | no | present when the capture was triggered by the Hub (`capture-trigger.md`); the Hub links the inbox item to the matching request |
+| `request_id` | no | present when the capture was triggered by the Hub (`architecture/contracts/capture-trigger.md`); the Hub links the inbox item to the matching request |
 
 ## Response
 

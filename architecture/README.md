@@ -50,7 +50,7 @@ Audience: the two developers splitting the build, and anyone reviewing the techn
 | D-10 | Evidence is soft-removed. Bytes are kept in `_Removed/`. | Nothing is physically deleted in the pilot. |
 | D-11 | Minimal activity log. Per-record attribution plus one activity row per state change. No 34-action audit vocabulary, no audit UI. | The audit trail existed to serve seal/edition; the minimal log covers traceability. |
 | D-12 | No images or video embedded in the report. The evidence tree is the archive; the docx lists filenames. | Embedding re-introduces size and layout problems the rescope removed; the engineer bundles files by hand anyway. |
-| D-13 | Evidence hierarchy and naming per `contracts/evidence-layout.md`. `Site/` and `SCADA/` keep the types apart. | A human-readable tree is the archive the engineer walks. |
+| D-13 | Evidence hierarchy and naming per `architecture/contracts/evidence-layout.md`. `Site/` and `SCADA/` keep the types apart. | A human-readable tree is the archive the engineer walks. |
 | D-14 | The report lists evidence filenames per item. The `S…-F…-item` prefix makes them globally unique; no evidence index is needed. | The filename is the join between the docx and the tree. |
 | D-15 | Form completion is explicit and gated by `Ready to complete`. Item `Ready` is computed. An edit after `Complete` reopens the form automatically. | The gate is honest: a form cannot be completed with a failing item, and a late edit cannot hide behind Complete. |
 | D-16 | Signature is a layout placeholder only. No capture, no record, no e-signature. | The WBS mentions signature areas without a requirement; R2 owns the real answer. |
@@ -114,13 +114,13 @@ Verification, per diagram and per presentation sequence:
 2. **Real-browser viewport checks** — the rendered HTML is screenshotted in a real browser at 1440×900 and 2048×1320, light and dark themes.
 3. **Pack gate** — `scripts/validate_pack.py` checks the pack gate in `00` and exits `0`.
 
-Re-run all three after regenerating any diagram. The presentation sequences additionally run `python3 scripts/gen_sequences.py` before finalize so `sources/` matches the committed HTML.
+Re-run all three after regenerating any diagram. The presentation sequences additionally run `python3 scripts/gen_sequences.py` from `presentation/` before finalize so `sources/` matches the committed HTML.
 
 ## Working files
 
-`sources/` holds the diagram sources, committed like `../presentation/sources/`. Receipts stay ignored: `.working/` plus `*.finalize.json`, `*.browser-check.json` and `*.delivery.json` regenerate with one run. Nothing there is a deliverable. Regenerate a diagram with the archify tool (an installed skill, not part of this repo):
+`sources/` holds the diagram sources, committed like `../presentation/sources/`. Receipts stay ignored: `.working/` plus `*.finalize.json`, `*.browser-check.json` and `*.delivery.json` regenerate with one run. Nothing there is a deliverable. Regenerate a diagram with the archify diagram tool, the skill vendored at `.agents/skills/archify/` (run from the repo root; requires Node):
 
 ```bash
-archify finalize architecture \
+node .agents/skills/archify/bin/archify.mjs finalize architecture \
   architecture/sources/components.architecture.json architecture/components.html --quality showcase
 ```

@@ -1,6 +1,6 @@
 # Evidence layout
 
-Normative for the evidence tree, filenames, sanitisation and soft removal. Source: D-12, D-13.
+Normative for the evidence tree, filenames, sanitisation and soft removal. Source: D-10, D-13.
 
 ## Tree
 
@@ -35,9 +35,9 @@ Normative for the evidence tree, filenames, sanitisation and soft removal. Sourc
 S<section>-F<form>-<item>_<tag>_<TYPE>_<yyyyMMdd-HHmmss>_<sha256-first-8>.<ext>
 ```
 
-- `<section>` is the section number as configured (dots allowed, e.g. `S03` → the segment is `S03`).
-- `<form>` is the form number as configured (e.g. `3.2`).
-- `<item>` is the item number (e.g. `012`).
+- `<section>` is the section number as configured, zero padded to two digits (`3` → `03`); dots are kept when the number carries them. The same padding applies to the `<SectionNo>_<SectionName>` folder.
+- `<form>` is the form number as configured (`3.2`); an item under a sub-form uses the sub-form number (`3.3.1`).
+- `<item>` is the item number as configured (`012`).
 - `<tag>` is the instrument tag or item short name, sanitised.
 - `<TYPE>` is `SITE` or `SCADA`.
 - Timestamp is local site time at capture/attach.
@@ -69,7 +69,7 @@ PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/_FormEvidence/SCADA
 
 - Removing an evidence file: metadata row marked `removed_at`/`removed_by`; the file moves to the nearest `_Removed/` folder under its current location.
 - Removing a test item: its whole folder moves to `<FormNo>_<FormName>/_Removed/<ItemNo>_<Tag>/`, preserving the `Site/` and `SCADA/` subfolders.
-- Nothing is ever deleted from disk in R1 (D-09).
+- Nothing is ever deleted from disk in R1 (D-10).
 
 ## Metadata retained per file (the `evidence` row)
 

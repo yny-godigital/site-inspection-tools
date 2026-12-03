@@ -12,7 +12,7 @@ The decision table lives in `README.md § Decisions` (D-01–D-33, rescoped 2026
 | D-05 engineer-defined builder | "standard SAT format" master record + CLI import | decided |
 | D-07 manual SCADA + capture inbox + engineer-initiated trigger (revised 2.2) | screenshot request queue, poll, expiry, stub tool; the 2.0-era push-only boundary | decided; tool tracked elsewhere; unattended capture, streaming, auto-attach and expiry stay out |
 | D-08 shared contribution + revision check | claim, lease, renew, release, 12-hour expiry | decided |
-| D-10 minimal activity log | 34-action audit vocabulary | decided |
+| D-11 minimal activity log | 34-action audit vocabulary | decided |
 | D-12 no embedding; docx lists filenames | images embedded in the workbook | decided |
 | D-13/D-14 evidence tree and naming | content-addressed flat store | decided |
 | D-15 Ready-to-complete / Complete / reopen | claim → submit → form ready | decided |
@@ -27,7 +27,7 @@ Carried from the plan's `06 § Open questions`. None blocks P1.
 
 | ID | Item | Default | Where it bites |
 |---|---|---|---|
-| O-01 | Exact template JSON field names beyond the schema | per `template.schema.json`; refine only inside the schema file | WP-1.2.5 |
+| O-01 | Exact template JSON field names beyond the schema | per `architecture/contracts/template.schema.json`; refine only inside the schema file | WP-1.2.5 |
 | O-02 | Values JSON vs normalised rows | JSON keyed by `column_id` | WP-1.1.3, WP-1.3.3 |
 | O-03 | Form-level evidence folder | `_FormEvidence/` for both types | WP-1.3.5 |
 | O-04 | Report filename pattern | `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx` | WP-1.5.2 |
@@ -41,4 +41,4 @@ Carried from the plan's `06 § Open questions`. None blocks P1.
 
 ## WBS corrections open with the BA
 
-Ten items are open with the BA: Summary row 21, EPO release, R2 year, offline clauses, R2 template overlap, missing acceptance criteria, missing NFRs, signature without a requirement, `RXXXX` placeholder, and the recording scope now closed with the BA. The plan traces nothing to the uncorrected rows.
+Nine items are open with the BA: Summary row 21, EPO release, R2 year, offline clauses, R2 template overlap, missing acceptance criteria, missing NFRs, signature without a requirement and the `RXXXX` placeholder. The recording scope is now closed with the BA. The plan traces nothing to the uncorrected rows.

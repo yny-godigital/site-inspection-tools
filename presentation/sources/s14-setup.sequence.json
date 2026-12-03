@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "S14: install, accounts and the inbox token",
+    "title": "S14: install, accounts and tokens (inbox and capture tool)",
     "subtitle": "WP-1.1.6: migrate, seed, issue, fixture",
     "locale": "en",
     "output": "plan-2026-11-25-sat-poc-v1/presentation/s14-setup.html",

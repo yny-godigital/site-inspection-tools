@@ -74,7 +74,7 @@ After R1, an engineer can:
 | ID | Assumption | If wrong |
 |---|---|---|
 | A1 | The site intranet is available and reachable from tablets and the control room throughout the pilot | The pilot cannot run; there is no offline fallback |
-| A2 | The external capture tool implements the trigger contract in `contracts/capture-trigger.md` and posts results to the inbox contract in `contracts/capture-inbox.md` | The engineer falls back to in-tool capture and manual upload; the trigger controls show the tool as unreachable and the inbox stays unused but harmless |
+| A2 | The external capture tool implements the trigger contract in `architecture/contracts/capture-trigger.md` and posts results to the inbox contract in `architecture/contracts/capture-inbox.md` | The engineer falls back to in-tool capture and manual upload; the trigger controls show the tool as unreachable and the inbox stays unused but harmless |
 | A3 | Sub-forms are supported in the sample SAT structure | Sub-form rows and routes stay unused; no schema change |
 | A4 | Item values stored as JSON keyed by `column_id` are acceptable | The receiving team may normalise rows later without changing the external contract |
 | A5 | The docx generated on demand is sufficient; no stored report artefact | R2 adds pinning and stored editions |

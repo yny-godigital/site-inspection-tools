@@ -1,6 +1,6 @@
 # Activity actions
 
-Normative for the minimal activity log (D-10). Closed vocabulary: a pair outside it fails the test (R73).
+Normative for the minimal activity log (D-11). Closed vocabulary: a pair outside it fails the test (R73).
 
 ## Rule
 

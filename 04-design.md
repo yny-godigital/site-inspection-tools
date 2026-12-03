@@ -9,11 +9,11 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 | SC1 | Login | Sign in; validation message on failure | `POST /auth/login` |
 | SC2 | Report list | List with filters, status, progress; entry to create and open | `GET /reports` |
 | SC3 | Create report | Report info + template select (existing or empty); the report row is created after Save Configuration | `GET /templates` |
-| SC4 | Schema configuration (builder) | Hierarchy tree; section editor (number, name, sequence, fields, narrative: objectives/procedures/acceptance criteria); form editor (number, name, sequence, headers, columns, remarks, evidence, signature); page setup (default orientation, per-section or per-form landscape override); pending changes retained while navigating | pending client state; saves via template routes |
+| SC4 | Schema configuration (builder) | Hierarchy tree; section editor (number, name, sequence, fields, narrative: objectives/procedures/acceptance criteria); form editor (number, name, sequence, headers, columns, remarks, evidence, signature); page setup (default orientation, per-section or per-form landscape override); pending changes retained while navigating | pending client state; `GET /templates/{templateId}`, `POST /templates` |
 | SC5 | Structure preview | Computed structure before generation; save the template and create the report; impact dialog on modify | `POST /templates`, `POST /reports`, `POST /templates/preview`, `POST /reports/{id}/template/impact` |
-| SC6 | Report details | Code, description, status, progress; sections in sequence; entry to Modify Template, Modify Items, Generate | `GET /reports/{id}` |
+| SC6 | Report details | Code, description, status, progress; sections in sequence; entry to Modify Template, Modify Items, Generate | `GET /reports/{id}`, `GET /reports/{id}/docx` |
 | SC7 | Section page | Forms in sequence with status and progress | `GET /reports/{id}/sections/{sectionId}` |
-| SC8 | Form page | Sub-form list (if any) or item list; completion controls | `GET /forms/{formId}`, `POST /forms/{formId}/complete`, `POST /forms/{formId}/reopen` |
+| SC8 | Form page | Sub-form list (if any) or item list; completion controls | `GET /forms/{formId}`, `GET /subforms/{subFormId}`, `POST /forms/{formId}/complete`, `POST /forms/{formId}/reopen` |
 | SC9 | Item screen | Source info, editable controls, remarks, Site and SCADA evidence areas, SCADA Start/Stop Recording controls, capture-tool trigger controls, Save, next/previous | `GET /items/{itemId}`, `PUT /items/{itemId}/values`, `POST /evidence`, `DELETE /evidence/{evidenceId}`, `GET /evidence/{evidenceId}/file`, `POST /capture-requests` |
 | SC10 | Inbox panel | Unconsumed capture-tool files; attach or discard | `GET /inbox`, `POST /inbox/{inboxItemId}/attach`, `DELETE /inbox/{inboxItemId}` |
 | SC11 | Item search | Consolidated search and filter; returns to retained position | `GET /reports/{id}/items/search` |
@@ -41,7 +41,7 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 6. Sub-forms may be added under a form when needed; they carry their own item lists.
 7. Test item rows are report rows, configured after generation in SC12 against the form's columns (F9). A `prefill_required` column flags items that lack it.
 8. Preview (SC5) computes the structure from the pending payload before generation, through `POST /templates/preview`.
-9. Save Configuration validates the payload against `contracts/template.schema.json` and creates a new immutable `template_version` (`POST /templates`). For a new report, `POST /reports` then creates the report and links the version; for an existing report, `POST /reports/{id}/template/apply` applies the change.
+9. Save Configuration validates the payload against `architecture/contracts/template.schema.json` and creates a new immutable `template_version` (`POST /templates`). For a new report, `POST /reports` then creates the report and links the version; for an existing report, `POST /reports/{id}/template/apply` applies the change.
 
 ### F3 — Modify a template that a report uses (S5)
 
@@ -75,7 +75,7 @@ Screens, flows, sequences, states and failure behaviour for R1. The route and pa
 1. The SCADA evidence area appears at the configured level, independently of the Site area.
 2. Capture Screenshot takes a still of the selected screen or window; Start Recording begins a screen recording and shows a recording indicator; Stop Recording ends it. The recording and the screenshot are previewed with OK/Cancel before upload, then sent through `POST /evidence` with `kind=scada`. The browser capture API requires a secure context (O-11).
 3. Where the browser or environment cannot capture the screen, the area says so and keeps Upload and the inbox available; in a remote-desktop session the engineer may capture the SCADA screen externally and upload the file.
-4. The engineer may also trigger the external capture tool from the evidence area: Trigger Screenshot, Start Recording, Stop Recording — the same verbs as the in-app controls. The Hub generates a `request_id`, stores a request row (`sent`), and calls `POST /capture/requests` on the tool (`contracts/capture-trigger.md`). An unreachable or rejecting tool returns `502 capture_tool_unavailable` with the cause; in-app capture and upload stay available.
+4. The engineer may also trigger the external capture tool from the evidence area: Trigger Screenshot, Start Recording, Stop Recording — the same verbs as the in-app controls. The Hub generates a `request_id`, stores a request row (`sent`), and calls `POST /capture/requests` on the tool (`architecture/contracts/capture-trigger.md`). An unreachable or rejecting tool returns `502 capture_tool_unavailable` with the cause; in-app capture and upload stay available.
 5. A triggered recording runs until Stop Recording or the tool's 10-minute cap. The tool posts the finished file to the inbox with the `request_id`; the request becomes `arrived` and links the inbox item. There is no auto-trigger, polling, retry or request expiry.
 6. The engineer may also receive an untriggered file from the external capture tool and attach it from the inbox (SC10).
 7. The inbox lists unconsumed files posted by the external tool, each with capture type, captured time, tool version, window title, note and the request id when triggered.
@@ -126,7 +126,7 @@ The full payload-level sequences live in `presentation/` (S01–S14 HTML), gener
 | S11 | Generate the A4 docx and download | the report output | SC6 |
 | S12 | Template change while working: detect, sync or continue, compatibility | `R1.33` | SC9, SC14 |
 | S13 | Two engineers save the same item: revision conflict and merge | `R1.30.9–12` | SC9 |
-| S14 | Install, accounts and inbox token | setup | — |
+| S14 | Install, accounts and tokens (inbox and capture tool) | setup | — |
 
 Flows, not sequences (behaviour, drawn as step lists here, not payload traces):
 
@@ -176,11 +176,11 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | 3 | `column_id` is opaque and stable; removal deactivates, it never renumbers or deletes. |
 | 4 | Nothing is physically deleted: soft delete for schema rows and items, `_Removed/` for evidence bytes. |
 | 5 | Evidence bytes never enter the database; the row is metadata, the tree is the archive. |
-| 6 | Evidence filenames follow `contracts/evidence-layout.md`; the `S…-F…-item` prefix is globally unique per report; the 8-char hash stops overwrites. |
+| 6 | Evidence filenames follow `architecture/contracts/evidence-layout.md`; the `S…-F…-item` prefix is globally unique per report; the 8-char hash stops overwrites. |
 | 7 | A values save with a stale `expected_revision` is refused with the current revision; no silent overwrite in either direction. |
 | 8 | Form completion is a server-side gate; the client cannot mark a form Complete past a failing check. |
 | 9 | An edit to any item of a Complete form reopens the form in the same transaction as the edit. |
-| 10 | One activity row per state change; vocabulary closed in `contracts/activity-actions.md`. |
+| 10 | One activity row per state change; vocabulary closed in `architecture/contracts/activity-actions.md`. |
 | 11 | `Idempotency-Key` on the inbox: same key + same bytes returns the same inbox id; same key + different bytes is 409. |
 | 12 | Oversize uploads are refused before the body is read; media types outside the allowed set return 415. |
 | 13 | HEIC converts to JPEG client-side; the server accepts JPEG/PNG/HEIC images and MP4/MOV video only. |
@@ -229,7 +229,7 @@ uploaded -> active --(remove)--> removed (bytes in _Removed/)
 | `GET /templates/{templateId}/versions` | SC13 | S5 |
 | `GET /reports` | SC2 | S2 |
 | `POST /reports` | SC5 | S5 |
-| `GET /reports/{reportId}` | SC6, SC14 | S2, S7 |
+| `GET /reports/{reportId}` | SC6 | S2, S7 |
 | `POST /templates/preview` | SC5 | S4, S5 |
 | `POST /reports/{reportId}/template/impact` | SC5, SC13 | S5 |
 | `POST /reports/{reportId}/template/apply` | SC13 | S5, S12 |

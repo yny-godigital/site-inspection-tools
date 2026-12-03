@@ -11,7 +11,7 @@ Normative pin list. Node 22 LTS on Windows. No commercial licence, no cloud serv
 | `argon2` | password hashing | native build on Windows |
 | `docx` | docx generation for the A4 report | pure JS; no Office install needed |
 | `nanoid` / built-in `crypto.randomUUID` | id generation | UUIDv7 via a small helper if needed |
-| built-in `fetch` | the capture trigger calls to the external tool (`contracts/capture-trigger.md`) | Node 22 global; no HTTP client package; token from the config module, never logged |
+| built-in `fetch` | the capture trigger calls to the external tool (`architecture/contracts/capture-trigger.md`) | Node 22 global; no HTTP client package; token from the config module, never logged |
 
 ## Client (bundled, served by the Hub)
 
@@ -37,4 +37,4 @@ Normative pin list. Node 22 LTS on Windows. No commercial licence, no cloud serv
 
 ## Removed from the v1.1 pin list
 
-`exceljs`, `sharp`, the queue and compile dependencies, and the screenshot tooling are gone with the bundle/seal architecture. If the docx build needs image handling, it still does not embed images (D-11), so no image library is required at run time.
+`exceljs`, `sharp`, the queue and compile dependencies, and the screenshot tooling are gone with the bundle/seal architecture. If the docx build needs image handling, it still does not embed images (D-12), so no image library is required at run time.

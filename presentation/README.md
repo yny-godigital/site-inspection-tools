@@ -37,6 +37,6 @@ cd presentation && node ../.agents/skills/archify/bin/archify.mjs finalize seque
 | S11 | s11-docx | docx generation and download |
 | S12 | s12-template-change | template change while working |
 | S13 | s13-revision-conflict | two engineers, one item |
-| S14 | s14-setup | install, accounts, inbox token |
+| S14 | s14-setup | install, accounts, tokens (inbox and capture tool) |
 
 Behaviour that is a flow, not a sequence (unsaved-changes guard, connection loss, soft delete with data, evidence remove/replace, impact preview) lives as step lists in `../04-design.md § Flows`.

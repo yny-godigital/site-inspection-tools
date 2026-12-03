@@ -15,31 +15,31 @@
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "68c0158ebc1a5b87b388376d06f016b26c7669db159870b65fd8777ea9aeeb41"
+      "sha256": "fc9f0ad0ae4ac2fe32758591074d523a5d15e222e34ca4af5616683e033c1ff2"
     },
     {
       "file": "01-scope-statement.md",
-      "sha256": "ca6cc25c94d35ac5569eca3512379867589e08c7bc210c27209ef053595d82d4"
+      "sha256": "f10cd5ee316d83a6aa8434fc517554e37772fa465cdf2e1eecc1db989497d351"
     },
     {
       "file": "02-requirements.md",
-      "sha256": "9dfea57db6b122c54a92ae717aff08b96112d03d5708b49c95db066667555805"
+      "sha256": "2e5559b0228c5b92a05e8a27042a98ba22e2fb00ad8bd4b3c726eaceeb634771"
     },
     {
       "file": "03-architecture.md",
-      "sha256": "df78d017421fd80835dd5cffa17830a9eb7abfbae9798e2c0e265966b46e9ec1"
+      "sha256": "ab47317f289daeab63d30d06c39371149f8b11f5f8ebf1ec492c47f183a2c97c"
     },
     {
       "file": "04-design.md",
-      "sha256": "388d57f8e2aeae198b189fb4b16b47766635f559e2309f7bd76b39549cda211a"
+      "sha256": "20ccac0db77dae0ba97862a63f58f8d1a3a24f415b76aeca6412b4809562fcd6"
     },
     {
       "file": "05-phases-wbs.md",
-      "sha256": "6a5dd5e2833f505dd06096b911b9521402f7c40c87d0435071a5f0a7c7459a91"
+      "sha256": "f1f7e35407fbcce8bfc38a5cb6d5ffa74e5285c1ed33adde557bad8437a74e4a"
     },
     {
       "file": "06-delegated-and-open.md",
-      "sha256": "ad9ed44c4410ef0b17240e9a81be333a73d228e5f9e00055d8dce8bfbc44f45e"
+      "sha256": "266377651f89838eccdeed9cdadef3b038b0c8c1c842c1fe8df4d66947b68710"
     }
   ],
   "non_functional": [

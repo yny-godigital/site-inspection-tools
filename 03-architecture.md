@@ -33,7 +33,7 @@ There is no cloud path, no tablet local store, no sync, no offline session. Scop
 |---|---|---|---|
 | Hub web service | Serves the browser app and the JSON API; enforces the one role check per route | none directly | new |
 | Record store | Reports, templates, versions, items, evidence metadata, inbox, activity, auth | the tables in §Data | new |
-| Evidence store | Bytes in the human-readable tree under the project code; sha256 kept per file; `_Removed/` for soft-removed items | the tree in `contracts/evidence-layout.md` | new |
+| Evidence store | Bytes in the human-readable tree under the project code; sha256 kept per file; `_Removed/` for soft-removed items | the tree in `architecture/contracts/evidence-layout.md` | new |
 | Repository module | The only place SQL exists; runs multi-row transitions in a transaction | none | new |
 | Template store | Template and version logic behind the template routes; the payload JSON is the builder's stored output | none; operates on `template`, `template_version` through the repository | new |
 | Docx generator | Renders an A4 docx from the latest template version and the saved data, on demand | none (streams) | new |
@@ -51,7 +51,7 @@ Removed from the previous architecture: queue worker, compile worker, ACC adapte
 |---|---|---|---|---|---|
 | Engineer browser | in | 35 routes; JSON bodies; evidence and inbox attach as multipart; SCADA screen capture and recording in the browser; capture trigger via `POST /capture-requests`; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
 | External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`, `request_id` (when triggered); `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked only on `POST /inbox/capture` | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
-| External capture tool (trigger) | out | `POST /capture/requests` on the tool: `{request_id, capture_kind, requested_at, note?}`; returns `202`; shape per `contracts/capture-trigger.md` | tool-issued bearer token stored at setup, never logged | unreachable or rejected → `502 capture_tool_unavailable` surfaced in the app with the cause; no retry | recording auto-stops at 10 minutes when no stop arrives |
+| External capture tool (trigger) | out | `POST /capture/requests` on the tool: `{request_id, capture_kind, requested_at, note?}`; returns `202`; shape per `architecture/contracts/capture-trigger.md` | tool-issued bearer token stored at setup, never logged | unreachable or rejected → `502 capture_tool_unavailable` surfaced in the app with the cause; no retry | recording auto-stops at 10 minutes when no stop arrives |
 | Engineer bundling | out | a person downloads the docx and copies the evidence tree by hand; no API call from the system | — | a person corrects the bundle by hand | — |
 
 ## Data
@@ -65,11 +65,11 @@ Removed from the previous architecture: queue worker, compile worker, ACC adapte
 | `section` | id, report_id, section_no, name, sequence, properties | instantiated structure rows read from the payload; stable ids |
 | `form` | id, section_id, form_no, name, sequence, properties | same; `properties` carry headers/columns/remarks/evidence/signature references by `column_id` |
 | `sub_form` | id, form_id, sub_form_no, name, sequence | sub-forms are supported (R1.23, evidence paths) |
-| `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, values (JSON), status, active, removed_at, removed_by | values keyed by `column_id` |
+| `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, sequence, values (JSON), status, active, removed_at, removed_by | values keyed by `column_id` |
 | `evidence` | id, item_id or form_id, kind (`site`/`scada`), path, filename, sha256, mime, bytes, captured_at, uploaded_by, removed_at, removed_by | metadata only; bytes never enter the database |
 | `inbox_item` | id, path, filename, sha256, capture_type, captured_at, tool_version, window_title, note, request_id, received_at, consumed_at, idem_key | consumed on attach; `request_id` links a triggered capture |
 | `capture_request` | id (`crq_`), report_id, form_id or item_id, capture_kind, state (`sent`/`recording` → `arrived`), requested_at, stopped_at, inbox_id | `sent` (screenshot) or `recording` (started recording) has no timeout; `arrived` links the inbox item |
-| `activity` | at, actor, entity, entity_id, action, detail | minimal vocabulary in `contracts/activity-actions.md` |
+| `activity` | at, actor, entity, entity_id, action, detail | minimal vocabulary in `architecture/contracts/activity-actions.md` |
 | `user` | id, username, display_name, role, password_hash, active | local accounts, one role |
 | `session` | id, user_id, created_at | server-side; restart invalidates all |
 | `service_principal` | id, label, token_hash, active | the capture tool's bearer token |
@@ -87,7 +87,7 @@ Rules:
 - Local accounts (`argon2`), one `engineer` role, server-side session cookie. A restart invalidates every session, which is planned behaviour.
 - The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on `POST /inbox/capture`, never logged. For the trigger direction the Hub stores a tool-issued token at setup; the engineer session never reaches the tool.
 - One capability check per route; no handler reads a role directly.
-- Minimal activity: one row per state change using the closed vocabulary in `contracts/activity-actions.md` (11 pairs, 9 actions) — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
+- Minimal activity: one row per state change using the closed vocabulary in `architecture/contracts/activity-actions.md` (11 pairs, 9 actions) — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
 
 ## NFR numbers
 
@@ -129,7 +129,7 @@ There is no staging environment and no cloud environment.
 | Evidence is soft-removed; bytes are kept in `_Removed/`; a removed item folder moves to `<Form>/_Removed/<ItemNo>_<Tag>/` | D-10 |
 | Minimal activity log; per-record attribution; no 34-action audit vocabulary, no audit UI | D-11 |
 | No images or video embedded in the report; the evidence tree is the archive | D-12 |
-| Evidence hierarchy and naming per `contracts/evidence-layout.md`; `Site/` and `SCADA/` keep the types apart | D-13 |
+| Evidence hierarchy and naming per `architecture/contracts/evidence-layout.md`; `Site/` and `SCADA/` keep the types apart | D-13 |
 | The report lists evidence filenames per item; the `S…-F…-item` prefix makes them globally unique; no evidence index | D-14 |
 | Form completion is explicit and gated by `Ready to complete`; item `Ready` is computed; an edit after `Complete` reopens the form | D-15 |
 | Signature is a layout placeholder only | D-16 |

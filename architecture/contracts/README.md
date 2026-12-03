@@ -24,5 +24,5 @@ Reference data in `../fixtures/`:
 | `template-fixture.json` | `template.schema.json` |
 | `report-fixture.json` | the instantiated structure of the template fixture (two forms, a few items) |
 | `evidence/site-sample.jpg`, `evidence/scada-sample.png`, `evidence/site-sample.mp4` | the evidence layout and limits |
-| `changes/template-change-remove.json` | a modify payload that removes one column and one item |
+| `changes/template-change-remove.json` | a modify payload that removes one column and one sub-form |
 | `README.md` | the case list and expectations |

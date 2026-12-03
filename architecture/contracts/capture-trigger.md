@@ -1,6 +1,6 @@
 # Capture trigger contract
 
-Normative for the REST leg from the Hub to the external Windows capture tool. Source: R84, D-06 (revised). The tool itself is tracked elsewhere; this file fixes what the Hub sends and what the tool must answer. The tool returns results through the capture inbox (`capture-inbox.md`) — the two files together define the whole integration.
+Normative for the REST leg from the Hub to the external Windows capture tool. Source: R84, D-07 (revised). The tool itself is tracked elsewhere; this file fixes what the Hub sends and what the tool must answer. The tool returns results through the capture inbox (`architecture/contracts/capture-inbox.md`) — the two files together define the whole integration.
 
 ## Direction
 
@@ -42,7 +42,7 @@ The tool stops a recording automatically at 10 minutes when the stop request has
 
 ## Return path
 
-The tool posts the finished file to `POST /inbox/capture` with the triggering `request_id` as a metadata field (`capture-inbox.md`). The Hub marks the matching request `arrived` and links the inbox item. Attach and discard behaviour is unchanged: the engineer attaches manually like any inbox file.
+The tool posts the finished file to `POST /inbox/capture` with the triggering `request_id` as a metadata field (`architecture/contracts/capture-inbox.md`). The Hub marks the matching request `arrived` and links the inbox item. Attach and discard behaviour is unchanged: the engineer attaches manually like any inbox file.
 
 ## Hub-side route (browser facing)
 

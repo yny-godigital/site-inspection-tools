@@ -13,7 +13,7 @@ Reference data. The real pilot sample replaces `template-fixture.json` and `repo
 
 ## Evidence expectations
 
-- `site-sample.jpg` uploads as site evidence to `itm_019300000001` and must land at `PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/012_PT-101/Site/` with a filename matching the rule in `contracts/evidence-layout.md`.
-- `scada-sample.png` posts to the inbox and attaches to the same item as SCADA evidence.
+- `evidence/site-sample.jpg` uploads as site evidence to `itm_019300000001` and must land at `PRJ01/SAT-2026-001/03_Commissioning/3.2_Cx2_Instrument_Check/012_PT-101/Site/` with a filename matching the rule in `architecture/contracts/evidence-layout.md`.
+- `evidence/scada-sample.png` posts to the inbox and attaches to the same item as SCADA evidence.
 - The item `itm_019300000003` row sits under the valve sub-form; removing `sbf_valve` moves its folder to `PRJ01/SAT-2026-001/03_Commissioning/3.3_Cx3_Functional_Loop_Test/_Removed/001_XV-201/`.
 - The removed row in `report-fixture.json` shows the `_Removed/` placement for a removed item's folder.

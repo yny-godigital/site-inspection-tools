@@ -11,10 +11,11 @@ Checks:
   6. No non-technical items (dates-as-deadlines, budget, FTE, estimates) in the pack prose.
   7. Presentation S-set matches 04 § Sequences.
   8. The WBS corrections register section exists in architecture/decisions-and-open-items.md.
+  9. presentation/scripts/gen_sequences.py reproduces the committed sequence sources.
 
 Exit 0 = pass. Any failure exits 1 with the reason list.
 """
-import json, os, re, sys, hashlib
+import json, os, re, sys, hashlib, shutil, subprocess, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -164,6 +165,24 @@ register = read("architecture/decisions-and-open-items.md")
 check("wbs corrections: register section exists",
       "## WBS corrections open with the BA" in register,
       "the 'WBS corrections open with the BA' section is missing from architecture/decisions-and-open-items.md")
+
+# ---------- 9. sequence generator reproduces the committed sources ----------
+src_dir = "presentation/sources"
+gen_dir = "presentation/scripts"
+if os.path.isdir(src_dir) and os.path.isdir(gen_dir):
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(gen_dir, os.path.join(tmp, "scripts"))
+        os.makedirs(os.path.join(tmp, "sources"))
+        run = subprocess.run([sys.executable, "scripts/gen_sequences.py"],
+                             cwd=tmp, capture_output=True, text=True)
+        check("generator: presentation/scripts/gen_sequences.py runs",
+              run.returncode == 0, (run.stderr or "").strip()[:200])
+        for name in sorted(os.listdir(src_dir)):
+            generated = os.path.join(tmp, "sources", name)
+            committed = os.path.join(src_dir, name)
+            check(f"generator: {name} matches the committed source",
+                  os.path.exists(generated) and read(generated) == read(committed),
+                  "run python3 scripts/gen_sequences.py from presentation/ and commit the result")
 
 # ---------- result ----------
 if failures:

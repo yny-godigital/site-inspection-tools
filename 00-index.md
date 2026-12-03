@@ -22,14 +22,14 @@ source_artifacts:
 - Requirements: `50` · covered: `50` · uncovered: `0`
 - Work packages: `36` · enablers: `4`
 - Open items: see `06` — none blocks P1
-- Routes: `35` · Error codes: see `contracts/error-catalogue.md` (18) · Activity actions: 11 pairs (9 actions)
+- Routes: `35` · Error codes: see `architecture/contracts/error-catalogue.md` (18) · Activity actions: 11 pairs (9 actions)
 - Authority: this plan is the single source of truth. On scope this plan applies; on routes and payloads the interface spec's wire text applies; on the shapes in `architecture/contracts/` those files apply.
 
 ## Read this if you are
 
 | Role | Read |
 |---|---|
-| The spec-generating agent | this file, `02`, `03`, `04`, `05`, `06`, `architecture/architecture-v1-interface-spec.md`, `architecture/contracts/`, `architecture/fixtures/` |
+| The spec-generating agent | this file and `01`–`06`, `architecture/architecture-v1-interface-spec.md`, `architecture/contracts/`, `architecture/fixtures/` |
 | A developer starting P1 | this file, `03`, `04`, `05 § P1`, `architecture/build-plan.md` |
 | A reviewer checking completeness | this file, `06`, and the gate below |
 
@@ -61,8 +61,9 @@ The next consumer is a spec-generating agent; the receiving developers consume t
 2. Every `R#` has at least one `WP-`; every `WP-` traces to an `R#` or is marked `[ENABLER]`.
 3. Every file named in `source_artifacts` exists, and `pack.json` records the document hashes.
 4. Every route, state, error code and activity action has one definition, in one place.
-5. The contract pack checks pass: the JSON Schema parses, the template fixture validates, the evidence-layout examples match the naming rule, and every error code used in the docs appears in `error-catalogue.md`.
+5. The contract pack checks pass: the JSON Schema parses, the template fixture validates, the evidence-layout examples match the naming rule, and every error code used in the docs appears in `architecture/contracts/error-catalogue.md`.
 6. No open `O#` blocks P1. Every other open item has an owner in `06`.
+7. `presentation/scripts/gen_sequences.py` reproduces every committed sequence source, so the generated set can be rebuilt from the tree.
 
 **What the spec agent may decide:** only the delegated decisions `DD-1`–`DD-8` in `06`. Anything else is a plan change: raise it, do not invent it.
 
@@ -93,8 +94,8 @@ The 1.1 pack described a claim/lease/seal/bundle architecture. The R1 rescope re
 
 ## What changed in 2.2
 
-The capture-tool integration is in scope end to end: the Hub triggers the external Windows capture tool (D-06 revised), the tool posts results to the inbox, and the engineer attaches them manually as before.
+The capture-tool integration is in scope end to end: the Hub triggers the external Windows capture tool (D-07 revised), the tool posts results to the inbox, and the engineer attaches them manually as before.
 
 - **Added:** the trigger contract `architecture/contracts/capture-trigger.md` (the Hub calls `POST /capture/requests` on the tool); the browser route `POST /capture-requests`; the `capture_request` table (`sent` → `arrived`, `stopped_at`, no expiry); `request_id` as inbox metadata linking a triggered file to its request; R84; WP-1.4.4 and WP-1.4.5; a mock capture tool as a test fixture; setup stores the tool base URL and token (WP-1.1.6).
-- **Changed:** D-06 and D-30 wording; A2 now assumes the tool implements both contracts; one error code added (`capture_tool_unavailable`, 502); routes 34 → 35; requirements 49 → 50; work packages 34 → 36.
+- **Changed:** D-07 and D-30 wording; A2 now assumes the tool implements both contracts; one error code added (`capture_tool_unavailable`, 502); routes 34 → 35; requirements 49 → 50; work packages 34 → 36.
 - **Still out:** unattended EPO capture, streamed upload, auto-attach, retry/expiry automation, joint conformance test with the real tool (tracked with the tool team).

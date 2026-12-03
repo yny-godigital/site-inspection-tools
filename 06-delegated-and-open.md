@@ -25,14 +25,14 @@ Not delegated, because reversing costs more or crosses a boundary: the API contr
 
 | ID | Question | Default applied in this plan | Owner | Blocks |
 |---|---|---|---|---|
-| O-01 | Exact template JSON Schema field names beyond what `contracts/template.schema.json` fixes | derived from the WBS builder clauses; stable ids | spec agent | nothing; P2 may refine names without a contract change if the schema file is the only change |
+| O-01 | Exact template JSON Schema field names beyond what `architecture/contracts/template.schema.json` fixes | derived from the WBS builder clauses; stable ids | spec agent | nothing; P2 may refine names without a contract change if the schema file is the only change |
 | O-02 | Values as JSON or normalised rows | JSON keyed by `column_id` (A4) | hub developer | nothing; internal only |
 | O-03 | Form-level evidence folder naming | `_FormEvidence/` for both types | hub developer | nothing |
 | O-04 | Report filename pattern | `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx` | hub developer | nothing |
 | O-05 | Report delete/archive in R1 | no; R2 | BA / product owner | nothing |
 | O-06 | Structure preview before generation | in scope (R14, WP-1.2.7) | client developer | nothing |
 | O-07 | How the pilot sample is seeded | setup loads a template and one sample report with items; the engineer can edit | hub developer | nothing |
-| O-08 | Which docx library | `docx` (npm) unless the build finds a blocker; see `contracts/dependencies.md` | hub developer | WP-1.5.1 start |
+| O-08 | Which docx library | `docx` (npm) unless the build finds a blocker; see `architecture/contracts/dependencies.md` | hub developer | WP-1.5.1 start |
 | O-09 | HEIC conversion library on the client | `heic2any` or equivalent; one dependency pin | client developer | WP-1.3.4 |
 | O-10 | Inbox `_Discarded/` folder location | `<EvidenceRoot>/_Inbox/_Discarded/`, under the inbox staging folder | hub developer | nothing |
 | O-11 | Transport for in-tool screen recording | HTTPS with a site certificate on the site intranet; HTTP on the developer machine. The browser capture API needs a secure context | platform | WP-1.3.8 start; confirm before P3 ends |
@@ -41,4 +41,4 @@ None of these blocks P1. O-08, O-09 and O-11 are one-way doors only if the chose
 
 ## Spec handoff and gate
 
-The gate lives in `00 § Specification handoff` and is checked by `scripts/validate_pack.py`. The spec agent consumes `00`–`05`, the interface spec, the contract pack and the fixtures, and produces `spec/P1.md` … `spec/P6.md` per the shape in `00`. The spec may resolve only `DD-1`–`DD-8`; anything else is a plan change.
+The gate lives in `00 § Specification handoff` and is checked by `scripts/validate_pack.py`. The spec agent consumes `00`–`06`, the interface spec, the contract pack and the fixtures, and produces `spec/P1.md` … `spec/P6.md` per the shape in `00`. The spec may resolve only `DD-1`–`DD-8`; anything else is a plan change.

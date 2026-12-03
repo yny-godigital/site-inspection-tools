@@ -231,7 +231,7 @@ seq(9, "inbox", "SCADA capture: record in the app, trigger the tool, or attach f
      (A, C, "201 evidence_id", "return"),
      (E, C, "Trigger Screenshot via the capture tool", "default"),
      (C, A, "POST /capture-requests", "emphasis", {"capture_kind": "screenshot", "scope": "item", "item_id": "itm_..."}),
-     (A, S, "request row, state sent", "default"),
+     (A, S, "request row, state sent/recording", "default"),
      (A, TL, "POST /capture/requests", "emphasis", {"request_id": "crq_...", "capture_kind": "screenshot", "requested_at": "..."}),
      (TL, A, "202 accepted", "return"),
      (E, C, "recording: Start, then Stop, same request_id", "default"),
@@ -330,7 +330,7 @@ seq(13, "revision-conflict", "two engineers, one item: revision conflict and mer
      {"dot": "amber", "title": "Independent saves", "items": ["Results-only and evidence-only saves preserve each other", "Capture times and metadata survive updates"]}])
 
 # S14 setup
-seq(14, "setup", "install, accounts and the inbox token", "WP-1.1.6: migrate, seed, issue, fixture",
+seq(14, "setup", "install, accounts and tokens (inbox and capture tool)", "WP-1.1.6: migrate, seed, issue, fixture",
     [OP, A, S],
     [(OP, A, "run the setup command", "emphasis"),
      (A, S, "run migrations on an empty database", "default"),
