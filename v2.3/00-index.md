@@ -167,6 +167,7 @@ The capture-tool integration is in scope end to end: the Hub triggers the extern
 The Hub moves from Node 22 to .NET 10. Scope, routes, errors and data shapes do not change.
 
 - **Changed:** `01 § Constraints` platform is now .NET 10 on Windows; `03 § Pinned decisions` package set is now ASP.NET Core, SQLite driver for .NET, HttpClient, Guid, C#, dotnet test runner; client rows stay; `03 § Auth` now names password hashing with `O13` instead of `argon2`; `06 D3` now names ASP.NET Core internals; `O8` is now a .NET docx lib picked by the team; new `O13` covers the .NET password hashing lib; `00` decision 3, `05` WP-1.1.1, WP-1.1.3, WP-1.1.5, WP-1.1.6 and `06` PROOF-1 now use dotnet commands and neutral hashing terms.
+- **External tool note:** the capture tool is a .NET 10 Windows tool shipped as one API dll plus one app exe; owned and tracked outside this plan; Hub contracts unchanged (`01 § Constraints`, `03 § Components`).
 - **Still out:** same as v2.2. No route, table or cap changes.
 
 ## Start here

@@ -39,7 +39,7 @@ There is no cloud path, no tablet local store, no sync, no offline session. Scop
 | Capture inbox | Token-protected multipart endpoint for the external tool; inbox list and attach | `inbox_item` | new |
 | Capture trigger client | Sends screenshot and start/stop requests to the external tool; tracks request state; maps tool failures to one error code | `capture_request` | new |
 | Setup command | Migrates the schema, seeds one project, local accounts, the inbox token, and the pilot sample fixture | initial rows | new |
-| External capture tool | Out of scope; triggered by the Hub over REST and posts screenshot/recording files to the inbox | its own files | existing, elsewhere |
+| External capture tool | Out of scope; a .NET 10 Windows tool shipped as one API dll plus one app exe; triggered by the Hub over REST and posts screenshot/recording files to the inbox | its own files | existing, elsewhere |
 | Browser client | Report list, builder screens (including narrative and page orientation), execution navigation, item screen, evidence areas, SCADA Start/Stop recording, inbox attach, unsaved-changes guard | in-page state only, never the record | new |
 
 Removed from the previous architecture: queue worker, compile worker, ACC adapter, cloud service, tablet local database, instrument-list importer, CLI format import.

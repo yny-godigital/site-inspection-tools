@@ -72,7 +72,7 @@ After R1, an engineer can:
 | Store | SQLite behind a repository module, single process |
 | Runtime dependencies | pinned in `03 § Pinned decisions` |
 | Network | site intranet connectivity across all SAT locations (WBS Notes assumption 1) |
-| External tool | a Windows capture tool the Hub triggers over REST and that posts screenshots/recordings to the inbox; owned and tracked outside this plan |
+| External tool | a Windows capture tool on .NET 10, shipped as one API dll plus one app exe, that the Hub triggers over REST and that posts screenshots/recordings to the inbox; owned and tracked outside this plan |
 | Screen capture | in-tool SCADA screenshot and screen recording use the browser capture API; a secure context (HTTPS or a trusted intranet origin) is required (O11) |
 
 ## Assumptions

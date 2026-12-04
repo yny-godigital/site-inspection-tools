@@ -7,11 +7,11 @@
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "600e4dc922d81abc03c8cc8689abdb051db0cd55326c290b032aeb836812a754"
+      "sha256": "ed46d6853ef984ffce8e7c256c4a8172ed5bcd3c509ed0b296d3033eb2c246a5"
     },
     {
       "file": "01-scope-statement.md",
-      "sha256": "72f5db3114c0a6ba2e5c501f23f6ab7349327c29d39e116e1ea156759b177c64"
+      "sha256": "688c45fc143f1687d2919d3c568addbf4d8143ec1d187f131a595e3e6764dd59"
     },
     {
       "file": "02-requirements.md",
@@ -19,7 +19,7 @@
     },
     {
       "file": "03-architecture.md",
-      "sha256": "0febf193dc36260924b2e6d74dc37afa7c512bae24be8663686a26582f4f94c5"
+      "sha256": "18f57791c568406efd2a9f1f413c24ad3e262fe03f87a13120df8903c3a85c02"
     },
     {
       "file": "04-design.md",
