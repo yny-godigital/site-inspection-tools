@@ -1,7 +1,7 @@
 ---
 pack: sat-poc-v1
 title: SAT PoC v1 — R1 pilot, site-local SIT Hub
-status: ready
+status: handed-off
 version: 2.2
 date: 2026-12-03
 requester: not named yet — see 06 § Open, O12

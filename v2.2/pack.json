@@ -2,12 +2,12 @@
   "pack": "sat-poc-v1",
   "title": "SAT PoC v1 — R1 pilot, site-local SIT Hub",
   "version": "2.2",
-  "status": "ready",
+  "status": "handed-off",
   "date": "2026-12-03",
   "docs": [
     {
       "file": "00-index.md",
-      "sha256": "2e14a5eede5f0da6e7f814816b2c58da0c9ba115d0df8734cf1798d2a67ba9fc"
+      "sha256": "c0415ad6c3f94cac53d8255028166541ee63be7bd63b0e1609ba063db0d06b0a"
     },
     {
       "file": "01-scope-statement.md",
