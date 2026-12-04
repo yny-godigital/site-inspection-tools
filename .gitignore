@@ -16,3 +16,6 @@ presentation/s*.browser-check.json
 # Agent harness state
 .pi/
 .ai/
+
+# Python bytecode
+__pycache__/

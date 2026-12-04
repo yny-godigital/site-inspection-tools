@@ -2,19 +2,29 @@
 """Pack gate for SAT PoC v1 R1.
 
 Checks:
-  1. Traceability: every requirement has a WP; every WP traces a requirement or is [ENABLER].
+  1. Traceability: every requirement row names work packages in its own
+     work-packages column; every WP traces a requirement or is [ENABLER].
   2. pack.json source_artifacts exist and doc hashes match.
-  3. One definition of routes: the interface spec route set equals the 04 route-coverage set.
-  4. Error codes used in docs appear in contracts/error-catalogue.md.
-  5. Contract files parse; the template fixture validates against template.schema.json;
-     evidence-layout examples match the naming rule.
+  3. One definition of routes: the interface spec route set equals the 04
+     route-coverage set, and that table names only real screens and sequences.
+  4. Error codes used as error codes (`409 duplicate_report_code`) appear in
+     contracts/error-catalogue.md. Payload keys are not error codes.
+  5. Contract files parse; the template fixture validates against
+     template.schema.json (jsonschema is required, never skipped);
+     evidence-layout examples match the naming rule; fixture media is the type
+     its extension claims.
   6. No non-technical items (dates-as-deadlines, budget, FTE, estimates) in the pack prose.
   7. Presentation S-set matches 04 § Sequences.
   8. The WBS corrections register section exists in architecture/decisions-and-open-items.md.
-  9. presentation/scripts/gen_sequences.py reproduces the committed sequence sources.
-  10. Consistency families: reference resolution, ID registry/mentions, count
-      reconciliation, retired terms. The gate stays syntax-level; semantic
-      content still needs review.
+  9. presentation/scripts/gen_sequences.py reproduces the committed sequence
+     sources, and every committed diagram HTML re-renders byte-identical from
+     its source in architecture/sources/ or presentation/sources/ (needs node).
+  10. Consistency families: reference resolution (paths, anchors, link
+      definitions), ID registry/mentions, count reconciliation, retired terms.
+      The gate stays syntax-level; semantic content still needs review.
+  11. Git hygiene: no tracked file that the ignore rules exclude; no tracked
+      receipts (.working/, *.delivery.json, *.finalize.json, *.browser-check.json)
+      and no tracked harness state (.pi/, .ai/).
 
 Exit 0 = pass. Any failure exits 1 with the reason list.
 """
@@ -32,27 +42,114 @@ def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
 
+
+def section(text, heading, label, fails):
+    """Body of `## heading`, up to the next `## ` heading.
+
+    Records a failure and returns "" when the heading is missing, so a renamed
+    heading fails the gate instead of raising IndexError.
+    """
+    marker = "## " + heading
+    if marker not in text:
+        fails.append(f"structure: {label} has no '{marker}' section")
+        return ""
+    return text.split(marker, 1)[1].split("\n## ", 1)[0]
+
+
+def _lines_outside_fences(text):
+    """Yield (line_number, line) for lines outside fenced code blocks."""
+    fence = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if not fence:
+            yield i, line
+
+
+def _tables(text):
+    """Yield (start_line, header_line, row_lines) for markdown table blocks:
+    consecutive pipe lines whose second line is a `|---|` separator."""
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("|") and i + 1 < len(lines) \
+                and re.match(r"^\|[\s:\-|]+\|?\s*$", lines[i + 1].strip()):
+            j = i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                j += 1
+            yield i + 1, lines[i], lines[i + 2:j]
+            i = j
+        else:
+            i += 1
+
+
+def _norm_id(family, raw):
+    # R/S/P spec regexes and mention patterns both capture the bare number here
+    if family in ("R", "S", "P"):
+        return family + str(int(raw))
+    return raw
+
+
+def pack_md_files(root=ROOT):
+    """Repo-relative markdown paths of every pack document; missing paths are skipped.
+
+    Walks `architecture/` and `presentation/` in full, so a nested document such
+    as architecture/fixtures/README.md is covered by the reference, ID and
+    retired-term checks too.
+    """
+    names = [f"{n:02d}-{t}.md" for n, t in [
+        (0, "index"), (1, "scope-statement"), (2, "requirements"), (3, "architecture"),
+        (4, "design"), (5, "phases-wbs"), (6, "delegated-and-open")]]
+    for base in ("architecture", "presentation"):
+        d = os.path.join(root, base)
+        if not os.path.isdir(d):
+            continue
+        for dirpath, dirnames, filenames in os.walk(d):
+            dirnames.sort()
+            for f in sorted(filenames):
+                if f.endswith(".md"):
+                    names.append(os.path.relpath(os.path.join(dirpath, f), root))
+    return [n for n in names if os.path.isfile(os.path.join(root, n))]
+
+
 # ---------- 1. traceability ----------
+REQ_ANCHORS = ("ID", "Requirement")
+
+
+def req_wp_cells(text):
+    """{R-id: set(WP-ids)} from the work-packages column of the requirement table.
+
+    Only the anchored table and only its last cell count, so a WP id mentioned
+    in prose cannot stand in for a real trace.
+    """
+    out = {}
+    for _, header, rows in _tables(text):
+        if not all(a in header for a in REQ_ANCHORS):
+            continue
+        for row in rows:
+            row = row.strip()
+            if not re.match(r"^\| R\d+ \|", row):
+                continue
+            cells = [c.strip() for c in row.strip("|").split("|")]
+            out[cells[0]] = set(re.findall(r"WP-\d+\.\d+\.\d+", cells[-1]))
+    return out
+
+
 req_text = read("02-requirements.md")
-# a requirement row is one that carries the work-package column
-wp_map = {}
-for line in req_text.splitlines():
-    m = re.match(r"^\| (R\d+) \|.*\|\s*([WPA][\w\.\-–, \[\]ENABLER]*)\|\s*$", line)
-    if m:
-        wps = re.findall(r"WP-\d+\.\d+\.\d+", m.group(2))
-        if wps:
-            wp_map[m.group(1)] = wps
-req_ids = set(wp_map)
+wp_cell = req_wp_cells(req_text)
+req_ids = set(wp_cell)
 claimed = int(re.search(r"Requirements: `(\d+)`", read("00-index.md")).group(1))
-check("trace: every requirement has work packages", True)
 check("trace: count matches the 00 claim", len(req_ids) == claimed,
       f"02 has {len(req_ids)}, 00 claims {claimed}")
+for rid in sorted(req_ids, key=lambda r: int(r[1:])):
+    check(f"trace: {rid} has work packages", bool(wp_cell[rid]),
+          "its work-packages column is empty")
 
 wbs_text = read("05-phases-wbs.md")
-wp_ids = set(re.findall(r"^\| (WP-\d+\.\d+\.\d+) \[?E?N?A?B?L?E?R?\]?\s*\|", wbs_text, re.M))
-wp_ids |= set(re.findall(r"^\| (WP-\d+\.\d+\.\d+)", wbs_text, re.M))
+wp_ids = set(re.findall(r"^\| (WP-\d+\.\d+\.\d+)", wbs_text, re.M))
 enablers = set(re.findall(r"^\| (WP-\d+\.\d+\.\d+) \[ENABLER\]", wbs_text, re.M))
-traced = set(re.findall(r"(WP-\d+\.\d+\.\d+)", req_text))
+traced = set().union(*wp_cell.values()) if wp_cell else set()
 for wp in sorted(wp_ids - enablers):
     check(f"trace: {wp} traced by a requirement", wp in traced)
 
@@ -77,41 +174,77 @@ spec_routes = set(re.findall(r"`((?:GET|POST|PUT|DELETE) /[^`|\[]+?)`", spec))
 spec_routes = {r.rstrip("{...").strip() for r in spec_routes}
 spec_routes = {re.sub(r"\{[^}]*\}", "{id}", r) for r in spec_routes}
 design = read("04-design.md")
-cov_section = design.split("## Route coverage")[1]
+cov_section = section(design, "Route coverage", "04-design.md", failures)
 cov_routes = set()
+route_cells = {}
 for line in cov_section.splitlines():
-    m = re.match(r"^\| `((?:GET|POST|PUT|DELETE) [^`]+)` \|", line)
+    m = re.match(r"^\| `((?:GET|POST|PUT|DELETE) [^`]+)` \|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$", line)
     if m:
-        cov_routes.add(re.sub(r"\{[^}]*\}", "{id}", m.group(1)))
+        route = re.sub(r"\{[^}]*\}", "{id}", m.group(1))
+        cov_routes.add(route)
+        route_cells[route] = (m.group(2), m.group(3))
 check("routes: spec and 04 coverage agree",
       spec_routes == cov_routes,
       f"only-in-spec: {sorted(spec_routes - cov_routes)}; only-in-04: {sorted(cov_routes - spec_routes)}")
 
+# the coverage table must name screens and sequences that exist
+screen_ids = set(re.findall(r"^\| (SC\d+) \|", design, re.M))
+seq_ids = {"S" + n for n in re.findall(
+    r"^\| S(\d+) \|", section(design, "Sequences", "04-design.md", failures), re.M)}
+for route in sorted(route_cells):
+    for sc in re.findall(r"\bSC\d+\b", route_cells[route][0]):
+        check(f"routes: {route} names a real screen", sc in screen_ids,
+              f"{sc} is not defined in 04 § Screens")
+    for sq in re.findall(r"\bS\d+\b", route_cells[route][1]):
+        check(f"routes: {route} names a real sequence", sq in seq_ids,
+              f"{sq} is not defined in 04 § Sequences")
+
 # ---------- 4. error codes ----------
 cat = read("architecture/contracts/error-catalogue.md")
 codes = set(re.findall(r"^\| `([a-z_]+)` \|", cat, re.M))
-used = set()
-for f in ["02-requirements.md", "03-architecture.md", "04-design.md",
-          "architecture/architecture-v1-interface-spec.md",
-          "architecture/contracts/capture-inbox.md", "architecture/contracts/evidence-layout.md"]:
-    used |= set(re.findall(r"`([a-z]+_[a-z_]+)`", read(f)))
-backref = {"revision_conflict", "duplicate_report_code", "config_changed", "incompatible_save",
-           "not_ready", "idem_conflict", "inbox_consumed", "file_too_large", "video_too_long",
-           "unsupported_media", "invalid_credentials", "template_invalid", "validation_error",
-           "unauthorized", "forbidden", "not_found", "internal_error", "capture_tool_unavailable"}
-missing = used & backref - codes
-check("errors: every referenced code is in the catalogue", not missing, f"{sorted(missing)}")
+# A code may also be named as a nested cause inside another code's details
+# (`capture_tool_unavailable` carries `already_recording`), so any identifier
+# the catalogue names counts as catalogued.
+catalogue_names = codes | set(re.findall(r"\b([a-z]+_[a-z_]+)\b", cat))
+# A code span counts as an error code only when a status line names it:
+# `409 duplicate_report_code` or `409 `idem_conflict``. Payload keys such as
+# `template_id` are field names, not codes.
+CODE_CONTEXT = [
+    re.compile(r"`([1-5]\d\d) ([a-z][a-z_]+)`"),
+    re.compile(r"\b([1-5]\d\d)\b[^`\n]{0,24}`([a-z]+_[a-z_]+)`"),
+]
+
+
+def used_error_codes(files, root):
+    """{code: 'file:line of first use'} for code spans used as error codes."""
+    out = {}
+    for rel in files:
+        for line_no, line in _lines_outside_fences(read(os.path.join(root, rel))):
+            for pat in CODE_CONTEXT:
+                for m in pat.finditer(line):
+                    out.setdefault(m.group(2), f"{rel}:{line_no}")
+    return out
+
+
+used = used_error_codes(pack_md_files(), ROOT)
+missing = sorted(c for c in used if c not in catalogue_names)
+check("errors: every referenced code is in the catalogue", not missing,
+      ", ".join(f"{c} ({used[c]})" for c in missing))
 
 # ---------- 5. contracts and fixtures ----------
 try:
     import jsonschema
-    schema = json.loads(read("architecture/contracts/template.schema.json"))
-    fixture = json.loads(read("architecture/fixtures/template-fixture.json"))
-    jsonschema.validate(fixture, schema)
 except ImportError:
-    print("note: jsonschema not installed; schema validation skipped")
-except Exception as e:
-    check("fixtures: template-fixture validates", False, str(e)[:200])
+    jsonschema = None
+    check("fixtures: template-fixture validates", False,
+          "jsonschema is not installed; pip install jsonschema and re-run")
+if jsonschema is not None:
+    try:
+        schema = json.loads(read("architecture/contracts/template.schema.json"))
+        fixture = json.loads(read("architecture/fixtures/template-fixture.json"))
+        jsonschema.validate(fixture, schema)
+    except Exception as e:
+        check("fixtures: template-fixture validates", False, str(e)[:200])
 
 lay = read("architecture/contracts/evidence-layout.md")
 naming = re.compile(r"^S[^\-]+-F[^\-]+(?:-[^_]+_[^_]+)?_(SITE|SCADA)_\d{8}-\d{6}_[0-9a-f]{8}\.\w+$")
@@ -146,6 +279,29 @@ for f in ["template-fixture.json", "report-fixture.json", "evidence/site-sample.
           "changes/template-change-remove.json", "README.md"]:
     check(f"fixtures: {f} exists", os.path.exists(f"architecture/fixtures/{f}"))
 
+
+def media_signature_ok(path):
+    """True when the first bytes match the type the extension claims."""
+    with open(path, "rb") as f:
+        head = f.read(16)
+    ext = os.path.splitext(path)[1].lower()
+    if not head:
+        return False
+    if ext in (".jpg", ".jpeg"):
+        return head.startswith(b"\xff\xd8\xff")
+    if ext == ".png":
+        return head.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext in (".mp4", ".mov"):
+        return head[4:8] == b"ftyp"
+    return False
+
+
+for f in ["evidence/site-sample.jpg", "evidence/scada-sample.png", "evidence/site-sample.mp4"]:
+    p = os.path.join("architecture/fixtures", f)
+    check(f"fixtures: {f} is a real {os.path.splitext(f)[1]}",
+          os.path.exists(p) and os.path.getsize(p) > 0 and media_signature_ok(p),
+          "empty file, or the bytes are not the media type the extension claims")
+
 # ---------- 6. non-technical items ----------
 banned = re.compile(r"\b(MYR|FTE)\b|dev-days?|engineer-days?|platform-days?|\bcapacity check\b")
 for f in ["00-index.md", "01-scope-statement.md", "02-requirements.md", "03-architecture.md",
@@ -157,7 +313,7 @@ for f in ["00-index.md", "01-scope-statement.md", "02-requirements.md", "03-arch
     check(f"scope: {f} free of estimates and budget", not hits, str(hits[:3]))
 
 # ---------- 7. presentation matches 04 ----------
-seq_section = design.split("## Sequences")[1].split("## State machines")[0]
+seq_section = section(design, "Sequences", "04-design.md", failures)
 design_seqs = {int(n) for n in re.findall(r"\| S(\d+) \|", seq_section)}
 files = {int(m.group(1)) for m in (re.match(r"s(\d+)-", os.path.basename(f)) for f in os.listdir("presentation")) if m}
 check("presentation: S-set matches 04", design_seqs == files,
@@ -186,6 +342,58 @@ if os.path.isdir(src_dir) and os.path.isdir(gen_dir):
             check(f"generator: {name} matches the committed source",
                   os.path.exists(generated) and read(generated) == read(committed),
                   "run python3 scripts/gen_sequences.py from presentation/ and commit the result")
+
+
+# ---------- 9b. committed diagram HTML re-renders from its source ----------
+ARCHIFY = os.path.join(".agents", "skills", "archify", "bin", "archify.mjs")
+
+
+def diagram_pairs(root=ROOT):
+    """(type, source, committed html) for every committed diagram source."""
+    pairs = []
+    src_dir = os.path.join(root, "architecture", "sources")
+    if os.path.isdir(src_dir):
+        for name in sorted(os.listdir(src_dir)):
+            if not name.endswith(".json"):
+                continue
+            src = os.path.join("architecture", "sources", name)
+            try:
+                kind = json.loads(read(os.path.join(root, src))).get("diagram_type")
+            except Exception:
+                kind = None
+            stem = name[: -len(".json")].replace(".architecture", "")
+            pairs.append((kind or "architecture", src,
+                          os.path.join("architecture", stem + ".html")))
+    seq_dir = os.path.join(root, "presentation", "sources")
+    if os.path.isdir(seq_dir):
+        for name in sorted(os.listdir(seq_dir)):
+            if name.endswith(".sequence.json"):
+                pairs.append(("sequence",
+                              os.path.join("presentation", "sources", name),
+                              os.path.join("presentation",
+                                           name[: -len(".sequence.json")] + ".html")))
+    return pairs
+
+
+if not os.path.exists(ARCHIFY):
+    check("diagrams: the vendored archify tool is present", False, ARCHIFY)
+else:
+    node = shutil.which("node")
+    check("diagrams: node is installed to re-render the committed HTML",
+          bool(node), "install Node and re-run the gate")
+    if node:
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind, src, html in diagram_pairs():
+                out = os.path.join(tmp, os.path.basename(html))
+                run = subprocess.run(
+                    [node, ARCHIFY, "render", kind, src, out, "--repo-root", "."],
+                    capture_output=True, text=True)
+                ok = run.returncode == 0 and os.path.exists(out) \
+                    and read(out) == read(html)
+                detail = "re-render the diagram and commit the HTML"
+                if run.returncode != 0:
+                    detail = (run.stderr or run.stdout).strip()[:200]
+                check(f"diagrams: {html} matches its source", ok, detail)
 
 # ---------- self-test harness ----------
 
@@ -269,6 +477,99 @@ def _test_check_refs():
         "refs: architecture/contracts/rules.md:1: `missing-file.md` does not resolve",
     ], fails4
 
+    # a `#fragment` must name a heading in the target document
+    root5 = _ft({
+        "00-index.md": "## Top\n\n[good](04-design.md#flows) [bad](04-design.md#no-such) "
+                       "[self](#top)\n",
+        "04-design.md": "## Flows\n",
+    })
+    fails5 = []
+    check_refs(["00-index.md"], root5, fails5)
+    assert fails5 == [
+        "refs: 00-index.md:3: `#no-such` is not a heading in 04-design.md"], fails5
+
+    # reference-style link definitions are references too
+    root6 = _ft({"a.md": "see [x][ref]\n\n[ref]: gone.md\n"})
+    fails6 = []
+    check_refs(["a.md"], root6, fails6)
+    assert fails6 == ["refs: a.md:3: `gone.md` does not resolve"], fails6
+
+
+def _test_section():
+    fails = []
+    assert section("a\n## Head\nbody\n\n## Next\nx", "Head", "d", fails) == "\nbody\n", fails
+    assert fails == [], fails
+    assert section("no heading", "Head", "d", fails) == ""
+    assert fails == ["structure: d has no '## Head' section"], fails
+
+
+def _test_req_wp_cells():
+    got = req_wp_cells(
+        REQ_TABLE
+        + "| R1 | Sign in | M | ok | M-001 | WP-1.2.1 |\n"
+        + "| R2 | prose names WP-9.9.9 but the column is empty | M | ok | M-002 | |\n"
+        + "| R3 | Grid | M | ok | M-003 | WP-1.2.1, WP-1.2.2 |\n")
+    assert got == {"R1": {"WP-1.2.1"}, "R2": set(), "R3": {"WP-1.2.1", "WP-1.2.2"}}, got
+
+
+def _test_used_error_codes():
+    root = _ft({"a.md": "A duplicate returns 409 `duplicate_report_code`.\n"
+                        "The tool answers `409 already_recording`.\n"
+                        "The payload carries `template_id`, and 201 with the row `sent`.\n"})
+    got = used_error_codes(["a.md"], root)
+    assert got == {"duplicate_report_code": "a.md:1",
+                  "already_recording": "a.md:2"}, got
+
+
+def _test_media_signature_ok():
+    root = _ft({})
+    good = {"a.jpg": b"\xff\xd8\xff\xe0rest", "b.png": b"\x89PNG\r\n\x1a\nrest",
+            "c.mp4": b"\x00\x00\x00\x18ftypisom", "d.mov": b"\x00\x00\x00\x14ftypqt  "}
+    for name, head in good.items():
+        with open(os.path.join(root, name), "wb") as f:
+            f.write(head)
+        assert media_signature_ok(os.path.join(root, name)), name
+    bad = {"e.mp4": b"not a video", "f.png": b"GIF89a", "g.jpg": b""}
+    for name, head in bad.items():
+        with open(os.path.join(root, name), "wb") as f:
+            f.write(head)
+        assert not media_signature_ok(os.path.join(root, name)), name
+
+
+def _test_diagram_pairs():
+    root = _ft({
+        "architecture/sources/components.architecture.json": '{"diagram_type": "architecture"}',
+        "architecture/sources/step-states.json": '{"diagram_type": "lifecycle"}',
+        "architecture/sources/notes.txt": "",
+        "presentation/sources/s01-sign-in.sequence.json": '{"diagram_type": "sequence"}',
+    })
+    got = diagram_pairs(root)
+    assert got == [
+        ("architecture", "architecture/sources/components.architecture.json",
+         "architecture/components.html"),
+        ("lifecycle", "architecture/sources/step-states.json",
+         "architecture/step-states.html"),
+        ("sequence", "presentation/sources/s01-sign-in.sequence.json",
+         "presentation/s01-sign-in.html"),
+    ], got
+
+
+def _test_git_hygiene():
+    if not shutil.which("git"):
+        return
+    root = _ft({".gitignore": "*.delivery.json\n",
+                "architecture/a.delivery.json": "{}"})
+    def run(*args):
+        return subprocess.run(args, cwd=root, capture_output=True, text=True)
+    run("git", "init", "-q")
+    run("git", "add", "-f", "architecture/a.delivery.json")
+    run("git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "t")
+    got = git_hygiene_failures(root)
+    assert got == ["git: receipt architecture/a.delivery.json is tracked "
+                   "(git rm --cached architecture/a.delivery.json)"], got
+    run("git", "rm", "-q", "--cached", "architecture/a.delivery.json")
+    assert git_hygiene_failures(root) == [], git_hygiene_failures(root)
+
 
 def self_test():
     _test_iter_inline_spans()
@@ -277,6 +578,12 @@ def self_test():
     _test_registries_and_ids()
     _test_check_counts()
     _test_check_terms()
+    _test_section()
+    _test_req_wp_cells()
+    _test_used_error_codes()
+    _test_media_signature_ok()
+    _test_diagram_pairs()
+    _test_git_hygiene()
     print("self-test OK")
 
 
@@ -366,6 +673,7 @@ def _test_registries_and_ids():
             + "| WP-1.1.1 [ENABLER] | Repo builds | tests green |\n"
             + "| WP-1.2.1 | Grid | grid ok |\n",
         "04-design.md":
+            "## Screens\n\n| # | Screen | Purpose |\n|---|---|---|\n| SC1 | Login | in |\n\n"
             "## Other\n\n| S9 | not in a sequence table |\n\n## Sequences\n\n"
             + S_TABLE + "| S1 | Sign in | R1 | SC1 |\n",
         "architecture/README.md":
@@ -381,14 +689,16 @@ def _test_registries_and_ids():
             + "| A9 | Every active form is included | needs form selection |\n",
         "architecture/build-plan.md":
             "| Order | Task | Done when |\n|---|---|---|\n| A1 | Repo | builds |\n",
-        "03-architecture.md": "See R2 and P1; cites R9 and WP-9.9.9 and D-99 and O-99 and S99.\n",
+        "03-architecture.md":
+            "See R2 and P1; cites R9 and WP-9.9.9 and D-99 and O-99 and S99 and SC9.\n",
     })
     fails = []
     regs = build_registries(root, fails)
-    assert set(regs) == {"R", "WP", "D", "DD", "O", "A", "S", "P"}, sorted(regs)
+    assert set(regs) == {"R", "WP", "D", "DD", "O", "A", "S", "P", "SC"}, sorted(regs)
     assert set(regs["R"]) == {"R1", "R2"}, regs["R"]
     assert set(regs["S"]) == {"S1"}, regs["S"]
     assert set(regs["P"]) == {"P1"}, regs["P"]
+    assert set(regs["SC"]) == {"SC1"}, regs["SC"]
     # duplicate definition recorded once, at the second row
     assert fails == ["defs: 02-requirements.md:4: R1 defined twice "
                      "(also 02-requirements.md:3)"], fails
@@ -396,11 +706,12 @@ def _test_registries_and_ids():
     assert sorted(fails) == sorted([
         "defs: 02-requirements.md:4: R1 defined twice (also 02-requirements.md:3)",
         "ids: 03-architecture.md:1: mentions R9 — no such requirement",
-        "ids: 04-design.md:3: mentions S9 — no such sequence",
+        "ids: 04-design.md:9: mentions S9 — no such sequence",
         "ids: 03-architecture.md:1: mentions WP-9.9.9 — no such work package",
         "ids: 03-architecture.md:1: mentions D-99 — no such decision",
         "ids: 03-architecture.md:1: mentions O-99 — no such open item",
         "ids: 03-architecture.md:1: mentions S99 — no such sequence",
+        "ids: 03-architecture.md:1: mentions SC9 — no such screen",
     ]), fails
 
 
@@ -417,35 +728,53 @@ def _looks_like_path(span, is_link):
     they are explicitly relative (`./x`, `../x`, `/x`).
     """
     span = span.strip().rstrip(".,;:)")
-    if not span or span.startswith(("http://", "https://", "mailto:", "@")):
+    stem = span.split("#", 1)[0]
+    if not stem or stem.startswith(("http://", "https://", "mailto:", "@")):
         return False
-    if " " in span or "*" in span:
+    if " " in stem or "*" in stem:
         return False
-    if ROUTE_RE.match(span):
+    if ROUTE_RE.match(stem):
         return False
     # code spans treat bare dir names (`Site/`, `data/evidence`) and route
     # shorthand (`/me`) as prose; only explicit relative or rooted-file spans count
-    relative = span.startswith(("./", "../")) \
-        or (span.startswith("/") and span.endswith(PATH_SUFFIXES))
-    suffix = span.endswith(PATH_SUFFIXES) and not span.startswith(".")
+    relative = stem.startswith(("./", "../")) \
+        or (stem.startswith("/") and stem.endswith(PATH_SUFFIXES))
+    suffix = stem.endswith(PATH_SUFFIXES) and not stem.startswith(".")
     if is_link:
-        return "/" in span or suffix
+        return "/" in stem or suffix
     return relative or suffix
 
 
 def _resolves(candidate, doc_dir, root):
-    candidate = candidate.split("#", 1)[0].strip().rstrip(".,;:)")
-    if not candidate or candidate.startswith(("http://", "https://", "mailto:")):
+    if not candidate.strip() or candidate.startswith(("http://", "https://", "mailto:")):
         return True
+    return _resolve_path(candidate, doc_dir, root) is not None
+
+
+def _resolve_path(candidate, doc_dir, root):
+    """Absolute path of the first existing candidate, or None."""
+    candidate = candidate.split("#", 1)[0].strip().rstrip(".,;:)")
+    if not candidate:
+        return None
     bases = [root] if candidate.startswith("/") else \
         [os.path.join(root, doc_dir), root]
     for base in bases:
         p = os.path.normpath(os.path.join(base, candidate.lstrip("/")))
         if os.path.isfile(p):
-            return True
+            return p
         if os.path.isdir(p) and bool(os.listdir(p)):
-            return True
-    return False
+            return p
+    return None
+
+
+def _slug(heading):
+    return re.sub(r"[^\w\s-]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def _anchors(path):
+    """Heading slugs of a markdown file, for `#fragment` link checks."""
+    return {_slug(m.group(1)) for m in
+            re.finditer(r"^#{1,6} (.+)$", read(path), re.M)}
 
 
 def check_refs(files, root, failures):
@@ -453,15 +782,38 @@ def check_refs(files, root, failures):
         text = read(os.path.join(root, rel))
         doc_dir = os.path.dirname(rel)
         for line, span, is_link in iter_inline_spans(text):
+            if not is_link:
+                if not _looks_like_path(span, is_link):
+                    continue
+                if not _resolves(span, doc_dir, root):
+                    failures.append(
+                        f"refs: {rel}:{line}: `{span.strip()}` does not resolve")
+                continue
+            if span.startswith(("http://", "https://", "mailto:")):
+                continue
+            if "#" in span:
+                target, _, frag = span.partition("#")
+                if target:
+                    path = _resolve_path(target, doc_dir, root)
+                    if path is None:
+                        failures.append(f"refs: {rel}:{line}: `{target}` does not resolve")
+                        continue
+                else:
+                    path = os.path.join(root, rel)
+                if frag and path.endswith(".md") and frag not in _anchors(path):
+                    failures.append(
+                        f"refs: {rel}:{line}: `#{frag}` is not a heading in {target or rel}")
+                continue
             if not _looks_like_path(span, is_link):
                 continue
             if not _resolves(span, doc_dir, root):
-                failures.append(f"refs: {rel}:{line}: `{span.strip()}` does not resolve")
+                failures.append(
+                    f"refs: {rel}:{line}: `{span.strip()}` does not resolve")
 
 
 def iter_inline_spans(text):
-    """Yield (line, span, is_link) for inline code spans and link targets outside
-    fenced code blocks."""
+    """Yield (line, span, is_link) for inline code spans, link targets and link
+    definitions outside fenced code blocks."""
     fence = False
     for i, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("```"):
@@ -473,19 +825,9 @@ def iter_inline_spans(text):
             yield i, m.group(1), False
         for m in re.finditer(r"\]\(([^)\s]+)\)", line):
             yield i, m.group(1), True
-
-
-def pack_md_files(root=ROOT):
-    """Repo-relative markdown paths of the pack documents; missing paths are skipped."""
-    names = [f"{n:02d}-{t}.md" for n, t in [
-        (0, "index"), (1, "scope-statement"), (2, "requirements"), (3, "architecture"),
-        (4, "design"), (5, "phases-wbs"), (6, "delegated-and-open")]]
-    for d in ("architecture", "architecture/contracts"):
-        if os.path.isdir(os.path.join(root, d)):
-            names += sorted(os.path.join(d, f) for f in os.listdir(os.path.join(root, d))
-                            if f.endswith(".md"))
-    names.append("presentation/README.md")
-    return [n for n in names if os.path.isfile(os.path.join(root, n))]
+        m = re.match(r"^\s{0,3}\[[^\]]+\]:\s*(\S+)", line)
+        if m:
+            yield i, m.group(1), True
 
 # ---------- ID registries and mention checks ----------
 
@@ -498,6 +840,7 @@ MENTION_PATTERNS = {
     "A": (re.compile(r"\bA\d\b"), "assumption"),
     "S": (re.compile(r"\bS(\d{1,2})\b"), "sequence"),
     "P": (re.compile(r"\bP(\d+)\b"), "phase"),
+    "SC": (re.compile(r"\bSC\d{1,2}\b"), "screen"),
 }
 
 # (family, file, header-cell anchors or None for whole-file rows, row regex)
@@ -512,43 +855,8 @@ REGISTRY_SPECS = [
     ("A", "01-scope-statement.md", ["ID", "Assumption"], re.compile(r"^\| (A\d) \|")),
     ("S", "04-design.md", ["Sequence"], re.compile(r"^\| S(\d{1,2}) \|")),
     ("P", "05-phases-wbs.md", ["Phase", "Outcome"], re.compile(r"^\| P(\d+) \|")),
+    ("SC", "04-design.md", ["Screen"], re.compile(r"^\| (SC\d+) \|")),
 ]
-
-
-def _lines_outside_fences(text):
-    """Yield (line_number, line) for lines outside fenced code blocks."""
-    fence = False
-    for i, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("```"):
-            fence = not fence
-            continue
-        if not fence:
-            yield i, line
-
-
-def _tables(text):
-    """Yield (start_line, header_line, row_lines) for markdown table blocks:
-    consecutive pipe lines whose second line is a `|---|` separator."""
-    lines = text.splitlines()
-    i = 0
-    while i < len(lines):
-        if lines[i].lstrip().startswith("|") and i + 1 < len(lines) \
-                and re.match(r"^\|[\s:\-|]+\|?\s*$", lines[i + 1].strip()):
-            j = i + 2
-            while j < len(lines) and lines[j].lstrip().startswith("|"):
-                j += 1
-            yield i + 1, lines[i], lines[i + 2:j]
-            i = j
-        else:
-            i += 1
-
-
-def _norm_id(family, raw):
-    # R/S/P spec regexes and mention patterns both capture the bare number here
-    if family in ("R", "S", "P"):
-        return family + str(int(raw))
-    return raw
-
 
 def build_registries(root, failures):
     """Parse each family's defining tables; return {family: {id: 'file:line'}}.
@@ -729,22 +1037,60 @@ def check_terms(files, root, failures):
                     failures.append(
                         f'terms: {rel}:{line_no}: retired term "{term}" ({reason})')
 
+# ---------- 11. git hygiene ----------
+RECEIPT_SUFFIXES = (".delivery.json", ".finalize.json", ".finalize-summary.json",
+                    ".browser-check.json")
+HARNESS_DIRS = (".working/", ".receipts/", ".pi/", ".ai/")
+
+
+def git_hygiene_failures(root):
+    """Tracked paths the ignore rules exclude, plus tracked receipts and state."""
+    try:
+        listed = subprocess.run(["git", "ls-files"], cwd=root,
+                                capture_output=True, text=True)
+    except OSError as e:
+        return [f"git: cannot run git ({e})"]
+    if listed.returncode != 0:
+        return [f"git: cannot list tracked files ({listed.stderr.strip()[:120]})"]
+    out, flagged = [], set()
+    for p in listed.stdout.splitlines():
+        if not p:
+            continue
+        if p.startswith(HARNESS_DIRS) or p.endswith(RECEIPT_SUFFIXES):
+            flagged.add(p)
+            out.append(f"git: receipt {p} is tracked (git rm --cached {p})")
+    ignored = subprocess.run(["git", "ls-files", "-ci", "--exclude-standard"],
+                             cwd=root, capture_output=True, text=True)
+    if ignored.returncode == 0:
+        for p in ignored.stdout.splitlines():
+            if p and p not in flagged:
+                out.append(f"git: {p} is tracked but the ignore rules exclude it "
+                           f"(git rm --cached {p})")
+    return out
+
+
+# ---------- gate run ----------
+
+def run_gate():
+    files = pack_md_files()
+    check_refs(files, ROOT, failures)
+    regs = build_registries(ROOT, failures)
+    check_ids(files, regs, ROOT, failures)
+    check_counts(files, regs, ROOT, failures)
+    check_terms(files, ROOT, failures)
+    hygiene = git_hygiene_failures(ROOT)
+    check("git: no tracked file the ignore rules exclude, no tracked receipts",
+          not hygiene, "; ".join(hygiene[:5]))
+    if failures:
+        print("GATE FAIL —", len(failures), "problem(s):")
+        for f in failures:
+            print(" -", f)
+        sys.exit(1)
+    print("GATE PASS — pack is consistent")
+
+
 if "--self-test" in sys.argv:
     self_test()
     sys.exit(0)
 
-# ---------- 10. consistency families (refs / ids / defs / counts / terms) ----------
-files = pack_md_files()
-check_refs(files, ROOT, failures)
-regs = build_registries(ROOT, failures)
-check_ids(files, regs, ROOT, failures)
-check_counts(files, regs, ROOT, failures)
-check_terms(files, ROOT, failures)
-
-# ---------- result ----------
-if failures:
-    print("GATE FAIL —", len(failures), "problem(s):")
-    for f in failures:
-        print(" -", f)
-    sys.exit(1)
-print("GATE PASS — pack is consistent")
+run_gate()
