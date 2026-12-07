@@ -1,199 +1,351 @@
-diff -ruN -x pack.json v2.2/00-index.md v2.3/00-index.md
---- v2.2/00-index.md	2026-12-04 13:39:59.658537827 +0800
-+++ v2.3/00-index.md	2026-12-04 13:45:15.866654575 +0800
-@@ -2,8 +2,8 @@
+diff -ruN -x pack.json v2.3/00-index.md v2.4/00-index.md
+--- v2.3/00-index.md	2026-12-04 13:51:58.798209062 +0800
++++ v2.4/00-index.md	2026-12-07 09:09:06.281744262 +0800
+@@ -2,9 +2,9 @@
  pack: sat-poc-v1
  title: SAT PoC v1 — R1 pilot, site-local SIT Hub
  status: handed-off
--version: 2.2
--date: 2026-12-03
-+version: 2.3
-+date: 2026-12-04
- requester: not named yet — see 06 § Open, O12
+-version: 2.3
+-date: 2026-12-04
+-requester: not named yet — see 06 § Open, O12
++version: 2.4
++date: 2026-12-06
++requester: Chew — accepts delivery and approves a scope change after the seal (06 § Open, O12)
  tech_lead: delegated — the receiving team owns the technical shape, per 06 § Delegated
  questions_asked: 5 answered by the requester, 6 answered "default" in the migration run
-@@ -80,7 +80,7 @@
- |---|---|---|---|---|
- | 1 | the R1 boundary: what stays out of this delivery | requester | the boundary in `01 § Out of scope` stands | `01 § Out of scope` |
- | 2 | `D1`–`D8`: internal structure and file layout, test strategy and coverage, HTTP framework internals, docx layout constants, log format and metric names, client component structure and CSS, CI wiring and packaging, user-facing copy | receiving developers | they choose inside the pinned contracts | `D1`–`D8` |
--| 3 | which docx library and which HEIC conversion library | hub developer, client developer | `docx` and `heic2any` unless the build finds a blocker | `O8`, `O9` |
-+| 3 | which docx library on .NET and which HEIC conversion library | hub developer, client developer | .NET docx lib (team picks, `O8`) and `heic2any` unless the build finds a blocker | `O8`, `O9` |
- | 4 | whether in-tool screen recording runs over HTTPS on the site intranet | platform | HTTPS with a site certificate; HTTP on the developer machine | `O11` |
- | 5 | the sample structure and the seeded test items | solution team | setup seeds the fixture; the engineer may edit | `A6`, `O7` |
- | 6 | one acceptance per work package | receiving developers | the `Acceptance` cell is the check | `05 § WBS dictionary` |
-@@ -119,7 +119,7 @@
+ ---
+@@ -22,13 +22,14 @@
+ reasons; this list is what the reader must not plan for.
+ 
+ - No ACC bundle, manifest, compile or upload; no seal, edition, amendment, content hashing or
+-  report-version pinning (R2).
++  report-version pinning (a later release).
+ - No cloud, sync, offline session or tablet local database. The Hub is always connected on the
+   site intranet.
+ - No claim or lease; two engineers share contribution with a revision check instead.
+ - No unattended EPO capture, streamed or chunked upload, auto-attach, request expiry or retry
+   automation, and no joint conformance test against the real capture tool.
+-- No OCR, AI extraction or AI-assisted setup.
++- No OCR or AI reading of evidence photos or screenshots, and no AI-designed or AI-suggested
++  template.
+ - No admin, RBAC, project membership or multi-project hosting beyond the one seeded project row.
+ - No report deletion or archiving; no backup or restore; nothing is physically deleted.
+ - No images or video embedded in the report; no signature capture or e-signature.
+@@ -119,7 +120,7 @@
  
  **The gate — all must be true before a spec is generated:**
  
--1. `python3 scripts/validate_pack.py v2.2` exits `0`: pack structure, pictures, route parity, error-code closure, fixture validation, counts, references and git hygiene in one gate.
-+1. `python3 scripts/validate_pack.py v2.3` exits `0`: pack structure, pictures, route parity, error-code closure, fixture validation, counts, references and git hygiene in one gate.
+-1. `python3 scripts/validate_pack.py v2.3` exits `0`: pack structure, pictures, route parity, error-code closure, fixture validation, counts, references and git hygiene in one gate.
++1. `python3 scripts/validate_pack.py v2.4` exits `0`: pack structure, pictures, route parity, error-code closure, fixture validation, counts, references and git hygiene in one gate.
  2. Every `R#` has at least one `WP-`; every `WP-` traces to an `R#` or is marked `[ENABLER]`.
  3. `pack.json` records the document hashes and they match the version folder.
  4. Every route, state, error code and activity action has one definition, in one place.
-@@ -133,7 +133,7 @@
+@@ -133,7 +134,7 @@
  
  ## Status
  
--This pack is at version `2.2`, rescoped from the 1.1 bundle/seal architecture to the R1 pilot scope on 2026-12-02, tightened on 2026-12-03, and extended with the capture-tool trigger integration on 2026-12-03.
-+This pack is at version `2.3`, retargeted from Node to .NET 10 on 2026-12-04. It keeps the v2.2 scope, routes, errors and data shapes; only the Hub runtime, toolchain and lib defaults change.
+-This pack is at version `2.3`, retargeted from Node to .NET 10 on 2026-12-04. It keeps the v2.2 scope, routes, errors and data shapes; only the Hub runtime, toolchain and lib defaults change.
++This pack is at version `2.4`. It keeps the v2.3 scope, routes, error codes and data shapes, and closes seven gaps found when the release roadmap was written against it: the ACC release label, the AI wording, the deferred list split, the SCADA trigger target, evidence-upload idempotency, and two statements that read as permanent but were meant for R1 alone. The accepting authority is named for the first time.
  
  ## What changed in 2.0
  
-@@ -162,7 +162,15 @@
- - **Changed:** R84 and R46 wording; A2 now assumes the tool implements both contracts; one error code added (`capture_tool_unavailable`, 502); routes 34 → 35; requirements 49 → 50; work packages 34 → 36.
- - **Still out:** unattended EPO capture, streamed upload, auto-attach, retry/expiry automation, joint conformance test with the real tool (tracked with the tool team).
+@@ -170,6 +171,21 @@
+ - **External tool note:** the capture tool is a .NET 10 Windows tool shipped as one API dll plus one app exe; owned and tracked outside this plan; Hub contracts unchanged (`01 § Constraints`, `03 § Components`).
+ - **Still out:** same as v2.2. No route, table or cap changes.
  
-+## What changed in 2.3
++## What changed in 2.4
 +
-+The Hub moves from Node 22 to .NET 10. Scope, routes, errors and data shapes do not change.
++Seven gaps found when the release roadmap was written against this pack. Scope, routes, error
++codes and data shapes are unchanged; the accepting authority is now named.
 +
-+- **Changed:** `01 § Constraints` platform is now .NET 10 on Windows; `03 § Pinned decisions` package set is now ASP.NET Core, SQLite driver for .NET, HttpClient, Guid, C#, dotnet test runner; client rows stay; `03 § Auth` now names password hashing with `O13` instead of `argon2`; `06 D3` now names ASP.NET Core internals; `O8` is now a .NET docx lib picked by the team; new `O13` covers the .NET password hashing lib; `00` decision 3, `05` WP-1.1.1, WP-1.1.3, WP-1.1.5, WP-1.1.6 and `06` PROOF-1 now use dotnet commands and neutral hashing terms.
-+- **External tool note:** the capture tool is a .NET 10 Windows tool shipped as one API dll plus one app exe; owned and tracked outside this plan; Hub contracts unchanged (`01 § Constraints`, `03 § Components`).
-+- **Still out:** same as v2.2. No route, table or cap changes.
++- **`P-1` release label.** The ACC bundle and the seal/pinning work are no longer called `R2`, which read as the requirement `R2`. They are named in words as a release after the multi-project release (`01 § Out of scope`, `01 § Deferred`, `03 § Alternatives considered`).
++- **`P-2` AI wording.** The deferrals no longer say AI extracts readings from evidence or assists template setup. AI reads source SAT documents only, and the engineer builds the template (`01 § Out of scope`, `01 § Deferred`).
++- **`P-5` deferred list split.** Video recording from the capture tool, EPO and other SCADA tools, QA/QC, dashboard, planning and FAT each name their own home instead of sharing one `future` row (`01 § Deferred`).
++- **`P-8` SCADA target.** The trigger now carries the item's `scada_target`; the item row stores it; a trigger for an item with no target is refused with 422 and the tool is not called (`02` R84, `03 § External contracts`, `03 § Data`, `04 § Interfaces`, `04 § Rules and limits` rule 20, `05` WP-1.4.4).
++- **`P-10` evidence idempotency.** `POST /evidence` takes an `Idempotency-Key` and returns the same evidence id and one stored file on a repeat; different bytes under the same key is 409 `idem_conflict` (`03 § Data`, `04 § Interfaces`, `04 § Rules and limits` rule 11, `05` WP-1.3.4).
++- **`P-11` report states are R1 states.** The report machine still has four states; the text now says archive, unarchive and pinning add states later, so a reader does not take the one-way list as permanent (`04 § State machines`).
++- **`P-12` activity vocabulary is R1's closed list.** The wording now scopes the closed vocabulary to R1 and says a later release extends it with its own actions (`04 § Activity vocabulary`).
++- **Accepting authority.** `O12` is answered: Chew accepts delivery and approves a scope change (`00` front matter, `01 § Authority`, `06 § Open`).
++- **Still out:** unchanged from 2.3. No requirement, work package, route or error code was added or removed.
 +
  ## Start here
  
--WP-1.1.1 first: the repo, build and toolchain. Its acceptance is `npm ci && npm run build &&
--npm test` exiting 0 on a clean clone. Everything in P1 depends on it.
-+WP-1.1.1 first: the repo, build and toolchain. Its acceptance is `dotnet restore && dotnet build &&
-+dotnet test` exiting 0 on a clean clone. Everything in P1 depends on it.
-diff -ruN -x pack.json v2.2/01-scope-statement.md v2.3/01-scope-statement.md
---- v2.2/01-scope-statement.md	2026-12-04 13:39:58.126479419 +0800
-+++ v2.3/01-scope-statement.md	2026-12-04 13:43:36.706843461 +0800
-@@ -68,11 +68,11 @@
+ WP-1.1.1 first: the repo, build and toolchain. Its acceptance is `dotnet restore && dotnet build &&
+diff -ruN -x pack.json v2.3/01-scope-statement.md v2.4/01-scope-statement.md
+--- v2.3/01-scope-statement.md	2026-12-04 13:51:58.794208906 +0800
++++ v2.4/01-scope-statement.md	2026-12-07 09:06:43.745760473 +0800
+@@ -36,33 +36,37 @@
  
- | Kind | Value |
+ | Not doing | Reason |
  |---|---|
--| Platform | Node 22 LTS on Windows, HTTP or HTTPS on the site intranet (O11 fixes the screen-capture secure context), no internet at run time |
-+| Platform | .NET 10 on Windows, HTTP or HTTPS on the site intranet (O11 fixes the screen-capture secure context), no internet at run time |
- | Store | SQLite behind a repository module, single process |
- | Runtime dependencies | pinned in `03 § Pinned decisions` |
- | Network | site intranet connectivity across all SAT locations (WBS Notes assumption 1) |
--| External tool | a Windows capture tool the Hub triggers over REST and that posts screenshots/recordings to the inbox; owned and tracked outside this plan |
-+| External tool | a Windows capture tool on .NET 10, shipped as one API dll plus one app exe, that the Hub triggers over REST and that posts screenshots/recordings to the inbox; owned and tracked outside this plan |
- | Screen capture | in-tool SCADA screenshot and screen recording use the browser capture API; a secure context (HTTPS or a trusted intranet origin) is required (O11) |
+-| ACC bundle, manifest, compile, upload | R2 (R71) |
+-| Seal, edition, amendment, content hashing, report version pinning | R2 (R30); the design seam stays so R2 adds tables and routes without a rewrite |
++| ACC bundle, manifest, compile, upload | a release after the multi-project release (R71) |
++| Seal, edition, amendment, content hashing, report version pinning | a release after the multi-project release, with the ACC bundle (R30); the design seam stays so that release adds tables and routes without a rewrite |
+ | Cloud, SIT Cloud, sync, offline sessions, tablet local database | Always connected on the site intranet (A1) |
+ | Claim, lease, 12-hour expiry | Not in the WBS; shared contribution with a revision check instead (R48, R49) |
+ | Unattended EPO-triggered capture; streamed/chunked upload; auto-attach of triggered captures; request expiry or retry automation; joint conformance test with the real tool | Capture is manual or engineer-triggered; the Hub triggers the external tool over REST and the tool posts results to the inbox for manual attach; conformance testing with the real tool stays with the tool team (R84, revised in 2.2) |
+-| AI/OCR extraction, AI-assisted setup, model calls | R3 / R2 (Summary sheet) |
+-| Admin, RBAC, project membership, WhatsApp, share progress | R2 / future |
+-| Report deletion or archiving | R2 (O5) |
++| AI reading evidence photos or screenshots; AI-designed or AI-suggested templates; model calls for anything else | Out of every release: AI reads source SAT documents only, and the engineer builds the template (see Deferred) |
++| Admin, RBAC, project membership, WhatsApp, share progress | a later release |
++| Report deletion or archiving | a later release (O5) |
+ | Backup and restore | Cut (R80) |
+ | Images or video embedded in the report | The evidence tree is the archive (R71) |
+ | Signature capture or e-signature | Layout placeholder only (R28) |
+ | Instrument-list importer, CLI standard-format import | Items are configured in the builder or seeded (R14-R28, A6) |
+-| Multi-project hosting (more than the one seeded project row) | R2; schema ready, data not |
++| Multi-project hosting (more than the one seeded project row) | a later release; schema ready, data not |
+ | Dates, budget, capacity, site logistics, sign-off | Non-technical: the pack states scope, not a schedule, a budget or a team |
  
- ## Assumptions
-diff -ruN -x pack.json v2.2/02-requirements.md v2.3/02-requirements.md
---- v2.2/02-requirements.md	2026-12-04 13:39:58.126479419 +0800
-+++ v2.3/02-requirements.md	2026-12-04 13:41:27.809904096 +0800
-@@ -107,7 +107,7 @@
- | Compatibility | `[no target — reason]` one self-contained site deployment; nothing to co-exist with in R1 | — |
- | Interaction capability | `[no target — reason]` screen layout and user-facing copy are delegated (D6); no usability metric in R1 | D6 |
- | Reliability | single process on the site machine; a restart is a planned interruption and logs everyone out; no uptime target for the pilot | A1 |
--| Security | local accounts with argon2 hashes, server-side session cookies, one bearer token checked on one route; no external exposure | R1, R70 |
-+| Security | local accounts with password hashes, server-side session cookies, one bearer token checked on one route; no external exposure | R1, R70 |
- | Maintainability | module boundaries enforced by grep tests in the WBS acceptance; the coverage bar is delegated | D2 |
- | Flexibility | `[no target — reason]` site-local R1; portability beyond the install package is R2 scope | — |
- | Safety | `[no target — reason]` the tool records evidence only; no process control or health hazard in scope | — |
-diff -ruN -x pack.json v2.2/03-architecture.md v2.3/03-architecture.md
---- v2.2/03-architecture.md	2026-12-04 13:39:58.126479419 +0800
-+++ v2.3/03-architecture.md	2026-12-04 13:43:41.855041106 +0800
-@@ -39,7 +39,7 @@
- | Capture inbox | Token-protected multipart endpoint for the external tool; inbox list and attach | `inbox_item` | new |
- | Capture trigger client | Sends screenshot and start/stop requests to the external tool; tracks request state; maps tool failures to one error code | `capture_request` | new |
- | Setup command | Migrates the schema, seeds one project, local accounts, the inbox token, and the pilot sample fixture | initial rows | new |
--| External capture tool | Out of scope; triggered by the Hub over REST and posts screenshot/recording files to the inbox | its own files | existing, elsewhere |
-+| External capture tool | Out of scope; a .NET 10 Windows tool shipped as one API dll plus one app exe; triggered by the Hub over REST and posts screenshot/recording files to the inbox | its own files | existing, elsewhere |
- | Browser client | Report list, builder screens (including narrative and page orientation), execution navigation, item screen, evidence areas, SCADA Start/Stop recording, inbox attach, unsaved-changes guard | in-page state only, never the record | new |
+ ## Deferred
  
- Removed from the previous architecture: queue worker, compile worker, ACC adapter, cloud service, tablet local database, instrument-list importer, CLI format import.
-@@ -98,7 +98,7 @@
+ | Deferred | Revisit when |
+ |---|---|
+-| ACC bundle: manifest, compile job, upload, acceptance | R2 |
+-| Seal, edition, amendment, template pinning to a report | R2 |
+-| Multi-project, end-user template expansion, AI-assisted setup | R2 |
+-| EPO automated capture, other SCADA tools | R2 |
+-| Admin/RBAC, share progress | R2 |
+-| AI extraction of readings | R3 |
+-| QA/QC, dashboard, planning/scheduling, FAT, video | future |
+-| Report delete/archive, retention policy beyond "nothing is deleted" | R2 |
++| ACC bundle: manifest, compile job, upload, acceptance | a release after the multi-project release |
++| Seal, edition, amendment, template pinning to a report | the same release as the ACC bundle |
++| Multi-project and end-user template expansion | the release after the pilot |
++| EPO and other SCADA tools | a later release, engineer-triggered |
++| Admin/RBAC, share progress | a later release |
++| Extraction of item and reading data from source SAT documents (Excel, Word, PDF, scans, diagrams) | after the multi-project release; the engineer confirms every extracted value |
++| Video recording from the capture tool | after the multi-project release |
++| QA/QC inspection | future |
++| Dashboard | future |
++| Planning and scheduling | future |
++| FAT | future |
++| Report delete/archive, retention policy beyond "nothing is deleted" | a later release |
  
- ## Auth and activity
+ ## Constraints
  
--- Local accounts (`argon2`), one `engineer` role, server-side session cookie. A restart invalidates every session, which is planned behaviour.
-+- Local accounts (password hashing, team picks the .NET lib, `O13`), one `engineer` role, server-side session cookie. A restart invalidates every session, which is planned behaviour.
- - The external capture tool holds a bearer token issued by the setup command, stored hashed, checked only on `POST /inbox/capture`, never logged. For the trigger direction the Hub stores a tool-issued token at setup; the engineer session never reaches the tool.
- - One capability check per route; no handler reads a role directly.
- - Minimal activity: one row per state change using the closed vocabulary in `04 § Activity vocabulary` (11 pairs, 9 actions) — plus per-record `created_by`, `updated_by`, `removed_by` and timestamps. No audit UI.
-@@ -199,22 +199,20 @@
+@@ -83,10 +87,10 @@
+ | A2 | The external capture tool implements the trigger contract and the inbox contract in `04 § Interfaces` | The engineer falls back to in-tool capture and manual upload; the trigger controls show the tool as unreachable and the inbox stays unused but harmless |
+ | A3 | Sub-forms are supported in the sample SAT structure | Sub-form rows and routes stay unused; no schema change |
+ | A4 | Item values stored as JSON keyed by `column_id` are acceptable | The receiving team may normalise rows later without changing the external contract |
+-| A5 | The docx generated on demand is sufficient; no stored report artefact | R2 adds pinning and stored editions |
++| A5 | The docx generated on demand is sufficient; no stored report artefact | a later release adds pinning and stored editions |
+ | A6 | The pilot sample structure and test items are seeded by the solution team | Setup runs without the fixture; the engineer builds the template from empty |
+ | A7 | The sample SAT report, Trigger Tag Mapping and test data are provided by the solution team; the engineer may edit the format in the builder | SCADA screenshots are captured manually against whichever screen the engineer opens |
+-| A8 | Every `Save Configuration` creates a new immutable template version; the report follows the latest version | R2 adds pinning; the report would follow the latest version without a stored edition |
++| A8 | Every `Save Configuration` creates a new immutable template version; the report follows the latest version | a later release adds pinning; the report would follow the latest version without a stored edition |
+ | A9 | The report includes every active form; inactive content is excluded from the docx, lists, searches and progress | The docx would need an explicit form-selection step |
  
- ### Pinned package set
+ ## Authority
+@@ -97,5 +101,5 @@
  
--Node 22 LTS on Windows. No commercial licence, no cloud service, no queue or compile dependency.
-+.NET 10 on Windows. No commercial licence, no cloud service, no queue or compile dependency.
- 
- | Package | Purpose | Note |
+ | Role | Person | Power |
  |---|---|---|
--| `fastify` | HTTP framework, multipart support | behind `@fastify/multipart` |
--| `better-sqlite3` | SQLite driver | native build on Windows; WAL + busy timeout |
--| `argon2` | password hashing | native build on Windows |
--| `docx` | docx generation for the A4 report | pure JS; no Office install needed |
--| `nanoid` / built-in `crypto.randomUUID` | id generation | UUIDv7 via a small helper if needed |
--| built-in `fetch` | the capture trigger calls the external tool (`04 § Interfaces`) | Node 22 global; no HTTP client package; token from the config module, never logged |
-+| `ASP.NET Core (.NET 10)` | HTTP framework, multipart support | wire contract pinned in `04 § Interfaces`; internals per `D3` |
-+| `SQLite driver for .NET` | SQLite driver | WAL + busy timeout; single process keeps the v2.2 store |
-+| built-in `HttpClient` | the capture trigger calls the external tool (`04 § Interfaces`) | .NET built in; no extra HTTP package; token from the config module, never logged |
-+| built-in `Guid` | id generation | UUIDv7 via a small helper if needed |
- | any light framework (decision `D6`) | client screens | the wire contract is pinned, not the framework; bundled, served by the Hub |
- | `heic2any` (or equivalent, `O9`) | HEIC → JPEG client-side conversion | test one real HEIC photo before P3 ends |
- | `hash-wasm` | client-side sha256 for the filename suffix | HTTP on the developer machine means no secure context, so no `crypto.subtle`; if the pilot uses HTTPS (`O11`), `crypto.subtle` is also available |
- | browser `getDisplayMedia` / `MediaRecorder` | in-tool SCADA screenshot and screen recording | built in, no package; requires a secure context (`O11`) |
--| `typescript` | language | build and toolchain |
--| `vitest` or equivalent (`D2`) | tests | build and toolchain |
-+| `C#` | language for the Hub | build and toolchain for the Hub |
-+| `dotnet test` runner or equivalent (`D2`) | tests for the Hub | build and toolchain for the Hub |
+-| Accepts delivery | not named yet (`O12`) | signs off each phase's exit criteria |
+-| Approves scope change | not named yet (`O12`) | sole authority after the seal |
++| Accepts delivery | Chew | signs off each phase's exit criteria |
++| Approves scope change | Chew | sole authority after the seal |
+diff -ruN -x pack.json v2.3/02-requirements.md v2.4/02-requirements.md
+--- v2.3/02-requirements.md	2026-12-04 13:51:58.790208752 +0800
++++ v2.4/02-requirements.md	2026-12-07 09:07:38.940821545 +0800
+@@ -86,7 +86,7 @@
+ | R81 | The setup command migrates the schema, seeds one project, local accounts, the inbox token and the capture-tool connection (base URL and tool-issued token), and loads the pilot sample template plus one sample report with its test items as a fixture the engineer can edit. | M | Running setup twice is idempotent on the project row and accounts; the fixture template appears in the template list; the sample report appears in the report list with its items and is editable. | R1.35 (Identify Sample/Pilot Project SAT Report Structure), R1.36 (Populate Sample/Pilot Project SAT Test Data); O7 | WP-1.1.6 |
+ | R82 | Limits are enforced: image 20 MB JPEG/PNG/HEIC (HEIC converted client-side); video 500 MB and 10 minutes MP4/MOV; inbox the same with screenshot PNG up to 20 MB. | M | A 20 MB image uploads; a larger one is refused 413 before reading the body; an 11-minute video is refused with the code; a disallowed mime type returns 415. | R82, R83; `04 § Errors` | WP-1.3.4, WP-1.4.1 |
+ | R83 | Performance targets: p95 under 300 ms for the report list and the item screen at 2,000 active items; 10 concurrent engineers. | M | A timing test over the seeded 2,000-item report reports the p95 under 300 ms for both screens; 10 concurrent save requests all complete without 5xx. | R82, R83 | WP-1.3.7 |
+-| R84 | The engineer triggers the external capture tool from the SCADA evidence area: one screenshot, or a start/stop recording pair; results return through the inbox with the request id and attach manually like any inbox file; an unreachable or rejecting tool shows the cause (`capture_tool_unavailable`) and leaves in-app capture and upload available; a triggered recording is bounded by the tool's 10-minute cap; there is no auto-trigger, polling, retry or request expiry. | M | A trigger to a mock tool returns 201 from `POST /capture-requests` with the request row `sent` for a screenshot and `recording` for a start (the tool leg itself answers 202), and an inbox item linked by request id after the tool's POST; attach works as usual; unreachable tool and wrong token each show the cause with in-app capture and upload intact; a `recording_start` while already recording shows the cause. | R84 (revised); `04 § Interfaces` | WP-1.4.4, WP-1.4.5 |
++| R84 | The engineer triggers the external capture tool from the SCADA evidence area: one screenshot, or a start/stop recording pair; the item's stored SCADA target travels with the trigger so the tool opens the requested screen; results return through the inbox with the request id and attach manually like any inbox file; an unreachable or rejecting tool shows the cause (`capture_tool_unavailable`) and leaves in-app capture and upload available; a triggered recording is bounded by the tool's 10-minute cap; there is no auto-trigger, polling, retry or request expiry. | M | A trigger to a mock tool returns 201 from `POST /capture-requests` with the request row `sent` for a screenshot and `recording` for a start (the tool leg itself answers 202), the tool call carries the item's `scada_target`, and an inbox item links by request id after the tool's POST; a trigger for an item with no target returns 422 naming the item and the tool is not called; attach works as usual; unreachable tool and wrong token each show the cause with in-app capture and upload intact; a `recording_start` while already recording shows the cause. | R84 (revised); `04 § Interfaces` | WP-1.4.4, WP-1.4.5 |
  
- ## Delegated
+ ## Trace to WBS
  
-diff -ruN -x pack.json v2.2/05-phases-wbs.md v2.3/05-phases-wbs.md
---- v2.2/05-phases-wbs.md	2026-12-04 13:39:58.126479419 +0800
-+++ v2.3/05-phases-wbs.md	2026-12-04 13:41:27.813904249 +0800
-@@ -69,12 +69,12 @@
- 
- | WP | Title | Traces | Owner | Depends on | Phase | Acceptance | Spec | Consumes | Produces |
- |---|---|---|---|---|---|---|---|---|---|
--| WP-1.1.1 | Repository, build and toolchain | [ENABLER] for WP-1.1.5 | platform | — | P1 | `npm ci && npm run build && npm test` exits 0 on a clean clone | 03 § Components | — | npm build, test runner, repository layout |
-+| WP-1.1.1 | Repository, build and toolchain | [ENABLER] for WP-1.1.5 | platform | — | P1 | `dotnet restore && dotnet build && dotnet test` exits 0 on a clean clone | 03 § Components | — | .NET build, test runner, repository layout |
- | WP-1.1.2 | Configuration constants module | [ENABLER] for WP-1.3.4 | platform | WP-1.1.1 | P1 | A grep test finds no numeric literal above 60 outside the config module; R82 and R83 caps are read from one place | 03 § NFR numbers | repository, build | configuration module, cap constants |
--| WP-1.1.3 | Schema and migrations | [ENABLER] for WP-1.1.5 | hub developer | WP-1.1.1 | P1 | Running migrations on an empty database creates every table; `npm test -- schema` exits 0 | 03 § Data | configuration module | schema, migrations, tables |
-+| WP-1.1.3 | Schema and migrations | [ENABLER] for WP-1.1.5 | hub developer | WP-1.1.1 | P1 | Running migrations on an empty database creates every table; `dotnet test --filter schema` exits 0 | 03 § Data | configuration module | schema, migrations, tables |
- | WP-1.1.4 | Repository module and transactions | [ENABLER] for WP-1.3.3 | hub developer | WP-1.1.3 | P1 | A grep test finds no SQL outside the repository module; a forced mid-transition failure leaves the database unchanged | 03 § Data | schema, tables, migrations | repository module, transactions |
--| WP-1.1.5 | Local accounts, sessions and role check | R1, R2, R3, R4 | hub developer | WP-1.1.4 | P1 | Wrong password → 401 with the one error shape; correct → 200 and `GET /me` returns the engineer's name; restart → next request 401; grep test fails on a role read outside the auth module | 03 § Auth and activity | repository module, transactions, configuration module | session auth, argon2 password hashing, role check |
--| WP-1.1.6 | Setup and seed command | R81, R70, R84 | hub developer | WP-1.1.5 | P1 | Running setup twice leaves one project row and the same account set; the fixture template appears in `GET /templates`; the sample report appears in `GET /reports` with its items; the token authenticates `POST /inbox/capture`; the tool base URL and token are stored and never logged | 03 § Data | session auth, argon2 password hashing, repository module | setup command, seeded project, fixture template, sample report, capture tool token |
-+| WP-1.1.5 | Local accounts, sessions and role check | R1, R2, R3, R4 | hub developer | WP-1.1.4 | P1 | Wrong password → 401 with the one error shape; correct → 200 and `GET /me` returns the engineer's name; restart → next request 401; grep test fails on a role read outside the auth module | 03 § Auth and activity | repository module, transactions, configuration module | session auth, password hashing, role check |
-+| WP-1.1.6 | Setup and seed command | R81, R70, R84 | hub developer | WP-1.1.5 | P1 | Running setup twice leaves one project row and the same account set; the fixture template appears in `GET /templates`; the sample report appears in `GET /reports` with its items; the token authenticates `POST /inbox/capture`; the tool base URL and token are stored and never logged | 03 § Data | session auth, password hashing, repository module | setup command, seeded project, fixture template, sample report, capture tool token |
- | WP-1.1.7 | Minimal install and run package | R80 | platform | WP-1.1.6 | P1 | Copy the folder to a clean Windows machine, run the install script, reach the app over HTTP; the package contains no backup or restore command | 03 § Environments | setup command, seeded project, sample report | install package, run package |
- | WP-1.2.1 | Error catalogue and response shape | R74 | hub developer | WP-1.1.5 | P1 | A test enumerates every code in `04 § Errors` with its status; a forced exception returns `internal_error` in the one shape with no stack trace | 03 § External contracts | repository module, transactions | error catalogue, response shape |
- | WP-1.2.2 | Report list and filters | R10, R11 | client developer | WP-1.2.1 | P1 | The seeded report shows code, description, status and progress; a status filter hides others; Clear Filters restores the list | 04 § Screens, 04 § Route coverage | error catalogue, response shape, repository module, sample report | report list read model, status filters |
-diff -ruN -x pack.json v2.2/06-delegated-and-open.md v2.3/06-delegated-and-open.md
---- v2.2/06-delegated-and-open.md	2026-12-04 13:39:58.126479419 +0800
-+++ v2.3/06-delegated-and-open.md	2026-12-04 13:41:27.813904249 +0800
-@@ -10,7 +10,7 @@
+diff -ruN -x pack.json v2.3/03-architecture.md v2.4/03-architecture.md
+--- v2.3/03-architecture.md	2026-12-04 13:51:58.794208906 +0800
++++ v2.4/03-architecture.md	2026-12-07 09:06:57.294507991 +0800
+@@ -50,22 +50,22 @@
  |---|---|---|---|---|---|
- | D1 | Module and file layout inside the top-level folders | receiving architect | internal, invisible from outside | P1 | a move later is mechanical |
- | D2 | Test strategy, fixture shape and coverage bar | receiving developers | their quality bar and their runner | P1 | a thin suite shows up as defects in P5, not as a wrong design |
--| D3 | HTTP framework internals within Fastify: plugins, schema validation, serialisers | either developer | the wire contract is pinned in `03 § Auth` and `04 § Interfaces` | P1 | none outside their code |
-+| D3 | HTTP framework internals within ASP.NET Core: middleware, validation, serialisers | either developer | the wire contract is pinned in `03 § Auth` and `04 § Interfaces` | P1 | none outside their code |
- | D4 | Docx layout constants: margins, table widths, font sizes, header treatment | either developer | a layout value, cheap to change | P5 | one config edit, then re-render |
- | D5 | Log format, metric names and internal error text | hub developer | observability conventions | P1 | log parsing breaks; no contract moves |
- | D6 | Client component structure, CSS and screen layout | client developer | their product surface; `04` fixes controls and states, not pixels | P2–P4 | rework inside the client only |
-@@ -32,15 +32,16 @@
- | O5 | Report delete/archive in R1 | no; R2 | BA / product owner | needed before P1 ends | WP-1.1.3 scope only; no route or table depends on the answer |
- | O6 | Structure preview before generation | in scope (R14, WP-1.2.7) | client developer | needed before P2 ends | nothing |
- | O7 | How the pilot sample is seeded | setup loads a template and one sample report with items; the engineer can edit | hub developer | needed before P1 ends | WP-1.1.6 |
--| O8 | Which docx library | `docx` (npm) unless the build finds a blocker; see the pinned package set in `03 § Pinned decisions` | hub developer | needed before P5 ends | WP-1.5.1 start |
-+| O8 | Which docx library on .NET | receiving team picks a .NET docx lib that renders the A4 report with no Office install; see `03 § Pinned decisions` | hub developer | needed before P5 ends | WP-1.5.1 start |
+ | Engineer browser | in | 35 routes; JSON bodies; evidence and inbox attach as multipart; SCADA screen capture and recording in the browser; capture trigger via `POST /capture-requests`; one error shape `{"error":{"code","message","details"}}` | session cookie, `HttpOnly`, `SameSite=Lax`; invalid on restart | 401 on expired session; one error shape from the closed catalogue | image 20 MB, video 500 MB / 10 min |
+ | External capture tool | in | `POST /inbox/capture` multipart: file + `capture_type`, `captured_at`, `tool_version`, `window_title`, `note`, `request_id` (when triggered); `Idempotency-Key` header; returns `201 {"inbox_id"}` | bearer token, stored hashed, checked only on `POST /inbox/capture` | 401 bad token; 409 same key different bytes; 413 oversize; 415 wrong media | image 20 MB, PNG screenshot up to 20 MB, video 500 MB / 10 min |
+-| External capture tool (trigger) | out | `POST /capture/requests` on the tool: `{request_id, capture_kind, requested_at, note?}`; returns `202`; shape in `04 § Interfaces` | tool-issued bearer token stored at setup, never logged | unreachable or rejected → `502 capture_tool_unavailable` surfaced in the app with the cause; no retry | recording auto-stops at 10 minutes when no stop arrives |
++| External capture tool (trigger) | out | `POST /capture/requests` on the tool: `{request_id, capture_kind, scada_target, requested_at, note?}`; returns `202`; shape in `04 § Interfaces` | tool-issued bearer token stored at setup, never logged | unreachable or rejected → `502 capture_tool_unavailable` surfaced in the app with the cause; no retry; an item with no `scada_target` is refused before the call | recording auto-stops at 10 minutes when no stop arrives |
+ | Engineer bundling | out | a person downloads the docx and copies the evidence tree by hand; no API call from the system | — | a person corrects the bundle by hand | — |
+ 
+ ## Data
+ 
+ | Table | Key fields | Owner | Retention | Personal data | Notes |
+ |---|---|---|---|---|---|
+-| `project` | id, code, name | Hub | kept; nothing is deleted | no | one row seeded in R1; the schema is ready for more projects in R2 |
++| `project` | id, code, name | Hub | kept; nothing is deleted | no | one row seeded in R1; the schema is ready for more projects in a later release |
+ | `sat_report` | id, project_id, code, description, template_id, status, created_by, updated_at | Hub | kept; nothing is deleted | no | status derived (`Not started` / `In progress` / `Ready to complete` / `Complete`) |
+ | `template` | id, project_id, name, description, current_version_id | Hub | kept; versions are immutable | no | created by the builder, never hand-authored |
+ | `template_version` | id, template_id, version, payload (JSON), created_by, created_at | Hub | kept; immutable once written | no | the payload is the builder's stored output |
+ | `section` | id, report_id, section_no, name, sequence, properties | Hub | kept; soft-deleted only | no | instantiated structure rows read from the payload; stable ids |
+ | `form` | id, section_id, form_no, name, sequence, properties | Hub | kept; soft-deleted only | no | same; `properties` carry headers/columns/remarks/evidence/signature references by `column_id` |
+ | `sub_form` | id, form_id, sub_form_no, name, sequence | Hub | kept; soft-deleted only | no | sub-forms are supported (R1.23, evidence paths) |
+-| `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, sequence, values (JSON), status, active, removed_at, removed_by | Hub | kept; soft-deleted only | yes — free-text result values | values keyed by `column_id` |
+-| `evidence` | id, item_id or form_id, kind (`site`/`scada`), path, filename, sha256, mime, bytes, captured_at, uploaded_by, removed_at, removed_by | Hub | bytes kept; `_Removed/` on removal | yes — site photos and SCADA screens | metadata only; bytes never enter the database |
++| `test_item` | id, form_id or sub_form_id, item_no, tag, name, description, sequence, values (JSON), scada_target, status, active, removed_at, removed_by | Hub | kept; soft-deleted only | yes — free-text result values | values keyed by `column_id`; `scada_target` is the screen or tag the capture tool must open, read from the imported report and required for a triggered capture |
++| `evidence` | id, item_id or form_id, kind (`site`/`scada`), path, filename, sha256, mime, bytes, captured_at, received_at, uploaded_by, idem_key, removed_at, removed_by | Hub | bytes kept; `_Removed/` on removal | yes — site photos and SCADA screens | metadata only; bytes never enter the database; `received_at` is the Hub's clock, `idem_key` absorbs a retried upload |
+ | `inbox_item` | id, path, filename, sha256, capture_type, captured_at, tool_version, window_title, note, request_id, received_at, consumed_at, idem_key | Hub | bytes kept; `_Discarded/` on discard | yes — captured screens | consumed on attach; `request_id` links a triggered capture |
+ | `capture_request` | id (`crq_`), report_id, form_id or item_id, capture_kind, state (`sent`/`recording` → `arrived`), requested_at, stopped_at, inbox_id | Hub | kept; no expiry in R1 | no | `sent` (screenshot) or `recording` (started recording) has no timeout; `arrived` links the inbox item |
+ | `activity` | at, actor, entity, entity_id, action, detail | Hub | kept | yes — the actor's name | vocabulary in `04 § Activity vocabulary` |
+@@ -83,7 +83,7 @@
+ 
+ ## Known limitations
+ 
+-- One project row and one engineer role in R1; multi-project and more roles are R2 seams the schema already carries.
++- One project row and one engineer role in R1; multi-project and more roles are seams the schema already carries for a later release.
+ - No backup or restore command in the install package; recovery is the SQLite file plus the evidence tree, copied by hand (R80).
+ - Item values are stored as JSON keyed by `column_id`; normalising later is allowed but is a data migration the receiver owns (see `Data`).
+ - The docx carries evidence filenames only, no images or video; the engineer bundles files by hand (R71).
+@@ -155,31 +155,31 @@
+ | Decision | Source | Why it stays |
+ |---|---|---|
+ | Standalone product, outside Project SCALE; no SSM identifiers | `01 § Constraints` | SCALE has design documents but no running platform. |
+-| R1 outputs a docx SAT report; the ACC bundle is R2 | R71; Summary row 21 is wrong | The WBS summary row listing generation under Release 2 is wrong; the bundle needs seal/edition which is R2. |
+-| Hub-only, always connected on the site intranet; the Hub keeps the database and evidence files; no tablet local store, no sync, no cloud | A1 | The WBS says "Always Connected"; offline clauses are R2 or later. |
+-| No seal, edition or amendment in R1; deferred to R2 with a design seam so R2 adds tables and routes without a rewrite | `01 § Deferred` | No capacity for it in the pilot; the state machine already stops at Complete. |
++| R1 outputs a docx SAT report; the ACC bundle is a later release | R71; Summary row 21 is wrong | The WBS summary row listing generation under Release 2 is wrong; the bundle needs seal/edition, which is a later release. |
++| Hub-only, always connected on the site intranet; the Hub keeps the database and evidence files; no tablet local store, no sync, no cloud | A1 | The WBS says "Always Connected"; offline clauses are later or unscheduled. |
++| No seal, edition or amendment in R1; deferred to a later release with a design seam so that release adds tables and routes without a rewrite | `01 § Deferred` | No capacity for it in the pilot; the state machine already stops at Complete. |
+ | The engineer defines the report format in the builder; the builder is R1 | R14-R28; WBS `R1.5–R1.21` | WBS `R1.5–R1.21` is a build-time flow; "standard format" is not a fixed master record. |
+ | The JSON template is the builder's stored output, never hand-authored | R30 | Every `Save Configuration` creates a new immutable version. |
+ | SCADA capture is manual or engineer-triggered in R1; the Hub triggers the external Windows tool over REST and the tool posts results to a Hub inbox; the tool itself is tracked elsewhere | R84 (revised 2.2) | The R1 architecture keeps unattended capture out; the inbox keeps the tool decoupled from the report structure, and the trigger contract keeps the tool's side to one endpoint. |
+ | No claim or lease; shared contribution; independent save and merge; a revision check stops lost updates | R48, R49 | The WBS has no claim feature; two engineers may hold the same item. |
+-| One project row, multiple SAT reports; schema ready for more; R1 seeds one | `01 § Constraints` | Multi-project hosting is R2; the schema costs nothing now. |
++| One project row, multiple SAT reports; schema ready for more; R1 seeds one | `01 § Constraints` | Multi-project hosting is a later release; the schema costs nothing now. |
+ | Evidence is soft-removed; bytes are kept in `_Removed/`; a removed item folder moves to `<Form>/_Removed/<ItemNo>_<Tag>/` | R47 | Nothing is physically deleted in the pilot. |
+ | Minimal activity log; per-record attribution; no 34-action audit vocabulary, no audit UI | R73 | The audit trail existed to serve seal/edition; the minimal log covers traceability. |
+ | No images or video embedded in the report; the evidence tree is the archive | R71 | Embedding re-introduces size and layout problems the rescope removed; the engineer bundles files by hand anyway. |
+ | Evidence hierarchy and naming per `04 § Data shapes`; `Site/` and `SCADA/` keep the types apart | `04 § Data shapes` | A human-readable tree is the archive the engineer walks. |
+ | The report lists evidence filenames per item; the `S…-F…-item` prefix makes them globally unique; no evidence index | R71 | The filename is the join between the docx and the tree. |
+ | Form completion is explicit and gated by `Ready to complete`; item `Ready` is computed; an edit after `Complete` reopens the form | R50 | The gate is honest: a form cannot be completed with a failing item, and a late edit cannot hide behind Complete. |
+-| Signature is a layout placeholder only | R28 | The WBS mentions signature areas without a requirement; R2 owns the real answer. |
++| Signature is a layout placeholder only | R28 | The WBS mentions signature areas without a requirement; a later release owns the real answer. |
+ | One engineer role, local accounts, bearer token for the capture tool, no admin UI | R3 | One role does not justify RBAC. |
+ | Inbox uses multipart, metadata, bearer token, `Idempotency-Key`, and returns `201` with an inbox id | R70 | Idempotent, inspectable, and decoupled from the report structure. |
+ | Upload, evidence and inbox caps (20 MB image, 500 MB / 10 min video) are enforced in one place | R82, R83 | the caps decide what the capture and upload paths must refuse, and a later change moves three code paths |
+-| The report follows the latest template version; pinning is R2 | R30 | On-demand generation from the latest version needs no edition bookkeeping in R1. |
++| The report follows the latest template version; pinning is a later release | R30 | On-demand generation from the latest version needs no edition bookkeeping in R1. |
+ | A template change soft-deactivates removed columns and schema elements, keeps their data, deactivates items under removed forms/sub-forms and moves their evidence to `_Removed/` | R32 | R1.34 requires logical deletion; data loss on a template edit is unacceptable. |
+ | Progress counts Ready or Complete items; report status is the four-value set | R51 | The agreed progress calculation. |
+ | The pilot has a demo target; it is not a full delivery; dates, team size and capacity stay out of the plan documents | `00 § Status` | Recorded for context; dates stay out of the plan documents. |
+ | The plan is technical only; dates, budget, capacity, site logistics and sign-off are removed | `00` pack frame | Separates engineering truth from commercial planning. |
+ | Minimal install/run package; backup and restore cut | R80 | The pilot has no retention or recovery commitment; the evidence tree is itself the artefact. |
+-| The docx is generated on demand; no stored report artefact in R1 | A5 | a stored artefact would need edition pinning to stay true, so the choice is the R2 seam |
++| The docx is generated on demand; no stored report artefact in R1 | A5 | a stored artefact would need edition pinning to stay true, so the choice is the later seam |
+ | Form-level evidence lives at the form level in `_FormEvidence/`, one folder for both evidence kinds | O3 | the evidence tree nests a level deeper, so removing it later is a path migration |
+ | Item values are stored as JSON keyed by `column_id` | A4 | the stored shape is what every save and every report reads |
+ | Evidence bytes stay out of the database; the metadata row carries the path and the docx names the file | R47 | evidence paths are written to disk and named in the docx |
+diff -ruN -x pack.json v2.3/04-design.md v2.4/04-design.md
+--- v2.3/04-design.md	2026-12-04 13:51:58.790208752 +0800
++++ v2.4/04-design.md	2026-12-07 09:07:24.288004898 +0800
+@@ -352,6 +352,9 @@
+ 
+ A one-way list, so no picture: the report status is computed from its forms and never cycles.
+ 
++R1 has four report states. Archive, unarchive and template pinning add states in a later
++release; they are not part of this delivery and do not appear in the R1 machine.
++
+ ```
+ Not started -> In progress -> Ready to complete -> Complete
+ ```
+@@ -398,7 +401,7 @@
+ | 8 | Form completion is a server-side gate; the client cannot mark a form Complete past a failing check. | R50 |
+ | 9 | An edit to any item of a Complete form reopens the form in the same transaction as the edit. | R50 |
+ | 10 | One activity row per state change; the vocabulary is closed in `§ Activity vocabulary`. | R73 |
+-| 11 | `Idempotency-Key` on the inbox: same key + same bytes returns the same inbox id; same key + different bytes is 409. | R70, `§ Interfaces` |
++| 11 | `Idempotency-Key` on the inbox: same key + same bytes returns the same inbox id; same key + different bytes is 409. On `POST /evidence` the same key returns the same evidence id and stores one file. | R70, `§ Interfaces` |
+ | 12 | Oversize uploads are refused before the body is read; media types outside the allowed set return 415. | R82 |
+ | 13 | HEIC converts to JPEG client-side; the server accepts JPEG/PNG/HEIC images and MP4/MOV video only. | R82 |
+ | 14 | The docx is generated on demand and streamed; it is never stored as an artefact. | R72 |
+@@ -407,6 +410,8 @@
+ | 17 | A column with `prefill_required` flags an item that lacks a source value; `required` is a separate Ready rule. | R33 |
+ | 18 | In-tool SCADA screenshot and screen recording use the browser capture API and require a secure context; when capture is unavailable, upload and inbox remain. | R46 |
+ | 19 | Triggered captures return through the inbox and attach manually; the Hub never auto-attaches, never retries a trigger and runs no request expiry — a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history. | R84, `§ Interfaces` |
++| 20 | A triggered capture requires the item's `scada_target`, stored from the imported report; without it the Hub refuses the trigger with 422 `validation_error` naming the item and never calls the tool. | R84, `03 § Data` |
++| 21 | A stored template payload is never rewritten. A later schema version adds fields; a reader handles every version it may be handed, and a new save writes the current one. | R30, R31 |
+ 
+ 
+ ### Activity vocabulary
+@@ -427,7 +432,9 @@
+ | `schema` | `delete` | a schema element (section/form/column/sub-form) is soft-deactivated |
+ | `inbox` | `discard` | an inbox file is discarded |
+ 
+-That is 11 entity/action pairs across 9 actions. The detail JSON carries what the reviewer needs: for `item.save` the changed `column_id`s and the new revision; for `evidence.attach` the path and filename; for `schema.delete` the affected child ids; for `report.generate` the template version used.
++That is 11 entity/action pairs across 9 actions. The list is closed for R1; a later release
++that adds a state change, such as archive, pin or share, extends it with that action when the
++release lands. The detail JSON carries what the reviewer needs: for `item.save` the changed `column_id`s and the new revision; for `evidence.attach` the path and filename; for `schema.delete` the affected child ids; for `report.generate` the template version used.
+ 
+ Capture requests (R84) are not activity-logged: the `capture_request` table is their own history (state `sent`/`recording` → `arrived`, `stopped_at`).
+ 
+@@ -501,7 +508,7 @@
+ 
+ | Route | Purpose | Request | Success | Errors |
+ |---|---|---|---|---|
+-| `POST /evidence` | upload site or SCADA evidence | multipart: `file`, `kind` (`site`/`scada`), `scope` (`form`/`item`), `form_id` or `item_id`, `captured_at` | `201 {"evidence_id","path","filename"}` | 413 `file_too_large`, 413 `video_too_long`, 415 `unsupported_media`, 404 `not_found` |
++| `POST /evidence` | upload site or SCADA evidence | multipart: `file`, `kind` (`site`/`scada`), `scope` (`form`/`item`), `form_id` or `item_id`, `captured_at`; header `Idempotency-Key` absorbs a retried upload | `201 {"evidence_id","path","filename"}` | 413 `file_too_large`, 413 `video_too_long`, 415 `unsupported_media`, 404 `not_found`, 409 `idem_conflict` |
+ | `GET /evidence/{evidenceId}/file` | preview or download the stored bytes | — | `200` file stream | 404 |
+ | `DELETE /evidence/{evidenceId}` | soft remove: metadata marked, bytes moved to the nearest `_Removed/` | — | `200` | 404 |
+ 
+@@ -511,9 +518,9 @@
+ 
+ | Route | Purpose | Request | Success | Errors |
+ |---|---|---|---|---|
+-| `POST /capture-requests` | trigger the external capture tool: screenshot, or start/stop a recording | `{capture_kind}` (`screenshot`/`recording_start`/`recording_stop`), `scope` (`form`/`item`), `form_id` or `item_id`, `request_id` (required for `recording_stop`: the id the start returned) | `201 {"request_id","capture_kind","state"}` — `sent` for a screenshot, `recording` for a start | 404 `not_found`, 422 `validation_error`, 502 `capture_tool_unavailable` (details name the cause: unreachable, bad token, already recording, no active recording, capture source unavailable, tool error) |
++| `POST /capture-requests` | trigger the external capture tool: screenshot, or start/stop a recording; the Hub adds the item's stored `scada_target` to the tool call | `{capture_kind}` (`screenshot`/`recording_start`/`recording_stop`), `scope` (`form`/`item`), `form_id` or `item_id`, `request_id` (required for `recording_stop`: the id the start returned) | `201 {"request_id","capture_kind","state"}` — `sent` for a screenshot, `recording` for a start | 404 `not_found`, 422 `validation_error` (including an item with no `scada_target`), 502 `capture_tool_unavailable` (details name the cause: unreachable, bad token, already recording, no active recording, capture source unavailable, tool error) |
+ 
+-The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed under `On the tool` below. The tool posts the finished file back through the inbox route below with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history.
++The Hub generates the `request_id` (`crq_` prefix), stores a request row, and calls the tool endpoint fixed under `On the tool` below. The call carries the item's stored `scada_target`; an item with no target is refused with 422 `validation_error` naming the item and the tool is not called. The tool posts the finished file back through the inbox route below with the `request_id` metadata; the request becomes `arrived` and the file attaches manually from the inbox like any other. There is no auto-trigger, no polling, no retry and no request expiry; a request with no file stays `sent` for a screenshot and `recording` for a started recording in the request history.
+ 
+ ### Form completion
+ 
+@@ -553,6 +560,7 @@
+ |---|---|---|
+ | `request_id` | yes | the Hub's id, `crq_` prefix plus a UUIDv7; the tool echoes it on the inbox POST |
+ | `capture_kind` | yes | `screenshot`, `recording_start` or `recording_stop` |
++| `scada_target` | yes for `screenshot` and `recording_start` | the screen or tag the tool must open for this item, taken from the item's stored mapping; the tool changes to it and verifies the screen before capturing |
+ | `requested_at` | yes | ISO 8601 UTC |
+ | `note` | no | free text from the engineer |
+ 
+@@ -582,6 +590,7 @@
+ | Mechanism | Where | Behaviour |
+ |---|---|---|
+ | `Idempotency-Key` | `POST /inbox/capture` | same key returns the same `inbox_id` with the stored file; same key with different bytes returns 409 `idem_conflict` |
++| `Idempotency-Key` | `POST /evidence` | same key returns the same `evidence_id` and one stored file; same key with different bytes returns 409 `idem_conflict` |
+ | `expected_revision` | `PUT /items/{itemId}/values` | mismatch returns 409 `revision_conflict` with `current`; a refused save changes nothing |
+ | `expected` template version | `POST /reports/{reportId}/template/apply` | older base returns 409 `config_changed` |
+ | Soft delete | items and schema elements | marked inactive with actor and time; data and relationships retained |
+diff -ruN -x pack.json v2.3/05-phases-wbs.md v2.4/05-phases-wbs.md
+--- v2.3/05-phases-wbs.md	2026-12-04 13:51:58.790208752 +0800
++++ v2.4/05-phases-wbs.md	2026-12-07 09:07:38.940821545 +0800
+@@ -90,7 +90,7 @@
+ | WP-1.3.1 | Execution navigation read models | R40, R41, R43 | hub developer | WP-1.2.7 | P1 | A form with two sub-forms opens the sub-form list; one without opens the item list; back retains position | 04 §F4 | template payload contract, repository module | execution read models, form navigation |
+ | WP-1.3.2 | Item search and filters | R42 | hub developer | WP-1.3.1 | P1 | Searching a tag returns the item with its section/form/status; returning retains the search; Clear All empties it; a no-results message shows | 04 §F4 | execution read models, repository module | item search, status filters |
+ | WP-1.3.3 | Item detail screen and result save | R44, R48 | client developer | WP-1.3.2 | P1 | Values-only save leaves evidence unchanged; evidence-only save leaves values unchanged; invalid value → 422 naming the column; failed save retains prior state and retries | 04 §F4 | item search, execution read models, error catalogue | item screen, values save and merge |
+-| WP-1.3.4 | Site evidence upload and preview | R45, R82 | client developer | WP-1.3.3 | P1 | Two photos persist on one item; Cancel discards only the new capture; removing one leaves the other; a 20 MB image uploads and a larger one is refused 413 before the body is read; an 11-minute video returns `video_too_long` | 04 §F5 | item screen, values save and merge, configuration module | site evidence upload, image preview |
++| WP-1.3.4 | Site evidence upload and preview | R45, R82 | client developer | WP-1.3.3 | P1 | Two photos persist on one item; Cancel discards only the new capture; removing one leaves the other; a 20 MB image uploads and a larger one is refused 413 before the body is read; an 11-minute video returns `video_too_long`; the same `Idempotency-Key` sent twice stores one file | 04 §F5 | item screen, values save and merge, configuration module | site evidence upload, image preview |
+ | WP-1.3.5 | Evidence store, tree and soft remove | R47 | hub developer | WP-1.3.4 | P1 | An upload lands at `<ProjectCode>/<SATReportCode>/<SectionNo>_<Name>/<FormNo>_<Name>/<ItemNo>_<Tag>/Site/` with a convention filename; a second upload reuses the folder; a remove moves the bytes to the nearest `_Removed/` and marks the row | 04 §F5, 03 § Data | site evidence upload, image preview, repository module | evidence tree, evidence paths, soft remove |
+ | WP-1.3.6 | Form completion and reopen | R50 | hub developer | WP-1.3.5 | P1 | Complete refused with `blocking_items` when an item is not Ready; a valid Complete sets the form; an edit afterwards reopens it in the same transaction (`form_reopened: true`) | 04 §F7 | item screen, values save and merge | form completion, form reopen |
+ | WP-1.3.7 | Progress computation | R51, R83 | hub developer | WP-1.3.6 | P1 | One of three items Ready → report `In progress`; all forms Ready → `Ready to complete`; all forms Complete → `Complete`; timing test p95 < 300 ms on list and item screens at 2,000 active items; 10 concurrent saves complete without 5xx | 04 § State machines, 03 § NFR numbers | form completion, form reopen, repository module | progress computation, report status |
+@@ -98,7 +98,7 @@
+ | WP-1.4.1 | Capture inbox endpoint | R70, R82 | hub developer | WP-1.1.6 | P1 | Correct POST → 201 with id; same key twice → same id, one file; wrong token → 401; same key different bytes → 409 `idem_conflict`; oversize → 413 | 03 § External contracts | setup command, capture tool token, error catalogue | inbox capture endpoint, idempotency key check |
+ | WP-1.4.2 | Inbox list, attach and discard | R46 | hub developer | WP-1.4.1 | P1 | A posted file appears in `GET /inbox`; attach creates SCADA evidence at the configured level and marks the item consumed; a second attach returns 409 `inbox_consumed`; discard moves bytes to `_Discarded/` | 04 §F6 | inbox capture endpoint, repository module | inbox list, attach, discard |
+ | WP-1.4.3 | Unsaved-changes guard and connection-loss handling | R60, R61 | client developer | WP-1.3.3 | P1 | Editing then navigating prompts; Stay keeps the edit; Discard drops it; Hub stopped → banner shows, save refused, edit retained; Hub restarted → save succeeds | 04 § Failure and empty states | item screen | unsaved changes guard, connection loss handling |
+-| WP-1.4.4 | Capture trigger client and request store | R84 | hub developer | WP-1.4.1 | P1 | Against the mock capture tool: a screenshot trigger returns 201 with a request id and the tool's inbox POST links to it (`arrived`); an unreachable tool keeps the request `sent` and returns 502 `capture_tool_unavailable` with the cause; a stop reuses the start's request id | 03 § External contracts | configuration module, error catalogue, repository module | capture trigger client, capture request store |
++| WP-1.4.4 | Capture trigger client and request store | R84 | hub developer | WP-1.4.1 | P1 | Against the mock capture tool: a screenshot trigger returns 201 with a request id, the tool call carries the item's `scada_target`, and the tool's inbox POST links to it (`arrived`); an item with no target returns 422 naming the item and the tool is not called; an unreachable tool keeps the request `sent` and returns 502 `capture_tool_unavailable` with the cause; a stop reuses the start's request id | 03 § External contracts | configuration module, error catalogue, repository module | capture trigger client, capture request store |
+ | WP-1.4.5 | SCADA trigger controls and states | R84, R46 | client developer | WP-1.4.4 | P1 | Each control drives the mock capture tool; a triggered recording shows the indicator until stop or the 10-minute cap; error causes show inline with Upload and in-app capture available | 04 §F6, 04 § Failure and empty states | capture trigger client, screen recording, scada evidence | trigger controls, recording indicator |
+ | WP-1.5.1 | Docx generator | R71 | hub developer | WP-1.3.7 | P1 | The fixture report generates a docx that opens in Word and LibreOffice with no repair prompt; every active form appears with rows, remarks, statuses and evidence filenames; a landscape form renders landscape; no image is embedded | 03 § Data, 04 § Rules and limits | progress computation, template payload contract | docx generator |
+ | WP-1.5.2 | Report download and streaming | R72 | hub developer | WP-1.5.1 | P1 | `GET /reports/{id}/docx` streams with `Content-Disposition` `<ProjectCode>_<SATReportCode>_<yyyyMMdd-HHmm>.docx`; two requests both succeed; no docx file appears in the evidence store | 03 § External contracts | docx generator | report download, docx streaming |
+diff -ruN -x pack.json v2.3/06-delegated-and-open.md v2.4/06-delegated-and-open.md
+--- v2.3/06-delegated-and-open.md	2026-12-04 13:51:58.790208752 +0800
++++ v2.4/06-delegated-and-open.md	2026-12-07 09:07:46.121222750 +0800
+@@ -36,7 +36,7 @@
  | O9 | HEIC conversion library on the client | `heic2any` or equivalent; one dependency pin | client developer | needed before P3 ends | WP-1.3.4 |
  | O10 | Inbox `_Discarded/` folder location | `<EvidenceRoot>/_Inbox/_Discarded/`, under the inbox staging folder | hub developer | needed before P4 ends | nothing |
  | O11 | Transport for in-tool screen recording | HTTPS with a site certificate on the site intranet; HTTP on the developer machine. The browser capture API needs a secure context | platform | needed before P3 ends | WP-1.3.8 start; confirm before P3 ends |
- | O12 | Who accepts delivery and who approves a scope change after the seal | one named person for each; until then the pack is a draft for handoff purposes | requester | needed before handoff | nothing in P1–P6; it blocks the handoff acceptance |
-+| O13 | Which password hashing lib on .NET | receiving team picks; stored hashed, never logged | hub developer | needed before P1 ends | WP-1.1.5 start |
+-| O12 | Who accepts delivery and who approves a scope change after the seal | one named person for each; until then the pack is a draft for handoff purposes | requester | needed before handoff | nothing in P1–P6; it blocks the handoff acceptance |
++| O12 | Who accepts delivery and who approves a scope change after the seal | answered 2026-12-06: Chew accepts delivery and approves a scope change after the seal | requester | answered | nothing |
+ | O13 | Which password hashing lib on .NET | receiving team picks; stored hashed, never logged | hub developer | needed before P1 ends | WP-1.1.5 start |
  
  `O5` and `O7` are answered by the defaults in this table, which is why P1 can start; if either
- default is wrong, the package named in `Blocks` is where it bites. No open item blocks a P1
--exit that has no default. O8, O9 and O11 are one-way doors only if the chosen path cannot handle the pilot's real files or devices; test with one real HEIC photo, one real SCADA screen recording and one real screenshot before P3 ends.
-+exit that has no default. O8, O9, O11 and O13 are one-way doors only if the chosen path cannot handle the pilot's real files or devices; test with one real HEIC photo, one real SCADA screen recording and one real screenshot before P3 ends.
- 
- ## Proof of handoff
- 
-@@ -48,7 +49,7 @@
- 
- | ID | Exercise | Passes when | Owner |
- |---|---|---|---|
--| PROOF-1 | `npm ci && npm run build && npm test` on a clean clone | exit 0, no skipped suites | platform |
-+| PROOF-1 | `dotnet restore && dotnet build && dotnet test` on a clean clone | exit 0, no skipped suites | platform |
- | PROOF-2 | Install the package on a clean Windows machine; sign in; open the report list | the seeded sample report appears with its items and status | platform |
- | PROOF-3 | Execute one SAT report end to end: create from the seed template (`04 § Data shapes`), build the schema, save results and evidence on two items, complete a form, generate the docx, bundle the evidence tree | the docx renders the saved results and the evidence filenames, and the bundle opens every file it names | client developer |
- | PROOF-4 | Restart the Hub mid-session; sign in again | every prior session is refused with 401 and the seeded data is unchanged | hub developer |
